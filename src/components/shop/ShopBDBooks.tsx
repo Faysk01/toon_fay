@@ -26,7 +26,7 @@ export default function ShopBDBooks() {
         </div>
         
         <Link 
-          href="/shop/catalogue?type=livres" 
+          href="/shop/editions" 
           className="group flex items-center gap-2 px-4 py-2 rounded-full bg-shop-surface border border-shop-border text-xs font-semibold text-shop-text hover:bg-slate-800 hover:border-emerald-700/50 transition-colors w-fit shrink-0"
         >
           Voir la collection
@@ -43,7 +43,7 @@ export default function ShopBDBooks() {
             className="group relative flex w-[85vw] max-w-[340px] sm:max-w-none sm:w-[340px] md:w-[420px] h-40 shrink-0 snap-start bg-slate-50 border border-slate-200 rounded-2xl cursor-pointer hover:border-emerald-700/50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-700/15 overflow-hidden"
           >
             {/* Lien vers la fiche produit (couvre toute la carte) */}
-            <Link href={`/shop/produit/${item.id}`} className="absolute inset-0 z-30" aria-label={`Voir ${item.name}`} />
+            <Link href={`/shop/editions/${item.id}`} className="absolute inset-0 z-30" aria-label={`Voir ${item.name}`} />
 
             {/* Zone Image */}
             <div className="relative w-1/3 md:w-32 h-full bg-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center p-2">
@@ -99,7 +99,7 @@ export default function ShopBDBooks() {
             CARTE FINALE : FLÈCHE STYLISÉE "VOIR TOUT"
         ========================================================== */}
         <Link 
-          href="/shop/catalogue?type=livres"
+          href="/shop/editions"
           className="group relative flex flex-col items-center justify-center w-[140px] md:w-[180px] h-40 shrink-0 snap-start rounded-2xl bg-shop-surface/40 border border-shop-border hover:bg-shop-surface hover:border-emerald-700/30 transition-all duration-300 cursor-pointer overflow-hidden"
         >
           {/* Effet de brillance (Shine) qui traverse la carte au hover */}

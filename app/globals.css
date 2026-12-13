@@ -26,6 +26,25 @@
     --shop-muted: #94a3b8;      
     --shop-border: #1e293b;     
   }
+
+  /* =========================================
+     VERSION CLAIRE DU SHOP (Éditions physiques + Commande)
+     Mêmes noms de variables : la navbar, le panier et le footer
+     passent automatiquement en blanc sur ces pages.
+  ========================================= */
+  .shop-theme.shop-theme-light {
+    --shop-bg: #ffffff;
+    --shop-surface: #ffffff;
+    --shop-card: #f1f5f9;
+
+    --shop-accent: #059669;
+    --shop-accent-hover: #047857;
+    --shop-accent-glow: rgba(5, 150, 105, 0.12);
+
+    --shop-text: #0f172a;
+    --shop-muted: #64748b;
+    --shop-border: #e2e8f0;
+  }
 }
 
 

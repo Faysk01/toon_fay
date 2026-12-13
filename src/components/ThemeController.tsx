@@ -9,7 +9,9 @@ export default function ThemeController() {
 
   useEffect(() => {
     // 1. Déterminer si on est dans la boutique ou ailleurs
-    const isShop = pathname.startsWith("/shop");
+    // Les Éditions physiques et la commande sont en version claire (fond blanc)
+    const isLightShop = pathname.startsWith("/shop/editions") || pathname.startsWith("/shop/checkout");
+    const isShop = pathname.startsWith("/shop") && !isLightShop;
     const bgColor = isShop ? "#020617" : "#ffffff";
 
     // 2. Appliquer la couleur de fond instantanément à la racine

@@ -4,9 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Search, ShoppingBag, X, ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { searchBooks, formatPrice, Product } from "@/data/productsData";
+import { searchBooks, formatPrice, Product, productHref } from "@/data/productsData";
 
 // ==============================================================================
 // NAVBAR DE LA BOUTIQUE (Smart Navbar : disparaît en descendant, revient en remontant)
@@ -49,7 +49,7 @@ export default function ShopHeader() {
     const q = query.trim();
     setFocused(false);
     setMobileSearchOpen(false);
-    router.push(`/shop/catalogue?type=livres${q ? `&q=${encodeURIComponent(q)}` : ""}`);
+    router.push(`/shop/editions${q ? `?q=${encodeURIComponent(q)}` : ""}`);
   };
 
   const pick = () => {
@@ -61,12 +61,23 @@ export default function ShopHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 w-full bg-shop-surface border-b border-shop-border transition-transform duration-300 ease-in-out ${
+        className={`print:hidden fixed top-0 left-0 right-0 z-50 w-full bg-shop-surface border-b border-shop-border transition-transform duration-300 ease-in-out ${
           showNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-10">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            {/* BOUTON RETOUR VERS TOON (sortir de la boutique) */}
+            <Link
+              href="/"
+              aria-label="Quitter la boutique et revenir sur Toon"
+              className="group flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full border border-shop-border bg-shop-card text-shop-text text-xs font-bold hover:border-emerald-500 hover:text-emerald-500 transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              <span className="sm:hidden">Toon</span>
+              <span className="hidden sm:inline">Retour à Toon</span>
+            </Link>
+            <span className="hidden sm:block w-px h-6 bg-shop-border" />
             <Link href="/shop" className="text-2xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
               TOON<span className="text-shop-accent">.</span>
               <span className="text-xs font-bold uppercase tracking-widest text-shop-muted mt-1">Shop</span>
@@ -114,9 +125,6 @@ export default function ShopHeader() {
               </span>
             </button>
 
-            <button className="text-shop-muted hover:text-shop-text transition-colors" aria-label="Menu">
-              <Menu className="w-6 h-6" />
-            </button>
           </div>
         </div>
 
@@ -180,7 +188,7 @@ function SearchResults({
           {results.map((b) => (
             <li key={b.id}>
               <Link
-                href={`/shop/produit/${b.id}`}
+                href={productHref(b)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={onPick}
                 className="flex items-center gap-3 px-4 py-2.5 hover:bg-shop-card transition-colors"

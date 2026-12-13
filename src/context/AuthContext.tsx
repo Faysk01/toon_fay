@@ -23,10 +23,20 @@ export interface ToonOrder {
   subtotal: number;
   delivery: number;
   total: number;
-  paymentMethod: "mobile_money" | "virement";
+  paymentMethod: "mobile_money" | "virement" | "livraison";
   paymentDetail: string;
-  status: "payée" | "en attente de virement";
-  customer: { name: string; phone: string; city: string; address: string; email?: string };
+  status: "payée" | "en attente de virement" | "à payer à la livraison";
+  customer: {
+    name: string;
+    phone: string;
+    city: string;
+    address: string; // Quartier + rue (texte lisible)
+    email?: string;
+    label?: string; // Domicile, Bureau...
+    landmark?: string; // Repères pour le livreur
+    latitude?: number; // Position GPS du lieu de livraison
+    longitude?: number;
+  };
 }
 
 interface AuthContextValue {

@@ -36,6 +36,10 @@ function CatalogueContent() {
   }
 
   const setType = (key: string) => {
+    if (key === "livres") {
+      router.push("/shop/editions");
+      return;
+    }
     const sp = new URLSearchParams(params.toString());
     if (key === "tous") sp.delete("type");
     else sp.set("type", key);

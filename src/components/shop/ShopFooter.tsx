@@ -4,7 +4,7 @@ import { ShieldCheck, Truck, RefreshCcw } from "lucide-react";
 // Badges de réassurance + footer minimaliste, affichés sur toutes les pages boutique
 export default function ShopFooter() {
   return (
-    <>
+    <div className="print:hidden">
       {/* =========================================
           BADGES DE RÉASSURANCE (Placés juste avant le footer)
       ========================================= */}
@@ -66,6 +66,6 @@ export default function ShopFooter() {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

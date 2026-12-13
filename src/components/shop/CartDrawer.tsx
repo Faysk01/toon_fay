@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM } from "@/data/productsData";
+import { formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM, productHref } from "@/data/productsData";
 
 // ==============================================================================
 // PANIER LATÉRAL (s'ouvre depuis l'icône sac de la navbar boutique)
@@ -77,12 +77,12 @@ export default function CartDrawer() {
             <ul className="flex-1 overflow-y-auto divide-y divide-shop-border">
               {lines.map((l) => (
                 <li key={l.id} className="flex gap-4 px-5 py-4">
-                  <Link href={`/shop/produit/${l.id}`} onClick={closeCart} className={`relative w-20 h-24 rounded-xl overflow-hidden shrink-0 ${l.product.type === "book" ? "bg-shop-card" : "bg-orange-100/60"}`}>
+                  <Link href={productHref(l.product)} onClick={closeCart} className={`relative w-20 h-24 rounded-xl overflow-hidden shrink-0 ${l.product.type === "book" ? "bg-shop-card" : "bg-orange-100/60"}`}>
                     <Image src={l.product.image} alt={l.product.name} fill className={l.product.type === "book" ? "object-cover" : "object-contain p-2"} sizes="80px" />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex justify-between gap-2">
-                      <Link href={`/shop/produit/${l.id}`} onClick={closeCart} className="text-sm font-bold text-shop-text line-clamp-2 hover:text-shop-accent">
+                      <Link href={productHref(l.product)} onClick={closeCart} className="text-sm font-bold text-shop-text line-clamp-2 hover:text-shop-accent">
                         {l.product.name}
                       </Link>
                       <button onClick={() => removeItem(l.id)} aria-label="Retirer" className="text-shop-muted hover:text-red-400 transition-colors shrink-0">

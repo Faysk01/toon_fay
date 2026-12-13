@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Gamepad2, ShoppingBag, Sparkles, BookOpenText, ChevronLeft, ChevronRight } from "lucide-react";
 
 // 1. DÉFINITION DES DONNÉES DES SLIDES
@@ -14,6 +15,7 @@ const SLIDE_DATA = [
     badgeText: "Tendance Fashion",
     title: "Soyez à la mode avec nos produits",
     buttonText: "Shop Now",
+    href: "/shop/catalogue?type=Audio", // Où mène le bouton
     imageSrc: "/assets/shopCarousel/girlHeadphone.png",
     bgColor: "bg-[#f57c00]", 
     textColor: "text-white",
@@ -26,6 +28,7 @@ const SLIDE_DATA = [
     badgeText: "Lifestyle & Déco",
     title: "Une belle sélection pour votre chambre",
     buttonText: "Découvrir",
+    href: "/shop/catalogue", // Où mène le bouton
     imageSrc: "/assets/shopCarousel/chambre.png", 
     textColor: "text-white",
     btnColor: "bg-pink-600 text-white hover:bg-pink-500",
@@ -42,6 +45,7 @@ const SLIDE_DATA = [
     badgeText: "Gaming Zone",
     title: "Ne ratez pas nos produits pour gaming",
     buttonText: "Shop Now",
+    href: "/shop/catalogue?type=Gaming", // Où mène le bouton
     imageSrc: "/assets/shopCarousel/game.png",
     bgColor: "bg-slate-100", // Fond gris-blanc clair
     textColor: "text-slate-800", // Texte noir clair / gris très foncé
@@ -55,6 +59,7 @@ const SLIDE_DATA = [
     badgeText: "Culture & Lecture",
     title: "Achetez nos BD pour une bonne lecture",
     buttonText: "Lire maintenant",
+    href: "/shop/editions", // Où mène le bouton
     imageSrc: "/assets/shopCarousel/filleLecture.png", 
     textColor: "text-white",
     btnColor: "bg-shop-accent text-white hover:bg-shop-accent-hover",
@@ -130,10 +135,10 @@ export default function ShopHeroCarousel() {
                       {slide.title}
                     </h1>
                     
-                    <button className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
+                    <Link href={slide.href} className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
                       {slide.buttonText}
                       <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Link>
                   </div>
 
                   {/* Partie Image */}
@@ -180,10 +185,10 @@ export default function ShopHeroCarousel() {
                       {slide.title}
                     </h1>
                     
-                    <button className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg shadow-black/20 transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
+                    <Link href={slide.href} className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg shadow-black/20 transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
                       {slide.buttonText}
                       <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>

@@ -17,6 +17,19 @@ export interface Product {
   edition?: string;          // Ex : "Édition Standard", "Coffret Collector"
   pages?: number;            // Nombre de pages (livres)
   seriesId?: string;         // Lien vers la série webtoon correspondante
+  // --- Fiche détaillée des éditions physiques ---
+  synopsis?: string;         // Résumé long affiché sur la page du livre
+  extras?: string[];         // Ce que contient l'édition (bonus, poster...)
+  dimensions?: string;       // Ex : "17 x 24 cm"
+  binding?: string;          // Reliure : "Broché", "Relié (couverture rigide)"...
+  language?: string;         // Langue
+  releaseDate?: string;      // Date de sortie (texte libre)
+  preview?: string[];        // Pages d'extrait à feuilleter (images)
+  // --- Fiche détaillée des autres produits (fond sombre) ---
+  brand?: string;            // Marque
+  highlights?: string[];     // Points forts affichés près du prix
+  specs?: [string, string][]; // Caractéristiques techniques : [libellé, valeur]
+  warranty?: string;         // Garantie
 }
 
 // 2. BASE DE DONNÉES FICTIVE (Mock Data)
@@ -28,9 +41,13 @@ export const PRODUCTS_DATA: Product[] = [
     price: 950000,
     formattedPrice: "950 000",
     category: "Ordinateurs",
-    image: "/assets/asus_laptop_image.png", // Remplacer par macbook_image.png si besoin
+    image: "/assets/macbook_image.png",
     tag: "Best-seller",
-    inStock: true
+    inStock: true,
+    brand: "Apple",
+    warranty: "Garantie 12 mois",
+    highlights: ["Puce Apple M2 ultra-rapide", "Écran Liquid Retina 13,6 pouces", "Jusqu'à 18 h d'autonomie", "Design fin et silencieux (sans ventilateur)"],
+    specs: [["Processeur", "Apple M2"], ["Écran", "13,6\" Liquid Retina"], ["Mémoire", "8 Go"], ["Stockage", "256 Go SSD"], ["Autonomie", "Jusqu'à 18 h"], ["Système", "macOS"]],
   },
   {
     id: "prod_002",
@@ -40,7 +57,11 @@ export const PRODUCTS_DATA: Product[] = [
     formattedPrice: "850 000",
     category: "Ordinateurs",
     image: "/assets/asus_laptop_image.png",
-    inStock: true
+    inStock: true,
+    brand: "Asus",
+    warranty: "Garantie 12 mois",
+    highlights: ["Écran OLED aux couleurs éclatantes", "Pensé pour la création de contenu", "Format ultraportable 14 pouces"],
+    specs: [["Écran", "14\" OLED"], ["Usage", "Productivité & création"], ["Format", "Ultraportable"], ["Système", "Windows 11"]],
   },
   {
     id: "prod_003",
@@ -51,7 +72,11 @@ export const PRODUCTS_DATA: Product[] = [
     category: "Gaming",
     image: "/assets/playstation_image.png",
     tag: "Tendance",
-    inStock: true
+    inStock: true,
+    brand: "Sony",
+    warranty: "Garantie 12 mois",
+    highlights: ["Chargements ultra-rapides grâce au SSD", "Jeux en 4K avec ray tracing", "Manette DualSense : retour haptique et gâchettes adaptatives"],
+    specs: [["Stockage", "SSD 825 Go"], ["Résolution", "Jusqu'à 4K"], ["Manette", "DualSense incluse"], ["Lecteur", "Disque Blu-ray Ultra HD"]],
   },
   {
     id: "prod_004",
@@ -61,7 +86,11 @@ export const PRODUCTS_DATA: Product[] = [
     formattedPrice: "680 000",
     category: "Smartphones",
     image: "/assets/samsung_s23phone_image.png",
-    inStock: true
+    inStock: true,
+    brand: "Samsung",
+    warranty: "Garantie 12 mois",
+    highlights: ["Appareil photo 200 Mpx", "Écran Dynamic AMOLED 6,8\" 120 Hz", "Stylet S Pen intégré", "Batterie 5 000 mAh"],
+    specs: [["Écran", "6,8\" Dynamic AMOLED 2X"], ["Appareil photo", "200 Mpx"], ["Batterie", "5 000 mAh"], ["Stylet", "S Pen intégré"], ["Réseau", "5G"]],
   },
   {
     id: "prod_005",
@@ -72,7 +101,11 @@ export const PRODUCTS_DATA: Product[] = [
     category: "Audio",
     image: "/assets/apple_earphone_image.png",
     tag: "Nouveau",
-    inStock: true
+    inStock: true,
+    brand: "Apple",
+    warranty: "Garantie 12 mois",
+    highlights: ["Réduction de bruit active", "Audio spatial personnalisé", "Mode Transparence adaptatif"],
+    specs: [["Type", "Écouteurs intra-auriculaires"], ["Réduction de bruit", "Active"], ["Connexion", "Bluetooth"], ["Boîtier", "De charge inclus"]],
   },
   {
     id: "prod_006",
@@ -82,7 +115,11 @@ export const PRODUCTS_DATA: Product[] = [
     formattedPrice: "245 000",
     category: "Audio",
     image: "/assets/bose_headphone_image.png",
-    inStock: true
+    inStock: true,
+    brand: "Bose",
+    warranty: "Garantie 12 mois",
+    highlights: ["Silence total grâce à la réduction de bruit", "Confort premium pour de longues écoutes", "Jusqu'à 24 h d'autonomie"],
+    specs: [["Type", "Casque circum-auriculaire"], ["Réduction de bruit", "Active"], ["Autonomie", "Jusqu'à 24 h"], ["Connexion", "Bluetooth"]],
   },
   {
     id: "prod_007",
@@ -93,7 +130,11 @@ export const PRODUCTS_DATA: Product[] = [
     category: "Audio",
     image: "/assets/bose_headphone_image.png",
     tag: "Premium",
-    inStock: true
+    inStock: true,
+    brand: "Bose",
+    warranty: "Garantie 12 mois",
+    highlights: ["11 niveaux de réduction de bruit", "Micros pour des appels d'une clarté parfaite", "Arceau en acier inoxydable"],
+    specs: [["Type", "Casque circum-auriculaire"], ["Réduction de bruit", "11 niveaux"], ["Autonomie", "Jusqu'à 20 h"], ["Connexion", "Bluetooth"]],
   },
   {
     id: "prod_008",
@@ -103,7 +144,11 @@ export const PRODUCTS_DATA: Product[] = [
     formattedPrice: "195 000",
     category: "Audio",
     image: "/assets/sony_airbuds_image.png",
-    inStock: true
+    inStock: true,
+    brand: "Sony",
+    warranty: "Garantie 12 mois",
+    highlights: ["Réduction de bruit de référence", "Son Haute Résolution", "Format compact et léger"],
+    specs: [["Type", "Écouteurs intra-auriculaires"], ["Réduction de bruit", "Active"], ["Audio", "Haute Résolution"], ["Connexion", "Bluetooth"]],
   },
   {
     id: "prod_009",
@@ -113,7 +158,11 @@ export const PRODUCTS_DATA: Product[] = [
     formattedPrice: "125 000",
     category: "Audio",
     image: "/assets/jbl_soundbox_image.png",
-    inStock: true
+    inStock: true,
+    brand: "JBL",
+    warranty: "Garantie 12 mois",
+    highlights: ["Son JBL Original Pro puissant", "Étanche à l'eau et à la poussière (IP67)", "Jusqu'à 20 h d'autonomie", "Recharge vos appareils (Powerbank)"],
+    specs: [["Type", "Enceinte Bluetooth portable"], ["Étanchéité", "IP67"], ["Autonomie", "Jusqu'à 20 h"], ["Bonus", "Fonction Powerbank"]],
   },
   {
     id: "prod_010",
@@ -124,7 +173,11 @@ export const PRODUCTS_DATA: Product[] = [
     category: "Wearables",
     image: "/assets/venu_watch_image.png",
     tag: "Santé",
-    inStock: true
+    inStock: true,
+    brand: "Garmin",
+    warranty: "Garantie 12 mois",
+    highlights: ["Écran AMOLED ultra-lumineux", "GPS intégré et coaching sportif", "Suivi avancé de la santé et du sommeil"],
+    specs: [["Écran", "AMOLED"], ["GPS", "Intégré"], ["Suivi", "Cardio, sommeil, stress"], ["Compatibilité", "Android & iOS"]],
   }
 ];
 
@@ -146,6 +199,12 @@ export const BOOKS_DATA: Product[] = [
     image: "/imagesDB/covers/roi-soundiata.jpg",
     tag: "Nouveau",
     inStock: true,
+    synopsis: "Au XIIIe siècle, un enfant que l'on disait condamné à ne jamais marcher se relève pour devenir le plus grand roi du Mandé. Exil, trahisons, magie et batailles : redécouvrez l'épopée de Soundiata Keïta, fondateur de l'Empire du Mali, dans une adaptation en couleurs fidèle à la tradition des griots.",
+    extras: ["Chapitres 1 à 12 en couleurs", "Carte illustrée de l'Empire du Mandé", "Lexique des personnages"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_002",
@@ -162,6 +221,12 @@ export const BOOKS_DATA: Product[] = [
     image: "/imagesDB/covers/love-script.jpg",
     tag: "Best-Seller",
     inStock: true,
+    synopsis: "Laura écrit des scénarios de romance… sans jamais avoir été amoureuse. Le jour où le nouveau stagiaire du studio commence à vivre exactement les scènes qu'elle imagine, la frontière entre fiction et réalité devient très floue. Une comédie romantique pétillante, à lire d'une traite.",
+    extras: ["Chapitres 1 à 10", "Illustration bonus inédite", "Marque-page offert"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_003",
@@ -178,6 +243,12 @@ export const BOOKS_DATA: Product[] = [
     image: "/imagesDB/covers/guerre-pouvoir.jpg",
     tag: "Édition Limitée",
     inStock: true,
+    synopsis: "Quand le trône devient un champ de bataille, chaque alliance a un prix. Ce coffret réunit l'intégralité du premier arc de Guerre au pouvoir : complots de palais, guerriers légendaires et un final qui a marqué tous les lecteurs de Toon.",
+    extras: ["3 volumes réunis dans un coffret rigide", "Artbook de 24 pages", "Poster A3 exclusif", "Tirage limité et numéroté"],
+    dimensions: "18 x 26 cm",
+    binding: "Coffret rigide",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_004",
@@ -194,6 +265,13 @@ export const BOOKS_DATA: Product[] = [
     image: "/imagesDB/covers/une-belle-rencontre.jpg",
     tag: "Original",
     inStock: true,
+    synopsis: "Une rencontre au détour d'une rue, un regard qui change tout. Une belle rencontre raconte avec douceur la naissance d'un amour entre deux jeunes que tout oppose. Le webtoon original de K. Fayssal, enfin en version papier.",
+    extras: ["Épisodes 1 à 15", "Couverture exclusive Toon", "Mot de l'auteur"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    preview: ["/images/belle-rencontre-epi1/1.jpg", "/images/belle-rencontre-epi1/2.jpg", "/images/belle-rencontre-epi1/3.jpg", "/images/belle-rencontre-epi1/4.jpg"],
+    language: "Français",
   },
   {
     id: "book_005",
@@ -209,6 +287,12 @@ export const BOOKS_DATA: Product[] = [
     seriesId: "village-sans-frontiere",
     image: "/imagesDB/covers/village-sans-frontiere.jpg",
     inStock: true,
+    synopsis: "Dans un village où toutes les ethnies vivent ensemble, une menace venue de l'extérieur pousse quatre amis à partir à l'aventure. Humour, action et valeurs de solidarité dans un récit haletant pour toute la famille.",
+    extras: ["Chapitres 1 à 12", "Carte du village en double page"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_006",
@@ -224,6 +308,12 @@ export const BOOKS_DATA: Product[] = [
     seriesId: "la-queen",
     image: "/imagesDB/covers/la-queen.jpg",
     inStock: true,
+    synopsis: "Trahie par ceux qu'elle aimait, elle a tout perdu. Mais la Queen ne s'avoue jamais vaincue. Plongez dans le parcours d'une héroïne déterminée, entre business, famille et vengeance.",
+    extras: ["Chapitres 1 à 11", "Galerie de looks de la Queen"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_007",
@@ -240,6 +330,12 @@ export const BOOKS_DATA: Product[] = [
     image: "/imagesDB/covers/royaume-mossi.jpg",
     tag: "Nouveau",
     inStock: true,
+    synopsis: "Des premiers Nakomsé à la cour du Mogho Naaba, revivez les légendes fondatrices du royaume Mossi. Une BD historique richement documentée, idéale pour transmettre notre histoire aux plus jeunes.",
+    extras: ["Chapitres 1 à 12", "Dossier historique illustré de 8 pages"],
+    dimensions: "17 x 24 cm",
+    binding: "Broché",
+    releaseDate: "2026",
+    language: "Français",
   },
   {
     id: "book_008",
@@ -255,6 +351,12 @@ export const BOOKS_DATA: Product[] = [
     seriesId: "sali",
     image: "/imagesDB/covers/sali.jpg",
     inStock: false,
+    synopsis: "Sali n'a que seize ans quand sa vie bascule. Un drame bouleversant et plein d'espoir, présenté ici dans une édition collector à couverture rigide.",
+    extras: ["Couverture rigide", "Carnet de croquis de 16 pages", "Ex-libris signé"],
+    dimensions: "18 x 26 cm",
+    binding: "Relié (couverture rigide)",
+    releaseDate: "2026",
+    language: "Français",
   },
 ];
 
@@ -292,3 +394,8 @@ export function searchBooks(query: string): Product[] {
 // Frais de livraison (modifiable ici)
 export const DELIVERY_FEE = 1500;
 export const FREE_DELIVERY_FROM = 50000; // Livraison offerte à partir de ce montant
+
+/** Lien vers la page d'un produit : les livres ont leur propre page "Éditions physiques" */
+export function productHref(p: Pick<Product, "id" | "type">): string {
+  return p.type === "book" ? `/shop/editions/${p.id}` : `/shop/produit/${p.id}`;
+}

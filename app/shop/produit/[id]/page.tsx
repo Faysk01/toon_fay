@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ALL_PRODUCTS, getProductById } from "@/data/productsData";
 import ProductDetail from "@/components/shop/ProductDetail";
@@ -18,5 +18,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const product = getProductById(id);
   if (!product) return notFound();
+  // Les livres ont leur propre page (fond blanc) dans "Éditions physiques"
+  if (product.type === "book") redirect(`/shop/editions/${product.id}`);
   return <ProductDetail productId={product.id} />;
 }
