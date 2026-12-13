@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 // 1. On importe 'LucideIcon' pour typer correctement notre icône
 import { X, User, Crown, BookOpen, LayoutGrid, TrendingUp, ShoppingBag, LogOut, ChevronRight, LucideIcon } from "lucide-react";
 
@@ -12,6 +13,8 @@ interface NavModalProps {
 
 export default function NavModal({ isOpen, onClose }: NavModalProps) {
   
+  const { user, openAuth, signOut } = useAuth();
+
   // Bloque le scroll de la page quand le menu est ouvert
   useEffect(() => {
     if (isOpen) {
@@ -52,26 +55,53 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
         {/* CONTENU SCROLLABLE */}
         <div className="flex-1 overflow-y-auto px-6 py-6 [&::-webkit-scrollbar]:hidden">
           
-          {/* --- SECTION PROFIL (Fausses données pour le design) --- */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                <User className="w-6 h-6" />
+          {/* --- SECTION PROFIL (dynamique selon le compte) --- */}
+          {user ? (
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center text-white font-black">
+                  {user.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-bold text-slate-900 text-sm truncate">{user.name}</h4>
+                  <p className="text-xs text-slate-500 font-medium truncate">{user.email}</p>
+                </div>
               </div>
-              <div>
-                <h4 className="font-bold text-slate-900 text-sm">Fayssal Kouraogo</h4>
-                <p className="text-xs text-slate-500 font-medium">Membre Premium</p>
+              <Link
+                href="/compte"
+                onClick={onClose}
+                className="flex items-center justify-center w-full py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-600 shadow-sm transition-all"
+              >
+                Gérer mon compte
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                  <User className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-slate-900 text-sm">Bienvenue sur Toon</h4>
+                  <p className="text-xs text-slate-500 font-medium">Créez un compte pour tout débloquer</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => { onClose(); openAuth("signup"); }}
+                  className="py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-emerald-600 transition-all shadow-sm"
+                >
+                  Créer un compte
+                </button>
+                <button
+                  onClick={() => { onClose(); openAuth("signin"); }}
+                  className="py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-600 shadow-sm transition-all"
+                >
+                  Se connecter
+                </button>
               </div>
             </div>
-            
-            <Link 
-              href="/profile" 
-              onClick={onClose}
-              className="flex items-center justify-center w-full py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-600 shadow-sm transition-all"
-            >
-              Gérer mon compte
-            </Link>
-          </div>
+          )}
 
           {/* --- SECTION NAVIGATION --- */}
           <div className="flex flex-col gap-1 mb-8">
@@ -108,13 +138,18 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
 
         </div>
 
-        {/* PIED DE PAGE : Déconnexion */}
-        <div className="p-6 border-t border-slate-100">
-          <button className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-red-500 transition-colors w-full p-2 rounded-lg hover:bg-red-50">
-            <LogOut className="w-4 h-4" />
-            <span>Se déconnecter</span>
-          </button>
-        </div>
+        {/* PIED DE PAGE : Déconnexion (uniquement si connecté) */}
+        {user && (
+          <div className="p-6 border-t border-slate-100">
+            <button
+              onClick={() => { signOut(); onClose(); }}
+              className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-red-500 transition-colors w-full p-2 rounded-lg hover:bg-red-50"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Se déconnecter</span>
+            </button>
+          </div>
+        )}
 
       </div>
     </div>

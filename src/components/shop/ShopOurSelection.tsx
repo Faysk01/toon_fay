@@ -7,14 +7,16 @@ import { ArrowRight, ShoppingBag, Star } from "lucide-react";
 
 // 1. IMPORT DES VRAIES DONNÉES
 import { PRODUCTS_DATA } from "@/data/productsData";
+import { useCart } from "@/context/CartContext";
 
 export default function ShopOurSelection() {
+  const { addItem } = useCart();
   
   // On sélectionne par exemple les produits de l'index 6 à 9 pour cette section
   const ourSelectionProducts = PRODUCTS_DATA.slice(6, 9);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 border-t border-shop-border mt-8">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-12 relative z-10 border-t border-shop-border mt-4 md:mt-8">
       
       {/* --- EN-TÊTE --- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -30,7 +32,7 @@ export default function ShopOurSelection() {
         
         {/* Bouton "Voir la sélection" */}
         <Link 
-          href="#" 
+          href="/shop/catalogue" 
           className="group flex items-center gap-2 px-4 py-2 rounded-full bg-shop-surface border border-shop-border text-xs font-semibold text-shop-text hover:bg-shop-card hover:border-shop-accent/50 transition-colors w-fit shrink-0 shadow-sm"
         >
           Voir la sélection
@@ -39,14 +41,17 @@ export default function ShopOurSelection() {
       </div>
 
       {/* --- CARTES LARGES SCROLLABLES --- */}
-      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-2 -mx-6 px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-2 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
         
         {ourSelectionProducts.map((product) => (
           <div 
             key={product.id}
             // Hauteur de la carte
-            className="group relative flex w-[350px] md:w-[450px] h-44 md:h-48 shrink-0 snap-start bg-shop-surface border border-shop-border rounded-2xl cursor-pointer hover:border-shop-accent/50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-shop-accent/10 overflow-hidden"
+            className="group relative flex w-[88vw] max-w-[350px] sm:max-w-none sm:w-[350px] md:w-[450px] h-44 md:h-48 shrink-0 snap-start bg-shop-surface border border-shop-border rounded-2xl cursor-pointer hover:border-shop-accent/50 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-shop-accent/10 overflow-hidden"
           >
+            {/* Lien vers la fiche produit (couvre toute la carte) */}
+            <Link href={`/shop/produit/${product.id}`} className="absolute inset-0 z-30" aria-label={`Voir ${product.name}`} />
+
             {/* ==========================================================
                 1. ZONE IMAGE (À gauche)
             ========================================================== */}
@@ -82,7 +87,7 @@ export default function ShopOurSelection() {
             {/* ==========================================================
                 2. INFORMATIONS PRODUIT (À droite)
             ========================================================== */}
-            <div className="p-4 md:p-5 flex flex-col flex-1 border-l border-shop-border/50 justify-between z-10 bg-shop-surface">
+            <div className="p-4 md:p-5 flex flex-col flex-1 border-l border-shop-border/50 justify-between bg-shop-surface">
               <div>
                 <span className="text-[10px] font-semibold text-amber-500 mb-1 tracking-wide uppercase truncate block">
                   Sélection Premium
@@ -102,7 +107,11 @@ export default function ShopOurSelection() {
                   {product.formattedPrice} FCFA
                 </span>
                 
-                <button className="w-9 h-9 bg-shop-card border border-shop-border text-shop-text rounded-full flex items-center justify-center transition-all duration-300 group-hover:bg-shop-accent group-hover:text-white group-hover:border-shop-accent shadow-sm z-20">
+                <button
+                  onClick={() => addItem(product.id)}
+                  aria-label={`Ajouter ${product.name} au panier`}
+                  className="relative w-9 h-9 bg-shop-card border border-shop-border text-shop-text rounded-full flex items-center justify-center transition-all duration-300 group-hover:bg-shop-accent group-hover:text-white group-hover:border-shop-accent hover:scale-110 active:scale-95 shadow-sm z-40"
+                >
                   <ShoppingBag className="w-4 h-4" />
                 </button>
               </div>
@@ -115,7 +124,7 @@ export default function ShopOurSelection() {
             CARTE FINALE : FLÈCHE STYLISÉE "VOIR TOUT"
         ========================================================== */}
         <Link 
-          href="#"
+          href="/shop/catalogue"
           // Alignée sur la hauteur h-44 md:h-48 des cartes produits
           className="group relative flex flex-col items-center justify-center w-[140px] md:w-[180px] h-44 md:h-48 shrink-0 snap-start rounded-2xl bg-shop-surface/40 border border-shop-border hover:bg-shop-surface hover:border-shop-accent/40 transition-all duration-300 cursor-pointer overflow-hidden"
         >

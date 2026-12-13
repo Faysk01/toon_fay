@@ -7,11 +7,23 @@ import { Search, ShoppingBag, Menu, User } from "lucide-react";
 
 // On importe le modal
 import NavModal from "@/components/NavModal";
+import SearchOverlay from "@/components/SearchOverlay";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Navbar() {
   const pathname = usePathname();
   // État pour gérer l'ouverture du menu latéral
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // État pour la recherche plein écran
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // Compte utilisateur
+  const { user, openAuth } = useAuth();
+  const initials = user?.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   // 1. LE LECTEUR & LE SHOP : On cache totalement la Navbar principale
   if (pathname?.startsWith("/read") || pathname?.startsWith("/shop")) {
@@ -28,7 +40,7 @@ export default function Navbar() {
           z-50 w-full bg-white/90 border-b border-slate-200/80 backdrop-blur-md transition-all duration-300 shadow-sm
         `}
       >
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
           
           {/* ==========================================
               GAUCHE : Logo + Recherche Mobile
@@ -41,7 +53,7 @@ export default function Navbar() {
 
             {/* --- RECHERCHE (Uniquement sur Mobile) --- */}
             {/* Apparaît sur mobile, disparaît sur sm (tablette/PC) */}
-            <button className="flex sm:hidden p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none">
+            <button onClick={() => setIsSearchOpen(true)} aria-label="Rechercher" className="flex sm:hidden p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none">
               <Search className="w-5 h-5" />
             </button>
           </div>
@@ -67,11 +79,11 @@ export default function Navbar() {
           {/* ==========================================
               DROITE : Actions & Profil
           ========================================== */}
-          <div className="flex items-center gap-3 md:gap-5">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-5">
             
             {/* --- RECHERCHE (Uniquement sur PC/Tablette) --- */}
             {/* Caché sur mobile, apparaît sur sm et plus */}
-            <button className="hidden sm:block text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 p-2 rounded-full transition-colors focus:outline-none">
+            <button onClick={() => setIsSearchOpen(true)} aria-label="Rechercher" className="hidden sm:block text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 p-2 rounded-full transition-colors focus:outline-none">
               <Search className="w-5 h-5" />
             </button>
             
@@ -87,10 +99,35 @@ export default function Navbar() {
             {/* Séparateur visuel */}
             <div className="hidden sm:block w-px h-6 bg-slate-200 mx-1"></div>
 
-            {/* Avatar Profil (Desktop) */}
-            <button className="hidden sm:flex w-9 h-9 rounded-full bg-slate-100 border border-slate-200 items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm focus:outline-none">
-              <User className="w-4 h-4" />
-            </button>
+            {/* COMPTE : "Créer un compte" si déconnecté, initiales si connecté */}
+            {user ? (
+              <Link
+                href="/compte"
+                aria-label="Mon compte"
+                className="flex w-9 h-9 rounded-full bg-emerald-500 text-white items-center justify-center text-xs font-black hover:bg-emerald-600 transition-all shadow-sm"
+              >
+                {initials}
+              </Link>
+            ) : (
+              <>
+                {/* Mobile : icône seule */}
+                <button
+                  onClick={() => openAuth("signup")}
+                  aria-label="Créer un compte"
+                  className="flex sm:hidden w-9 h-9 rounded-full bg-slate-100 border border-slate-200 items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm focus:outline-none"
+                >
+                  <User className="w-4 h-4" />
+                </button>
+                {/* Desktop : bouton complet */}
+                <button
+                  onClick={() => openAuth("signup")}
+                  className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition-all shadow-sm focus:outline-none"
+                >
+                  <User className="w-4 h-4" />
+                  <span>Créer un compte</span>
+                </button>
+              </>
+            )}
 
             {/* Bouton Menu Burger (Ouvre le Modal) */}
             <button 
@@ -106,6 +143,9 @@ export default function Navbar() {
 
       {/* 2. LE MODAL / MENU LATÉRAL */}
       <NavModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+
+      {/* 3. LA RECHERCHE PLEIN ÉCRAN */}
+      <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </>
   );
 }

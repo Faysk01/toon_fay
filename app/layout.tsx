@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 
 // NOUVEAU : Import du contrôleur de thème
 import ThemeController from "@/components/ThemeController";
+import Providers from "@/components/Providers";
 
 // Configuration de la police
 const outfit = Outfit({ 
@@ -51,16 +52,19 @@ export default function RootLayout({
         {/* LE CONTRÔLEUR DE THÈME : Gère le fond dynamique (blanc ou sombre) silencieusement */}
         <ThemeController />
 
-        {/* Navbar fixe ou sticky */}
-        <Navbar />
+        {/* Compte + Panier disponibles partout sur le site */}
+        <Providers>
+          {/* Navbar fixe ou sticky */}
+          <Navbar />
         
-        {/* Le contenu principal */}
-        {/* On ajoute flex-grow pour que le footer soit toujours poussé en bas, même si la page est vide */}
-        <div className="flex-grow bg-white">
-          {children}
-        </div>
+          {/* Le contenu principal */}
+          {/* On ajoute flex-grow pour que le footer soit toujours poussé en bas, même si la page est vide */}
+          <div className="flex-grow bg-white">
+            {children}
+          </div>
         
-        <Footer />
+          <Footer />
+        </Providers>
         
       </body>
     </html>

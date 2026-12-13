@@ -6,15 +6,17 @@ import Image from "next/image";
 import { ArrowRight, ShoppingBag, Plus } from "lucide-react";
 
 // 1. IMPORT DE TES VRAIES DONNÉES
-import { PRODUCTS_DATA } from "@/data/productsData"; 
+import { PRODUCTS_DATA } from "@/data/productsData";
+import { useCart } from "@/context/CartContext";
 
 export default function ShopTrendingProducts() {
+  const { addItem } = useCart();
   
   // On ne prend que les 6 premiers produits pour la section "Tendances"
   const trendingProducts = PRODUCTS_DATA.slice(0, 6);
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 mt-8">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-12 relative z-10 mt-4 md:mt-8">
       
       {/* --- EN-TÊTE : Titre et Bouton "Voir plus" --- */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -24,7 +26,7 @@ export default function ShopTrendingProducts() {
         
         {/* Bouton sombre lié au thème */}
         <Link 
-          href="#" 
+          href="/shop/catalogue" 
           className="group flex items-center gap-2 px-4 py-2 rounded-full bg-shop-surface border border-shop-border text-xs font-semibold text-shop-text hover:bg-shop-card hover:border-shop-accent/50 transition-colors shadow-sm w-fit shrink-0"
         >
           Voir plus
@@ -33,14 +35,17 @@ export default function ShopTrendingProducts() {
       </div>
 
       {/* --- CARTES PRODUITS SCROLLABLES (Miniatures) --- */}
-      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-2 -mx-6 px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-6 pt-2 -mx-4 px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
         
         {trendingProducts.map((product) => (
           <div 
             key={product.id}
             // Carte principale
-            className="group relative flex flex-col w-60 md:w-64 shrink-0 snap-start rounded-2xl cursor-pointer hover:-translate-y-1 transition-all duration-300 ease-out hover:shadow-xl hover:shadow-shop-accent/10 border border-shop-border overflow-hidden bg-shop-surface"
+            className="group relative flex flex-col w-[62vw] max-w-60 sm:w-60 md:w-64 shrink-0 snap-start rounded-2xl cursor-pointer hover:-translate-y-1 transition-all duration-300 ease-out hover:shadow-xl hover:shadow-shop-accent/10 border border-shop-border overflow-hidden bg-shop-surface"
           >
+            {/* Lien vers la fiche produit (couvre toute la carte) */}
+            <Link href={`/shop/produit/${product.id}`} className="absolute inset-0 z-30" aria-label={`Voir ${product.name}`} />
+
             {/* 1. IMAGE DU PRODUIT : Plus grande et fond Orange Clair */}
             {/* L'aspect ratio passe de 4/3 à 1/1 (Carré) pour donner plus de hauteur à l'image */}
             <div className="relative w-full aspect-square bg-orange-100/60 overflow-hidden flex items-center justify-center p-2">
@@ -65,13 +70,18 @@ export default function ShopTrendingProducts() {
               )}
 
               {/* Bouton Panier Rapide */}
-              <button className="absolute bottom-3 right-3 w-8 h-8 bg-shop-accent text-white rounded-full flex items-center justify-center translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 shadow-md hover:bg-shop-accent-hover hover:scale-110 z-20">
+              {/* Toujours visible sur mobile (pas de survol au doigt), au survol sur PC */}
+              <button
+                onClick={() => addItem(product.id)}
+                aria-label={`Ajouter ${product.name} au panier`}
+                className="absolute bottom-3 right-3 w-9 h-9 bg-shop-accent text-white rounded-full flex items-center justify-center md:translate-y-4 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 transition-all duration-300 shadow-md hover:bg-shop-accent-hover hover:scale-110 active:scale-95 z-40"
+              >
                 <ShoppingBag className="w-3.5 h-3.5" />
               </button>
             </div>
             
             {/* 2. INFORMATIONS PRODUIT : Fond SOMBRE (shop-surface) */}
-            <div className="p-4 flex flex-col flex-1 bg-shop-surface border-t border-shop-border relative z-10">
+            <div className="p-4 flex flex-col flex-1 bg-shop-surface border-t border-shop-border relative">
               
               {/* Nom du produit */}
               <h3 className="text-sm font-bold text-shop-text mb-1 line-clamp-1 group-hover:text-shop-accent transition-colors">
@@ -90,9 +100,13 @@ export default function ShopTrendingProducts() {
                 </span>
                 
                 {/* Petit bouton "+" stylisé pour fond sombre */}
-                <div className="w-6 h-6 rounded-full border border-shop-border flex items-center justify-center text-shop-muted group-hover:bg-shop-accent group-hover:text-white group-hover:border-shop-accent transition-colors shadow-sm">
+                <button
+                  onClick={() => addItem(product.id)}
+                  aria-label={`Ajouter ${product.name} au panier`}
+                  className="relative z-40 w-7 h-7 rounded-full border border-shop-border flex items-center justify-center text-shop-muted group-hover:bg-shop-accent group-hover:text-white group-hover:border-shop-accent transition-colors shadow-sm"
+                >
                   <Plus className="w-3.5 h-3.5" />
-                </div>
+                </button>
               </div>
             </div>
 
@@ -103,7 +117,7 @@ export default function ShopTrendingProducts() {
             CARTE FINALE : FLÈCHE STYLISÉE "VOIR TOUT"
         ========================================================== */}
         <Link 
-          href="#"
+          href="/shop/catalogue"
           // self-stretch permet à la carte de prendre la même hauteur que les autres cartes produits
           className="group relative flex flex-col items-center justify-center w-[140px] md:w-[180px] self-stretch shrink-0 snap-start rounded-2xl bg-shop-surface/40 border border-shop-border hover:bg-shop-surface hover:border-shop-accent/40 transition-all duration-300 cursor-pointer overflow-hidden"
         >
