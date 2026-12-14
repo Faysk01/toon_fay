@@ -615,7 +615,7 @@ function CheckoutContent() {
                 const isBook = l.product.type === "book";
                 return (
                   <li key={l.product.id} className="flex items-center gap-3">
-                    <div className={`relative w-12 h-16 rounded-md overflow-hidden shrink-0 shadow ${isBook ? "bg-slate-100" : "bg-orange-50"}`}>
+                    <div className={`relative w-12 h-16 rounded-md overflow-hidden shrink-0 shadow ${isBook ? "bg-slate-100" : "bg-product-stage"}`}>
                       <Image src={l.product.image} alt={l.product.name} fill className={isBook ? "object-cover" : "object-contain p-1"} sizes="48px" />
                     </div>
                     <div className="flex-1 min-w-0">

@@ -77,7 +77,7 @@ export default function CartDrawer() {
             <ul className="flex-1 overflow-y-auto divide-y divide-shop-border">
               {lines.map((l) => (
                 <li key={l.id} className="flex gap-4 px-5 py-4">
-                  <Link href={productHref(l.product)} onClick={closeCart} className={`relative w-20 h-24 rounded-xl overflow-hidden shrink-0 ${l.product.type === "book" ? "bg-shop-card" : "bg-orange-100/60"}`}>
+                  <Link href={productHref(l.product)} onClick={closeCart} className={`relative w-20 h-24 rounded-xl overflow-hidden shrink-0 ${l.product.type === "book" ? "bg-shop-card" : "bg-product-stage"}`}>
                     <Image src={l.product.image} alt={l.product.name} fill className={l.product.type === "book" ? "object-cover" : "object-contain p-2"} sizes="80px" />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col">

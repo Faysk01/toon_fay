@@ -11,7 +11,7 @@ import { normalizeText } from "@/data/productsData";
 // RECHERCHE DU SITE : cherche dans toutes les séries (titre, auteur, genre)
 // ==============================================================================
 
-interface IndexedSeries extends Series {
+export interface IndexedSeries extends Series {
   genres: string[];
 }
 
@@ -32,15 +32,38 @@ function buildIndex(): IndexedSeries[] {
   return Array.from(map.values());
 }
 
-const INDEX = buildIndex();
+export const INDEX = buildIndex();
+
+/** Recherche dans toutes les séries (titre, auteur, genre) — utilisée par l'overlay et la barre de la navbar */
+export function searchSeries(query: string): IndexedSeries[] {
+  const q = normalizeText(query);
+  if (!q) return [];
+  const words = q.split(/\s+/);
+  return INDEX.filter((s) => {
+    const haystack = normalizeText(`${s.title} ${s.author} ${s.genres.join(" ")} ${s.tag ?? ""}`);
+    return words.every((w) => haystack.includes(w));
+  }).sort((a, b) => {
+    // Les titres qui commencent par la recherche passent en premier
+    const aStarts = normalizeText(a.title).startsWith(q) ? 0 : 1;
+    const bStarts = normalizeText(b.title).startsWith(q) ? 0 : 1;
+    return aStarts - bStarts || b.rating - a.rating;
+  });
+}
 
 interface SearchOverlayProps {
   isOpen: boolean;
   onClose: () => void;
+  initialQuery?: string; // Texte déjà tapé dans la barre de recherche (ordinateur)
 }
 
-export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
-  const [query, setQuery] = useState("");
+export default function SearchOverlay({ isOpen, onClose, initialQuery = "" }: SearchOverlayProps) {
+  const [query, setQuery] = useState(initialQuery);
+  // À chaque ouverture, on reprend le texte de la barre de recherche
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setQuery(initialQuery);
+  }
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -56,20 +79,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
     };
   }, [isOpen, onClose]);
 
-  const results = useMemo(() => {
-    const q = normalizeText(query);
-    if (!q) return [];
-    const words = q.split(/\s+/);
-    return INDEX.filter((s) => {
-      const haystack = normalizeText(`${s.title} ${s.author} ${s.genres.join(" ")} ${s.tag ?? ""}`);
-      return words.every((w) => haystack.includes(w));
-    }).sort((a, b) => {
-      // Les titres qui commencent par la recherche passent en premier
-      const aStarts = normalizeText(a.title).startsWith(q) ? 0 : 1;
-      const bStarts = normalizeText(b.title).startsWith(q) ? 0 : 1;
-      return aStarts - bStarts || b.rating - a.rating;
-    });
-  }, [query]);
+  const results = useMemo(() => searchSeries(query), [query]);
 
   if (!isOpen) return null;
 

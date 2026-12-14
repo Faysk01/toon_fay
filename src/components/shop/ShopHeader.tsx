@@ -193,7 +193,7 @@ function SearchResults({
                 onClick={onPick}
                 className="flex items-center gap-3 px-4 py-2.5 hover:bg-shop-card transition-colors"
               >
-                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-orange-100/60 shrink-0">
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-product-stage shrink-0">
                   <Image src={b.image} alt={b.name} fill className="object-contain p-1" sizes="48px" />
                 </div>
                 <div className="min-w-0 flex-1">

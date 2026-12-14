@@ -16,7 +16,7 @@ export default function ProductGridCard({ product }: { product: Product }) {
     <div className="group relative flex flex-col rounded-2xl overflow-hidden border border-shop-border bg-shop-surface hover:border-emerald-500/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300">
       <Link href={productHref(product)} className="absolute inset-0 z-30" aria-label={`Voir ${product.name}`} />
 
-      <div className={`relative w-full overflow-hidden ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-orange-100/60"}`}>
+      <div className={`relative w-full overflow-hidden ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}>
         <Image
           src={product.image}
           alt={product.name}

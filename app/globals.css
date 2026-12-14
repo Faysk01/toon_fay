@@ -48,3 +48,14 @@
 }
 
 
+
+/* =========================================
+   FOND DES IMAGES PRODUITS (jaune doux)
+   Une seule classe à modifier pour changer la couleur partout :
+   cartes produits, panier, recherche, récapitulatif de commande.
+========================================= */
+@layer components {
+  .bg-product-stage {
+    background: radial-gradient(circle at 50% 38%, #fffbeb 0%, #fef3c7 42%, #fde68a 100%);
+  }
+}

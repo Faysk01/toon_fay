@@ -2,28 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Search, ShoppingBag, Menu, User } from "lucide-react";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { Search, ShoppingBag, Menu, Star, ArrowRight } from "lucide-react";
 
-// On importe le modal
+// On importe le modal (menu latéral : profil, navigation, boutique)
 import NavModal from "@/components/NavModal";
-import SearchOverlay from "@/components/SearchOverlay";
-import { useAuth } from "@/context/AuthContext";
+import SearchOverlay, { searchSeries } from "@/components/SearchOverlay";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   // État pour gérer l'ouverture du menu latéral
   const [isModalOpen, setIsModalOpen] = useState(false);
-  // État pour la recherche plein écran
+  // État pour la recherche plein écran (téléphone / "voir tous les résultats")
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  // Compte utilisateur
-  const { user, openAuth } = useAuth();
-  const initials = user?.name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  // Barre de recherche (ordinateur)
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
 
   // 1. LE LECTEUR & LE SHOP : On cache totalement la Navbar principale
   if (pathname?.startsWith("/read") || pathname?.startsWith("/shop")) {
@@ -31,37 +27,45 @@ export default function Navbar() {
   }
 
   const isHome = pathname === "/";
+  const results = searchSeries(query).slice(0, 5);
+  const showDropdown = focused && query.trim().length > 0;
+
+  const openFullSearch = () => {
+    setFocused(false);
+    setIsSearchOpen(true);
+  };
 
   return (
     <>
-      <nav 
+      <nav
         className={`
           ${isHome ? "sticky top-0" : "relative"} 
           z-50 w-full bg-white/90 border-b border-slate-200/80 backdrop-blur-md transition-all duration-300 shadow-sm
         `}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           {/* ==========================================
-              GAUCHE : Logo + Recherche Mobile
+              GAUCHE : Logo
           ========================================== */}
-          <div className="flex items-center gap-3">
-            {/* --- LOGO --- */}
-            <Link href="/" className="text-2xl font-black tracking-tight text-slate-900">
-              TOON<span className="text-emerald-500">.</span>
-            </Link>
-
-            {/* --- RECHERCHE (Uniquement sur Mobile) --- */}
-            {/* Apparaît sur mobile, disparaît sur sm (tablette/PC) */}
-            <button onClick={() => setIsSearchOpen(true)} aria-label="Rechercher" className="flex sm:hidden p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none">
-              <Search className="w-5 h-5" />
-            </button>
-          </div>
+          <Link href="/" className="text-2xl font-black tracking-tight text-slate-900 shrink-0">
+            TOON<span className="text-emerald-500">.</span>
+          </Link>
 
           {/* ==========================================
-              CENTRE : Liens (Desktop uniquement)
+              CENTRE (Téléphone / tablette) : bouton Toon Shop
           ========================================== */}
-          <div className="hidden md:flex items-center gap-10 font-semibold text-slate-500 text-sm">
+          <Link
+            href="/shop"
+            className="md:hidden absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 h-10 px-4 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md shadow-slate-900/15 active:scale-95 transition-transform"
+          >
+            <ShoppingBag className="w-4 h-4 text-emerald-400" />
+            Toon Shop
+          </Link>
+
+          {/* ==========================================
+              CENTRE (Ordinateur) : Liens
+          ========================================== */}
+          <div className="hidden md:flex items-center gap-8 lg:gap-10 font-semibold text-slate-500 text-sm">
             <Link href="/originals" className="hover:text-emerald-600 transition-colors relative group">
               Originals
               <span className="absolute -bottom-1.5 left-0 w-0 h-0.5 bg-emerald-500 transition-all group-hover:w-full rounded-full"></span>
@@ -77,66 +81,103 @@ export default function Navbar() {
           </div>
 
           {/* ==========================================
-              DROITE : Actions & Profil
+              DROITE : Recherche, Boutique, Menu
           ========================================== */}
-          <div className="flex items-center gap-2 sm:gap-3 md:gap-5">
-            
-            {/* --- RECHERCHE (Uniquement sur PC/Tablette) --- */}
-            {/* Caché sur mobile, apparaît sur sm et plus */}
-            <button onClick={() => setIsSearchOpen(true)} aria-label="Rechercher" className="hidden sm:block text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 p-2 rounded-full transition-colors focus:outline-none">
+          <div className="flex items-center gap-1 sm:gap-3">
+            {/* --- BARRE DE RECHERCHE (Ordinateur) --- */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (query.trim()) openFullSearch();
+              }}
+              className="hidden lg:block relative"
+            >
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setTimeout(() => setFocused(false), 150)}
+                placeholder="Rechercher une série, un auteur..."
+                className="w-64 xl:w-72 h-10 pl-10 pr-4 rounded-full bg-slate-100 border border-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all"
+              />
+
+              {/* Suggestions instantanées */}
+              {showDropdown && (
+                <div className="absolute right-0 top-full mt-2 w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl shadow-slate-900/10 overflow-hidden">
+                  {results.length === 0 ? (
+                    <p className="px-4 py-5 text-sm text-slate-500 text-center">Aucune série trouvée pour « {query} »</p>
+                  ) : (
+                    <ul className="py-2">
+                      {results.map((s) => (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setQuery("");
+                              setFocused(false);
+                              router.push(`/series/${s.id}`);
+                            }}
+                            className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-slate-50 transition-colors"
+                          >
+                            <div className="relative w-10 h-14 rounded-md overflow-hidden bg-slate-100 shrink-0">
+                              <Image src={s.image} alt={s.title} fill className="object-cover" sizes="40px" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold text-slate-900 line-clamp-1">{s.title}</p>
+                              <p className="text-xs text-slate-500 line-clamp-1">
+                                {s.author}
+                                {s.genres.length > 0 && ` · ${s.genres.join(", ")}`}
+                              </p>
+                            </div>
+                            <span className="flex items-center gap-1 text-xs font-bold text-slate-700 shrink-0">
+                              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {s.rating}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={openFullSearch}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 border-t border-slate-100 text-xs font-bold text-emerald-600 hover:bg-emerald-50 transition-colors"
+                  >
+                    Voir tous les résultats <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </form>
+
+            {/* --- ICÔNE DE RECHERCHE (Téléphone / tablette) --- */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Rechercher"
+              className="lg:hidden p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
+            >
               <Search className="w-5 h-5" />
             </button>
-            
-            {/* Bouton Shop (Compact sur mobile, complet sur PC) */}
-            <Link 
-              href="/shop" 
-              className="flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-semibold text-sm shadow-sm"
+
+            {/* --- BOUTIQUE (Ordinateur) --- */}
+            <Link
+              href="/shop"
+              className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-semibold text-sm shadow-sm"
             >
               <ShoppingBag className="w-4 h-4 text-emerald-600" />
-              <span className="hidden sm:inline">Boutique</span>
+              <span>Boutique</span>
             </Link>
 
-            {/* Séparateur visuel */}
-            <div className="hidden sm:block w-px h-6 bg-slate-200 mx-1"></div>
-
-            {/* COMPTE : "Créer un compte" si déconnecté, initiales si connecté */}
-            {user ? (
-              <Link
-                href="/compte"
-                aria-label="Mon compte"
-                className="flex w-9 h-9 rounded-full bg-emerald-500 text-white items-center justify-center text-xs font-black hover:bg-emerald-600 transition-all shadow-sm"
-              >
-                {initials}
-              </Link>
-            ) : (
-              <>
-                {/* Mobile : icône seule */}
-                <button
-                  onClick={() => openAuth("signup")}
-                  aria-label="Créer un compte"
-                  className="flex sm:hidden w-9 h-9 rounded-full bg-slate-100 border border-slate-200 items-center justify-center text-slate-500 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm focus:outline-none"
-                >
-                  <User className="w-4 h-4" />
-                </button>
-                {/* Desktop : bouton complet */}
-                <button
-                  onClick={() => openAuth("signup")}
-                  className="hidden sm:flex items-center gap-2 h-9 px-4 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition-all shadow-sm focus:outline-none"
-                >
-                  <User className="w-4 h-4" />
-                  <span>Créer un compte</span>
-                </button>
-              </>
-            )}
-
-            {/* Bouton Menu Burger (Ouvre le Modal) */}
-            <button 
+            {/* --- MENU (Profil, navigation, déconnexion) --- */}
+            <button
               onClick={() => setIsModalOpen(true)}
-              className="p-2 ml-1 text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
+              aria-label="Ouvrir le menu"
+              className="p-2 text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
             >
               <Menu className="w-6 h-6" />
             </button>
-
           </div>
         </div>
       </nav>
@@ -145,7 +186,14 @@ export default function Navbar() {
       <NavModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
 
       {/* 3. LA RECHERCHE PLEIN ÉCRAN */}
-      <SearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <SearchOverlay
+        isOpen={isSearchOpen}
+        initialQuery={query}
+        onClose={() => {
+          setIsSearchOpen(false);
+          setQuery("");
+        }}
+      />
     </>
   );
 }

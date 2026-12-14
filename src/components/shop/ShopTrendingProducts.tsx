@@ -48,7 +48,7 @@ export default function ShopTrendingProducts() {
 
             {/* 1. IMAGE DU PRODUIT : Plus grande et fond Orange Clair */}
             {/* L'aspect ratio passe de 4/3 à 1/1 (Carré) pour donner plus de hauteur à l'image */}
-            <div className="relative w-full aspect-square bg-orange-100/60 overflow-hidden flex items-center justify-center p-2">
+            <div className="relative w-full aspect-square bg-product-stage overflow-hidden flex items-center justify-center p-2">
               
               {/* Image agrandie (padding réduit p-4 au lieu de p-6) et Zoom plus fort au survol (scale-125) */}
               <Image 
