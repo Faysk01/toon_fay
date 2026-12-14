@@ -181,188 +181,9 @@ export const PRODUCTS_DATA: Product[] = [
   }
 ];
 
-// 3. ÉDITIONS PHYSIQUES (BANDES DESSINÉES)
-// Pour ajouter un livre : copie un bloc, change l'id (unique) et les infos.
-export const BOOKS_DATA: Product[] = [
-  {
-    id: "book_001",
-    type: "book",
-    name: "La légende du roi Soundiata - Tome 1",
-    description: "L'épopée fondatrice de l'Empire du Mandé. Une édition richement illustrée qui retrace l'enfance et l'ascension du roi Soundiata Keïta.",
-    price: 15000,
-    formattedPrice: "15 000",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "O. Moussa",
-    pages: 128,
-    seriesId: "roi-soundiata",
-    image: "/imagesDB/covers/roi-soundiata.jpg",
-    tag: "Nouveau",
-    inStock: true,
-    synopsis: "Au XIIIe siècle, un enfant que l'on disait condamné à ne jamais marcher se relève pour devenir le plus grand roi du Mandé. Exil, trahisons, magie et batailles : redécouvrez l'épopée de Soundiata Keïta, fondateur de l'Empire du Mali, dans une adaptation en couleurs fidèle à la tradition des griots.",
-    extras: ["Chapitres 1 à 12 en couleurs", "Carte illustrée de l'Empire du Mandé", "Lexique des personnages"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_002",
-    type: "book",
-    name: "Love Script - Tome 1",
-    description: "Comédie romantique. Quand le destin s'en mêle, l'amour n'est jamais loin. Le premier tome de la série culte en version papier.",
-    price: 12500,
-    formattedPrice: "12 500",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "Kabore Laura",
-    pages: 112,
-    seriesId: "love-script",
-    image: "/imagesDB/covers/love-script.jpg",
-    tag: "Best-Seller",
-    inStock: true,
-    synopsis: "Laura écrit des scénarios de romance… sans jamais avoir été amoureuse. Le jour où le nouveau stagiaire du studio commence à vivre exactement les scènes qu'elle imagine, la frontière entre fiction et réalité devient très floue. Une comédie romantique pétillante, à lire d'une traite.",
-    extras: ["Chapitres 1 à 10", "Illustration bonus inédite", "Marque-page offert"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_003",
-    type: "book",
-    name: "Guerre au pouvoir - Intégrale",
-    description: "Le coffret collector ultime contenant l'intégralité du premier arc narratif, avec des illustrations inédites.",
-    price: 45000,
-    formattedPrice: "45 000",
-    category: "BD",
-    edition: "Coffret Collector",
-    author: "K. Idriss",
-    pages: 420,
-    seriesId: "guerre-pouvoir",
-    image: "/imagesDB/covers/guerre-pouvoir.jpg",
-    tag: "Édition Limitée",
-    inStock: true,
-    synopsis: "Quand le trône devient un champ de bataille, chaque alliance a un prix. Ce coffret réunit l'intégralité du premier arc de Guerre au pouvoir : complots de palais, guerriers légendaires et un final qui a marqué tous les lecteurs de Toon.",
-    extras: ["3 volumes réunis dans un coffret rigide", "Artbook de 24 pages", "Poster A3 exclusif", "Tirage limité et numéroté"],
-    dimensions: "18 x 26 cm",
-    binding: "Coffret rigide",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_004",
-    type: "book",
-    name: "Une belle rencontre - Tome 1",
-    description: "Deux destins qui se croisent par hasard. Une romance tendre et lumineuse, enfin disponible en édition papier.",
-    price: 12500,
-    formattedPrice: "12 500",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "K. Fayssal",
-    pages: 120,
-    seriesId: "une-belle-rencontre",
-    image: "/imagesDB/covers/une-belle-rencontre.jpg",
-    tag: "Original",
-    inStock: true,
-    synopsis: "Une rencontre au détour d'une rue, un regard qui change tout. Une belle rencontre raconte avec douceur la naissance d'un amour entre deux jeunes que tout oppose. Le webtoon original de K. Fayssal, enfin en version papier.",
-    extras: ["Épisodes 1 à 15", "Couverture exclusive Toon", "Mot de l'auteur"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    preview: ["/images/belle-rencontre-epi1/1.jpg", "/images/belle-rencontre-epi1/2.jpg", "/images/belle-rencontre-epi1/3.jpg", "/images/belle-rencontre-epi1/4.jpg"],
-    language: "Français",
-  },
-  {
-    id: "book_005",
-    type: "book",
-    name: "Le village sans frontière - Tome 1",
-    description: "Aventure et action au cœur d'un village pas comme les autres. Un récit haletant pour toute la famille.",
-    price: 14000,
-    formattedPrice: "14 000",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "K. Fayssal",
-    pages: 136,
-    seriesId: "village-sans-frontiere",
-    image: "/imagesDB/covers/village-sans-frontiere.jpg",
-    inStock: true,
-    synopsis: "Dans un village où toutes les ethnies vivent ensemble, une menace venue de l'extérieur pousse quatre amis à partir à l'aventure. Humour, action et valeurs de solidarité dans un récit haletant pour toute la famille.",
-    extras: ["Chapitres 1 à 12", "Carte du village en double page"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_006",
-    type: "book",
-    name: "La Queen - Tome 1",
-    description: "Elle a tout perdu, elle va tout reprendre. Le portrait d'une héroïne forte et inoubliable.",
-    price: 13000,
-    formattedPrice: "13 000",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "O. Djamii",
-    pages: 118,
-    seriesId: "la-queen",
-    image: "/imagesDB/covers/la-queen.jpg",
-    inStock: true,
-    synopsis: "Trahie par ceux qu'elle aimait, elle a tout perdu. Mais la Queen ne s'avoue jamais vaincue. Plongez dans le parcours d'une héroïne déterminée, entre business, famille et vengeance.",
-    extras: ["Chapitres 1 à 11", "Galerie de looks de la Queen"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_007",
-    type: "book",
-    name: "Le royaume Mossi - Tome 1",
-    description: "Plongez dans l'histoire et les légendes du royaume Mossi, dans une BD historique richement documentée.",
-    price: 16000,
-    formattedPrice: "16 000",
-    category: "BD",
-    edition: "Édition Standard",
-    author: "N. Sato",
-    pages: 144,
-    seriesId: "royaume-mossi",
-    image: "/imagesDB/covers/royaume-mossi.jpg",
-    tag: "Nouveau",
-    inStock: true,
-    synopsis: "Des premiers Nakomsé à la cour du Mogho Naaba, revivez les légendes fondatrices du royaume Mossi. Une BD historique richement documentée, idéale pour transmettre notre histoire aux plus jeunes.",
-    extras: ["Chapitres 1 à 12", "Dossier historique illustré de 8 pages"],
-    dimensions: "17 x 24 cm",
-    binding: "Broché",
-    releaseDate: "2026",
-    language: "Français",
-  },
-  {
-    id: "book_008",
-    type: "book",
-    name: "Sali - Édition Collector",
-    description: "Le drame bouleversant de Sali dans une édition collector avec couverture rigide et carnet de croquis.",
-    price: 25000,
-    formattedPrice: "25 000",
-    category: "BD",
-    edition: "Édition Collector",
-    author: "O. Djamii",
-    pages: 160,
-    seriesId: "sali",
-    image: "/imagesDB/covers/sali.jpg",
-    inStock: false,
-    synopsis: "Sali n'a que seize ans quand sa vie bascule. Un drame bouleversant et plein d'espoir, présenté ici dans une édition collector à couverture rigide.",
-    extras: ["Couverture rigide", "Carnet de croquis de 16 pages", "Ex-libris signé"],
-    dimensions: "18 x 26 cm",
-    binding: "Relié (couverture rigide)",
-    releaseDate: "2026",
-    language: "Français",
-  },
-];
-
-// 4. OUTILS UTILES POUR TOUTE LA BOUTIQUE
+// 3. OUTILS UTILES POUR TOUTE LA BOUTIQUE
+// NB : les Éditions physiques (livres) sont archivées dans _archive/editions-physiques
 export const ALL_PRODUCTS: Product[] = [
-  ...BOOKS_DATA,
   ...PRODUCTS_DATA.map((p) => ({ ...p, type: p.type ?? ("product" as const) })),
 ];
 
@@ -380,13 +201,13 @@ export function normalizeText(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
-/** Recherche dans les livres (titre, auteur, édition, description) */
-export function searchBooks(query: string): Product[] {
+/** Recherche dans les produits de la boutique (nom, marque, catégorie, description) */
+export function searchProducts(query: string): Product[] {
   const q = normalizeText(query);
   if (!q) return [];
   const words = q.split(/\s+/);
-  return BOOKS_DATA.filter((b) => {
-    const haystack = normalizeText(`${b.name} ${b.author ?? ""} ${b.edition ?? ""} ${b.description}`);
+  return ALL_PRODUCTS.filter((p) => {
+    const haystack = normalizeText(`${p.name} ${p.brand ?? ""} ${p.category} ${p.description}`);
     return words.every((w) => haystack.includes(w));
   });
 }
@@ -395,7 +216,7 @@ export function searchBooks(query: string): Product[] {
 export const DELIVERY_FEE = 1500;
 export const FREE_DELIVERY_FROM = 50000; // Livraison offerte à partir de ce montant
 
-/** Lien vers la page d'un produit : les livres ont leur propre page "Éditions physiques" */
-export function productHref(p: Pick<Product, "id" | "type">): string {
-  return p.type === "book" ? `/shop/editions/${p.id}` : `/shop/produit/${p.id}`;
+/** Lien vers la page d'un produit */
+export function productHref(p: Pick<Product, "id">): string {
+  return `/shop/produit/${p.id}`;
 }

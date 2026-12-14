@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 // Pages de la boutique affichées sur fond blanc
-export const LIGHT_SHOP_PATHS = ["/shop/editions", "/shop/checkout"];
+export const LIGHT_SHOP_PATHS = ["/shop/checkout"];
 
 export function isLightShopPath(pathname: string | null) {
   return !!pathname && LIGHT_SHOP_PATHS.some((p) => pathname.startsWith(p));

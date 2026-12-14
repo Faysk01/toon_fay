@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowRight, ShoppingBag, Book } from "lucide-react";
 
 // Les livres viennent maintenant de la base commune (src/data/productsData.ts)
-import { BOOKS_DATA } from "@/data/productsData";
+import { BOOKS_DATA } from "@/data/booksData";
 import { useCart } from "@/context/CartContext";
 
 export default function ShopBDBooks() {

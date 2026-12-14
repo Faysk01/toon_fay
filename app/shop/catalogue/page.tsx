@@ -3,18 +3,17 @@
 import React, { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, SlidersHorizontal } from "lucide-react";
-import { ALL_PRODUCTS, BOOKS_DATA, PRODUCTS_DATA, normalizeText, searchBooks } from "@/data/productsData";
+import { ALL_PRODUCTS, PRODUCTS_DATA, searchProducts } from "@/data/productsData";
 import ProductGridCard from "@/components/shop/ProductGridCard";
 
 // ==============================================================================
 // CATALOGUE : tous les produits, filtrables (Livres / catégories) + recherche
-// URL : /shop/catalogue?type=livres&q=soundiata
+// URL : /shop/catalogue?type=Audio&q=casque
 // ==============================================================================
 
 const PRODUCT_CATEGORIES = Array.from(new Set(PRODUCTS_DATA.map((p) => p.category)));
 const FILTERS = [
   { key: "tous", label: "Tout" },
-  { key: "livres", label: "Éditions physiques" },
   ...PRODUCT_CATEGORIES.map((c) => ({ key: c, label: c })),
 ];
 
@@ -36,10 +35,6 @@ function CatalogueContent() {
   }
 
   const setType = (key: string) => {
-    if (key === "livres") {
-      router.push("/shop/editions");
-      return;
-    }
     const sp = new URLSearchParams(params.toString());
     if (key === "tous") sp.delete("type");
     else sp.set("type", key);
@@ -47,20 +42,10 @@ function CatalogueContent() {
   };
 
   const products = useMemo(() => {
-    let list =
-      type === "livres" ? BOOKS_DATA : type === "tous" ? ALL_PRODUCTS : ALL_PRODUCTS.filter((p) => p.category === type);
-
-    const q = normalizeText(query);
-    if (q) {
-      if (type === "livres") {
-        list = searchBooks(query);
-      } else {
-        const words = q.split(/\s+/);
-        list = list.filter((p) => {
-          const h = normalizeText(`${p.name} ${p.author ?? ""} ${p.category} ${p.description}`);
-          return words.every((w) => h.includes(w));
-        });
-      }
+    let list = type === "tous" ? ALL_PRODUCTS : ALL_PRODUCTS.filter((p) => p.category === type);
+    if (query.trim()) {
+      const found = new Set(searchProducts(query).map((p) => p.id));
+      list = list.filter((p) => found.has(p.id));
     }
 
     if (sort === "prix-asc") list = [...list].sort((a, b) => a.price - b.price);
@@ -68,7 +53,7 @@ function CatalogueContent() {
     return list;
   }, [type, query, sort]);
 
-  const title = type === "livres" ? "Éditions physiques" : type === "tous" ? "Tout le catalogue" : type;
+  const title = type === "tous" ? "Tout le catalogue" : type;
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
@@ -85,7 +70,7 @@ function CatalogueContent() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={type === "livres" ? "Titre, auteur, édition..." : "Rechercher dans le catalogue..."}
+            placeholder="Rechercher un produit, une marque..."
             className="w-full h-12 pl-11 pr-10 bg-shop-surface border border-shop-border rounded-2xl text-[16px] sm:text-sm text-shop-text placeholder-shop-muted focus:outline-none focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/10"
           />
           {query && (

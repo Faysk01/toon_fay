@@ -6,11 +6,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Search, ShoppingBag, X, ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { searchBooks, formatPrice, Product, productHref } from "@/data/productsData";
+import { searchProducts, formatPrice, Product, productHref } from "@/data/productsData";
 
 // ==============================================================================
 // NAVBAR DE LA BOUTIQUE (Smart Navbar : disparaît en descendant, revient en remontant)
-// - Recherche des LIVRES (Éditions physiques) avec suggestions instantanées
+// - Recherche des PRODUITS avec suggestions instantanées
 // - Bouton panier avec compteur réel
 // ==============================================================================
 export default function ShopHeader() {
@@ -41,7 +41,7 @@ export default function ShopHeader() {
     if (mobileSearchOpen) setTimeout(() => mobileInputRef.current?.focus(), 50);
   }, [mobileSearchOpen]);
 
-  const results = searchBooks(query).slice(0, 5);
+  const results = searchProducts(query).slice(0, 5);
   const showDropdown = focused && query.trim().length > 0;
 
   const goToResults = (e?: React.FormEvent) => {
@@ -49,7 +49,7 @@ export default function ShopHeader() {
     const q = query.trim();
     setFocused(false);
     setMobileSearchOpen(false);
-    router.push(`/shop/editions${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+    router.push(`/shop/catalogue${q ? `?q=${encodeURIComponent(q)}` : ""}`);
   };
 
   const pick = () => {
@@ -94,7 +94,7 @@ export default function ShopHeader() {
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
-                placeholder="Rechercher un livre, un auteur..."
+                placeholder="Rechercher un produit, une marque..."
                 className="w-72 pl-10 pr-4 py-2 bg-shop-bg border border-shop-border rounded-full text-sm text-shop-text placeholder-shop-muted focus:outline-none focus:border-emerald-500/50 focus:bg-shop-surface focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
               />
               {showDropdown && (
@@ -107,7 +107,7 @@ export default function ShopHeader() {
             {/* RECHERCHE MOBILE (ouvre une barre sous la navbar) */}
             <button
               onClick={() => setMobileSearchOpen((v) => !v)}
-              aria-label="Rechercher un livre"
+              aria-label="Rechercher un produit"
               className="lg:hidden text-shop-muted hover:text-shop-text transition-colors"
             >
               {mobileSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
@@ -138,7 +138,7 @@ export default function ShopHeader() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Rechercher un livre, un auteur..."
+                placeholder="Rechercher un produit, une marque..."
                 enterKeyHint="search"
                 className="w-full h-11 pl-10 pr-4 bg-shop-bg border border-shop-border rounded-full text-[16px] text-shop-text placeholder-shop-muted focus:outline-none focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/10"
               />
@@ -182,7 +182,7 @@ function SearchResults({
   return (
     <div className="bg-shop-surface border border-shop-border rounded-2xl shadow-2xl shadow-black/40 overflow-hidden">
       {results.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-shop-muted text-center">Aucun livre trouvé pour « {query} »</p>
+        <p className="px-4 py-5 text-sm text-shop-muted text-center">Aucun produit trouvé pour « {query} »</p>
       ) : (
         <ul className="py-2 max-h-[60vh] overflow-y-auto">
           {results.map((b) => (
@@ -193,12 +193,12 @@ function SearchResults({
                 onClick={onPick}
                 className="flex items-center gap-3 px-4 py-2.5 hover:bg-shop-card transition-colors"
               >
-                <div className="relative w-10 h-14 rounded-md overflow-hidden bg-shop-card shrink-0">
-                  <Image src={b.image} alt={b.name} fill className="object-cover" sizes="40px" />
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-orange-100/60 shrink-0">
+                  <Image src={b.image} alt={b.name} fill className="object-contain p-1" sizes="48px" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold text-shop-text line-clamp-1">{b.name}</p>
-                  <p className="text-xs text-shop-muted line-clamp-1">{b.author} · {b.edition}</p>
+                  <p className="text-xs text-shop-muted line-clamp-1">{b.brand ? `${b.brand} · ` : ""}{b.category}</p>
                 </div>
                 <span className="text-xs font-black text-shop-text shrink-0">{formatPrice(b.price)}</span>
               </Link>
@@ -212,7 +212,7 @@ function SearchResults({
         onClick={onSeeAll}
         className="w-full flex items-center justify-center gap-2 px-4 py-3 border-t border-shop-border text-xs font-bold text-shop-accent hover:bg-shop-card transition-colors"
       >
-        Voir tous les livres <ArrowRight className="w-3.5 h-3.5" />
+        Voir tous les résultats <ArrowRight className="w-3.5 h-3.5" />
       </button>
     </div>
   );

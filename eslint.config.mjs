@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archive (code mis de côté, non utilisé par le site)
+    "_archive/**",
   ]),
 ]);
 

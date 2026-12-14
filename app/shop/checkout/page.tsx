@@ -15,7 +15,7 @@ import { getProductById, formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM, Product 
 import { CITIES, cityCenter, coords, mapsUrl, round6, GeoPoint } from "@/lib/geo";
 
 // La carte n'est chargée que dans le navigateur
-const DeliveryMap = dynamic(() => import("@/components/editions/DeliveryMap"), {
+const DeliveryMap = dynamic(() => import("@/components/shop/DeliveryMap"), {
   ssr: false,
   loading: () => <div className="h-[280px] rounded-2xl bg-slate-100 animate-pulse" />,
 });
@@ -155,9 +155,9 @@ function CheckoutContent() {
             <ShoppingBag className="w-7 h-7 text-slate-400" />
           </div>
           <h1 className="text-xl font-black text-slate-900">Votre panier est vide</h1>
-          <p className="text-sm text-slate-500 mt-2 mb-6">Découvrez nos éditions physiques et ajoutez vos livres préférés.</p>
-          <Link href="/shop/editions" className="inline-flex h-11 px-6 items-center rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-emerald-600 transition-colors">
-            Voir les éditions physiques
+          <p className="text-sm text-slate-500 mt-2 mb-6">Découvrez nos produits et ajoutez vos coups de cœur au panier.</p>
+          <Link href="/shop/catalogue" className="inline-flex h-11 px-6 items-center rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-emerald-600 transition-colors">
+            Voir le catalogue
           </Link>
         </div>
       </div>
@@ -663,7 +663,7 @@ function Receipt({ order, loggedIn, onSignup }: { order: ToonOrder; loggedIn: bo
               ? "Vous paierez à la réception. Le livreur vous appellera avant de passer."
               : order.paymentMethod === "virement"
               ? "Votre commande sera expédiée dès réception du virement."
-              : "Merci ! Votre livre est en préparation, vous allez recevoir un SMS."}
+              : "Merci ! Votre commande est en préparation, vous allez recevoir un SMS."}
           </p>
         </div>
 
@@ -744,7 +744,7 @@ function Receipt({ order, loggedIn, onSignup }: { order: ToonOrder; loggedIn: bo
           <button onClick={() => window.print()} className="h-12 px-5 rounded-2xl border border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2 hover:border-slate-900">
             <Printer className="w-4 h-4" /> Imprimer / PDF
           </button>
-          <Link href="/shop/editions" className="h-12 px-6 rounded-2xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center hover:bg-emerald-600 transition-colors">
+          <Link href="/shop" className="h-12 px-6 rounded-2xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center hover:bg-emerald-600 transition-colors">
             Continuer mes achats
           </Link>
           {loggedIn ? (

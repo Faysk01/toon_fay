@@ -8,7 +8,8 @@ import {
   ChevronLeft, Minus, Plus, ShoppingBag, Zap, Check, Star, BookOpen, Truck, MapPin, Smartphone, Banknote, Landmark,
   Ruler, Layers, Languages, CalendarDays, FileText, X, ChevronRight, ShieldCheck,
 } from "lucide-react";
-import { BOOKS_DATA, getProductById, formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM } from "@/data/productsData";
+import { formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM } from "@/data/productsData";
+import { BOOKS_DATA } from "@/data/booksData";
 import { POPULAR_SERIES, NEW_RELEASES, DATA_BY_CATEGORY } from "@/data/Webtoons";
 import { useCart } from "@/context/CartContext";
 import BookCover3D from "@/components/editions/BookCover3D";
@@ -21,7 +22,7 @@ import BookCard from "@/components/editions/BookCard";
 const ALL_SERIES = [...POPULAR_SERIES, ...NEW_RELEASES, ...Object.values(DATA_BY_CATEGORY).flat()];
 
 export default function BookDetail({ bookId }: { bookId: string }) {
-  const book = getProductById(bookId)!;
+  const book = BOOKS_DATA.find((b) => b.id === bookId)!;
   const router = useRouter();
   const { addItem, openCart } = useCart();
   const [qty, setQty] = useState(1);

@@ -4,7 +4,7 @@ import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, X, Truck, Smartphone, MapPin, BookOpen, ChevronLeft, PackageCheck } from "lucide-react";
-import { BOOKS_DATA, searchBooks } from "@/data/productsData";
+import { BOOKS_DATA, searchBooks } from "@/data/booksData";
 import BookCard from "@/components/editions/BookCard";
 import BookCover3D from "@/components/editions/BookCover3D";
 

@@ -59,7 +59,7 @@ const SLIDE_DATA = [
     badgeText: "Culture & Lecture",
     title: "Achetez nos BD pour une bonne lecture",
     buttonText: "Lire maintenant",
-    href: "/shop/editions", // Où mène le bouton
+    href: "/", // Où mène le bouton (lire les toons sur Toon)
     imageSrc: "/assets/shopCarousel/filleLecture.png", 
     textColor: "text-white",
     btnColor: "bg-shop-accent text-white hover:bg-shop-accent-hover",

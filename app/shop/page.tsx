@@ -5,7 +5,6 @@ import ShopHeroCarousel from "@/components/shop/ShopHeroCarousel";
 import ShopServices from "@/components/shop/ShopServices";
 import ShopTrendingProducts from "@/components/shop/ShopTrendingProducts";
 import ShopOurSelection from "@/components/shop/ShopOurSelection";
-import ShopBDBooks from "@/components/shop/ShopBDBooks";
 import ShopAlaUne from "@/components/shop/ShopAlaUne";
 import ShopASavoir from "@/components/shop/ShopASavoir";
 
@@ -16,12 +15,8 @@ export default function ShopPage() {
       <ShopHeroCarousel />
 
       {/* =========================================
-          1. ÉDITIONS PHYSIQUES EN PREMIER
-      ========================================= */}
-      <ShopBDBooks />
-
-      {/* =========================================
-          2. LE RESTE DE LA BOUTIQUE
+          PRODUITS DE LA BOUTIQUE
+          (Les Éditions physiques sont archivées dans _archive/editions-physiques)
       ========================================= */}
       <ShopServices />
       <ShopTrendingProducts />

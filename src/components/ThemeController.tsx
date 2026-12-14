@@ -9,8 +9,8 @@ export default function ThemeController() {
 
   useEffect(() => {
     // 1. Déterminer si on est dans la boutique ou ailleurs
-    // Les Éditions physiques et la commande sont en version claire (fond blanc)
-    const isLightShop = pathname.startsWith("/shop/editions") || pathname.startsWith("/shop/checkout");
+    // La page de commande est en version claire (fond blanc)
+    const isLightShop = pathname.startsWith("/shop/checkout");
     const isShop = pathname.startsWith("/shop") && !isLightShop;
     const bgColor = isShop ? "#020617" : "#ffffff";
 

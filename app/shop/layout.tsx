@@ -7,7 +7,7 @@ import CartDrawer from "@/components/shop/CartDrawer";
 // ==============================================================================
 // LAYOUT COMMUN À TOUTE LA BOUTIQUE
 // - Pages sombres : /shop, /shop/catalogue, /shop/produit/...
-// - Pages claires (fond blanc) : /shop/editions/..., /shop/checkout
+// - Page claire (fond blanc) : /shop/checkout
 // La navbar, le panier et le footer sont gérés ici une seule fois.
 // ==============================================================================
 export default function ShopLayout({ children }: { children: React.ReactNode }) {

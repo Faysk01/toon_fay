@@ -13,7 +13,7 @@ import ProductGridCard from "@/components/shop/ProductGridCard";
 
 // ==============================================================================
 // FICHE PRODUIT (fond sombre) : électronique, audio, gaming, accessoires...
-// Les livres ont leur propre page claire dans "Éditions physiques".
+// (Les Éditions physiques sont archivées dans _archive/editions-physiques.)
 // ==============================================================================
 
 type Tab = "description" | "caracteristiques" | "livraison";
