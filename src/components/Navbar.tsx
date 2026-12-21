@@ -45,22 +45,22 @@ export default function Navbar() {
       >
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           {/* ==========================================
-              GAUCHE : Logo
+              GAUCHE : Logo + Recherche (Téléphone)
           ========================================== */}
-          <Link href="/" className="text-2xl font-black tracking-tight text-slate-900 shrink-0">
-            TOON<span className="text-emerald-500">.</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/" className="text-2xl font-black tracking-tight text-slate-900 shrink-0">
+              TOON<span className="text-emerald-500">.</span>
+            </Link>
 
-          {/* ==========================================
-              CENTRE (Téléphone / tablette) : bouton Toon Shop
-          ========================================== */}
-          <Link
-            href="/shop"
-            className="md:hidden absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 h-10 px-4 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md shadow-slate-900/15 active:scale-95 transition-transform"
-          >
-            <ShoppingBag className="w-4 h-4 text-emerald-400" />
-            Toon Shop
-          </Link>
+            {/* --- ICÔNE DE RECHERCHE (Téléphone uniquement) --- */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Rechercher"
+              className="flex md:hidden p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+          </div>
 
           {/* ==========================================
               CENTRE (Ordinateur) : Liens
@@ -83,7 +83,7 @@ export default function Navbar() {
           {/* ==========================================
               DROITE : Recherche, Boutique, Menu
           ========================================== */}
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* --- BARRE DE RECHERCHE (Ordinateur) --- */}
             <form
               onSubmit={(e) => {
@@ -152,22 +152,23 @@ export default function Navbar() {
               )}
             </form>
 
-            {/* --- ICÔNE DE RECHERCHE (Téléphone / tablette) --- */}
+            {/* --- ICÔNE DE RECHERCHE (Tablette) --- */}
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Rechercher"
-              className="lg:hidden p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
+              className="hidden md:block lg:hidden p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-full transition-colors focus:outline-none"
             >
               <Search className="w-5 h-5" />
             </button>
 
-            {/* --- BOUTIQUE (Ordinateur) --- */}
+            {/* --- BOUTIQUE : entre dans Toon Shop (compact sur mobile, complet sur PC) --- */}
             <Link
               href="/shop"
-              className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-semibold text-sm shadow-sm"
+              aria-label="Boutique"
+              className="flex items-center gap-2 px-3 py-2 md:px-4 rounded-full bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all font-semibold text-sm shadow-sm"
             >
               <ShoppingBag className="w-4 h-4 text-emerald-600" />
-              <span>Boutique</span>
+              <span className="hidden sm:inline">Boutique</span>
             </Link>
 
             {/* --- MENU (Profil, navigation, déconnexion) --- */}

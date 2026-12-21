@@ -65,7 +65,7 @@ export default function ShopHeader() {
           showNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             {/* BOUTON RETOUR VERS TOON (sortir de la boutique) */}
             <Link
@@ -77,8 +77,12 @@ export default function ShopHeader() {
               <span className="sm:hidden">Toon</span>
               <span className="hidden sm:inline">Retour à Toon</span>
             </Link>
-            <span className="hidden sm:block w-px h-6 bg-shop-border" />
-            <Link href="/shop" className="text-2xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
+            <span className="hidden md:block w-px h-6 bg-shop-border" />
+            {/* Logo : centré sur téléphone, à gauche sur ordinateur. Ramène à l'accueil de Toon Shop */}
+            <Link
+              href="/shop"
+              aria-label="Accueil de Toon Shop"
+              className="max-md:absolute max-md:left-1/2 max-md:top-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 text-2xl max-[380px]:text-xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
               TOON<span className="text-shop-accent">.</span>
               <span className="text-xs font-bold uppercase tracking-widest text-shop-muted mt-1">Shop</span>
             </Link>
