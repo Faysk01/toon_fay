@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
 // =======================================================================
-// CARROUSEL MOBILE — « À ne pas manquer »
-// Cartes qu'on fait glisser du doigt (la suivante dépasse sur le bord, comme
-// dans les applis de webtoons). Défilement automatique toutes les 3,5 s, mis en
-// pause quand on touche, quand l'onglet est caché ou si « Réduire les animations »
-// est activé sur le téléphone. Affiché sur téléphone seulement.
+// CARROUSEL « À ne pas manquer »
+// Cartes qu'on fait glisser (la suivante dépasse sur le bord, comme dans les
+// applis de webtoons). Défilement automatique toutes les 3,5 s, mis en pause
+// quand on touche ou survole, quand l'onglet est caché ou si « Réduire les
+// animations » est activé.
+// variant="mobile" : téléphone seulement · variant="desktop" : ordinateur seulement
+// (grandes cartes, flèches), placé tout en haut de l'accueil.
 // =======================================================================
 
 export interface HeroItem {
@@ -27,7 +29,18 @@ const AUTOPLAY_MS = 3500;
 /** Après un geste du lecteur, on attend un peu avant de reprendre le défilement */
 const RESUME_AFTER_MS = 6000;
 
-export default function HeroSlider({ items, title = "À ne pas manquer" }: { items: HeroItem[]; title?: string }) {
+export default function HeroSlider({
+  items,
+  title = "À ne pas manquer",
+  variant = "mobile",
+}: {
+  items: HeroItem[];
+  title?: string;
+  variant?: "mobile" | "desktop";
+}) {
+  const desktop = variant === "desktop";
+  /** Marge intérieure gauche de la bande (où s'aligne la carte active) */
+  const pad = desktop ? 0 : 16;
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActiveState] = useState(0);
   const activeRef = useRef(0);
@@ -42,8 +55,8 @@ export default function HeroSlider({ items, title = "À ne pas manquer" }: { ite
     const track = trackRef.current;
     const card = track?.children[index] as HTMLElement | undefined;
     if (!track || !card) return;
-    track.scrollTo({ left: card.offsetLeft - 16, behavior: "smooth" });
-  }, []);
+    track.scrollTo({ left: card.offsetLeft - pad, behavior: "smooth" });
+  }, [pad]);
 
   // Carte visible = la plus proche du bord gauche
   const onScroll = () => {
@@ -53,7 +66,7 @@ export default function HeroSlider({ items, title = "À ne pas manquer" }: { ite
     let best = 0;
     let bestDist = Infinity;
     cards.forEach((c, i) => {
-      const d = Math.abs(c.offsetLeft - 16 - track.scrollLeft);
+      const d = Math.abs(c.offsetLeft - pad - track.scrollLeft);
       if (d < bestDist) {
         bestDist = d;
         best = i;
@@ -80,14 +93,45 @@ export default function HeroSlider({ items, title = "À ne pas manquer" }: { ite
   const pause = () => {
     pausedUntil.current = Date.now() + RESUME_AFTER_MS;
   };
+  /** Flèches (ordinateur) : carte précédente / suivante, en boucle */
+  const step = (dir: -1 | 1) => {
+    pause();
+    goTo((activeRef.current + dir + items.length) % items.length);
+  };
 
   return (
-    <section className="md:hidden" aria-roledescription="carrousel" aria-label={title}>
-      <div className="flex items-center justify-between px-4 mb-3">
-        <h2 className="text-[22px] font-semibold text-black leading-tight">{title}</h2>
-        <span className="text-[13px] text-slate-500 tabular-nums" aria-live="polite">
-          {active + 1} / {items.length}
-        </span>
+    <section
+      className={desktop ? "hidden md:block max-w-7xl mx-auto px-6" : "md:hidden"}
+      aria-roledescription="carrousel"
+      aria-label={title}
+      onMouseEnter={desktop ? () => (touching.current = true) : undefined}
+      onMouseLeave={desktop ? () => ((touching.current = false), pause()) : undefined}
+    >
+      <div className={`flex items-center justify-between mb-3 md:mb-5 ${desktop ? "" : "px-4"}`}>
+        <h2 className="text-[22px] md:text-[28px] font-semibold text-black leading-tight">{title}</h2>
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] md:text-[15px] text-slate-500 tabular-nums" aria-live="polite">
+            {active + 1} / {items.length}
+          </span>
+          {desktop && items.length > 1 && (
+            <div className="flex gap-2">
+              <button
+                onClick={() => step(-1)}
+                aria-label="Série précédente"
+                className="w-10 h-10 rounded-full bg-[#f2f2f2] hover:bg-[#e6e6e6] flex items-center justify-center text-black transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => step(1)}
+                aria-label="Série suivante"
+                className="w-10 h-10 rounded-full bg-[#f2f2f2] hover:bg-[#e6e6e6] flex items-center justify-center text-black transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* --- CARTES À FAIRE GLISSER --- */}
@@ -101,22 +145,23 @@ export default function HeroSlider({ items, title = "À ne pas manquer" }: { ite
           touching.current = false;
           pause();
         }}
-        className="relative flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={`relative flex overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${desktop ? "gap-4" : "gap-3 scroll-px-4 px-4"}`}
       >
         {items.map((s, i) => (
           <Link
             key={s.id}
             href={`/series/${s.id}`}
             aria-label={`${s.title} — ${i + 1} sur ${items.length}`}
-            className="relative shrink-0 snap-start w-[84%] h-[300px] rounded-xl overflow-hidden bg-slate-900 active:scale-[0.99] transition-transform"
+            onFocus={pause}
+            className={`group relative shrink-0 snap-start rounded-xl overflow-hidden bg-slate-900 active:scale-[0.99] transition-transform ${desktop ? "w-[calc(50%-8px)] lg:w-[calc(40%-10px)] h-[340px] lg:h-[380px]" : "w-[84%] h-[300px]"}`}
           >
             <Image
               src={s.image}
               alt=""
               fill
-              priority={i === 0}
-              sizes="84vw"
-              className="object-cover object-[50%_20%]"
+              priority={desktop && i === 0}
+              sizes={desktop ? "(max-width: 1024px) 50vw, 520px" : "84vw"}
+              className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-[1.03]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
@@ -126,13 +171,13 @@ export default function HeroSlider({ items, title = "À ne pas manquer" }: { ite
               </span>
             )}
 
-            <div className="absolute inset-x-0 bottom-0 p-4">
-              {s.genres?.[0] && <p className="text-[12px] text-white/70">{s.genres.slice(0, 2).join(" · ")}</p>}
-              <h3 className="mt-0.5 text-[22px] font-bold text-white leading-tight line-clamp-1">{s.title}</h3>
+            <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
+              {s.genres?.[0] && <p className="text-[12px] md:text-[14px] text-white/70">{s.genres.slice(0, 2).join(" · ")}</p>}
+              <h3 className="mt-0.5 text-[22px] md:text-[30px] font-bold text-white leading-tight line-clamp-1">{s.title}</h3>
               {(s.synopsis || s.author) && (
-                <p className="mt-1 text-[13px] text-white/75 leading-snug line-clamp-2">{s.synopsis || `Une série de ${s.author}.`}</p>
+                <p className="mt-1 text-[13px] md:text-[15px] text-white/75 leading-snug line-clamp-2 md:max-w-[90%]">{s.synopsis || `Une série de ${s.author}.`}</p>
               )}
-              <span className="mt-3 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white text-[13px] font-semibold text-black">
+              <span className="mt-3 md:mt-4 inline-flex items-center gap-1.5 h-9 md:h-10 px-4 md:px-5 rounded-full bg-white text-[13px] md:text-[14px] font-semibold text-black">
                 <BookOpen className="w-4 h-4 text-webtoon-green-dark" /> Lire
               </span>
             </div>

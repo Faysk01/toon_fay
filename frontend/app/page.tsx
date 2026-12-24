@@ -50,6 +50,11 @@ export default async function Home() {
     // La page d'accueil principale
     <main className="min-h-screen bg-white pb-24 selection:bg-emerald-500/30">
       
+      {/* --- CARROUSEL (ordinateur seulement), tout en haut, avant Top Séries --- */}
+      <div className="hidden md:block pt-10">
+        <HeroSlider items={HERO_SERIES} variant="desktop" />
+      </div>
+
       <div className="space-y-12 md:space-y-20 mt-8 md:mt-16"> {/* Espacement global aéré et moderne */}
 
         {/* --- SECTION 1 : POPULAIRES --- */}
@@ -63,7 +68,7 @@ export default async function Home() {
         </section>
 
         {/* --- CARROUSEL (téléphone seulement), juste après Top Séries --- */}
-        <HeroSlider items={HERO_SERIES} />
+        <HeroSlider items={HERO_SERIES} variant="mobile" />
 
         {/* --- SECTION 2 : PAR CATÉGORIES --- */}
         {/* Un fond très légèrement grisé pour casser la monotonie du blanc */}
