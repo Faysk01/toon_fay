@@ -38,9 +38,9 @@ model Series {
   /// Genres : Romance, Action, Fantaisie...
   genres        String[]
   /// Étiquette sur la couverture : NEW, TOP 1, HOT...
+  /// Badge de couverture : NOUVEAU, POPULAIRE, EXCLUSIF, COUP_DE_COEUR, TERMINE ou EN_PAUSE (null : aucun)
   tag           String?
   /// Couleur de l'étiquette (classe Tailwind), ex : bg-pink-500
-  tagColor      String?
   /// Mise en avant sur l'accueil (bannière mobile + « Top Séries »)
   isFeatured    Boolean       @default(false)
   /// Affichée dans « Fraîchement sortis »

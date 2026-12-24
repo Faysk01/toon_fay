@@ -38,7 +38,7 @@ export default async function Home() {
   const updated = [...catalog.series].filter((s) => s.lastEpisodeAt).sort((a, b) => (b.lastEpisodeAt ?? "").localeCompare(a.lastEpisodeAt ?? ""));
   const HERO_SERIES = (updated.length >= 3 ? updated : [...updated, ...POPULAR_SERIES.filter((s) => !updated.includes(s))])
     .slice(0, 6)
-    .map((s) => ({ id: s.id, title: s.title, image: s.image, genres: s.genres, synopsis: s.synopsis, author: s.author, hasNewEpisode: s.hasNewEpisode }));
+    .map((s) => ({ id: s.id, title: s.title, image: s.image, genres: s.genres, synopsis: s.synopsis, author: s.author, hasNewEpisode: s.hasNewEpisode, tag: s.tag }));
 
   // Top de la semaine : les séries qui ont reçu le plus de « J'aime » ces 7 derniers jours.
   // S'il y en a moins de 5, on complète avec les plus aimées depuis toujours.

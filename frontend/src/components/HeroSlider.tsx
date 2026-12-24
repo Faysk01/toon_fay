@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { BADGES, type SeriesBadge } from "@/lib/badges";
+
 // =======================================================================
 // CARROUSEL « À ne pas manquer »
 // Cartes qu'on fait glisser (la suivante dépasse sur le bord, comme dans les
@@ -23,6 +25,7 @@ export interface HeroItem {
   synopsis?: string | null;
   author?: string;
   hasNewEpisode?: boolean;
+  tag?: SeriesBadge;
 }
 
 const AUTOPLAY_MS = 3500;
@@ -165,11 +168,16 @@ export default function HeroSlider({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
-            {s.hasNewEpisode && (
-              <span className="absolute top-3 left-3 px-1.5 py-[3px] rounded-[3px] bg-black text-[11px] font-bold leading-none text-webtoon-green">
-                Nouvel épisode
-              </span>
-            )}
+            <div className="absolute top-3 left-3 flex gap-1.5">
+              {s.tag && (
+                <span className={`px-1.5 py-[3px] rounded-[3px] text-[11px] font-extrabold leading-none tracking-wide ${BADGES[s.tag].className}`}>
+                  {BADGES[s.tag].label}
+                </span>
+              )}
+              {s.hasNewEpisode && (
+                <span className="px-1.5 py-[3px] rounded-[3px] bg-black text-[11px] font-bold leading-none text-webtoon-green">Nouvel épisode</span>
+              )}
+            </div>
 
             <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
               {s.genres?.[0] && <p className="text-[12px] md:text-[14px] text-white/70">{s.genres.slice(0, 2).join(" · ")}</p>}

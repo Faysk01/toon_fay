@@ -8,7 +8,7 @@ export type EpisodeAccess = 'LIBRE' | 'MEMBRES';
 
 export type Series = {
   id: string; slug: string; title: string; author: string; synopsis: string | null;
-  coverUrl: string; coverPublicId: string | null; genres: string[]; tag: string | null; tagColor: string | null;
+  coverUrl: string; coverPublicId: string | null; genres: string[]; tag: string | null;
   isFeatured: boolean; isNew: boolean; status: PublishStatus; position: number; views: number;
   createdAt: string; updatedAt: string;
   episodeCount?: number; publishedEpisodes?: number; likesCount?: number;

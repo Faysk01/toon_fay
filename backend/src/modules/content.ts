@@ -13,6 +13,12 @@ export const GENRES = ['Romance', 'Action', 'Fantaisie', 'Drame', 'Comédie', 'H
 export const PRODUCT_CATEGORIES = ['Ordinateurs', 'Smartphones', 'Audio', 'Gaming', 'Wearables', 'Accessoires', 'Mode', 'Maison'];
 
 /** Livraison (même règle que sur le site) */
+/**
+ * Badges de couverture d'une série (choisis dans l'admin), comme sur les sites de webtoons.
+ * « Nouvel épisode / UP » n'en fait pas partie : il s'affiche tout seul quand un épisode sort.
+ */
+export const SERIES_BADGES = ['NOUVEAU', 'POPULAIRE', 'EXCLUSIF', 'COUP_DE_COEUR', 'TERMINE', 'EN_PAUSE'] as const;
+
 export const DELIVERY_FEE = 1500;
 export const FREE_DELIVERY_FROM = 50000;
 export const deliveryFor = (subtotal: number) => (subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE);
@@ -63,7 +69,6 @@ export const publicSeriesSelect = {
   coverUrl: true,
   genres: true,
   tag: true,
-  tagColor: true,
   isFeatured: true,
   isNew: true,
   position: true,

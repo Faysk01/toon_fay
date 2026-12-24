@@ -7,13 +7,15 @@ import { Search, X, Heart, TrendingUp } from "lucide-react";
 import { normalizeText } from "@/data/productsData";
 import type { Series } from "@/data/Webtoons";
 import { formatLikes } from "@/lib/format";
+import { BADGES, type SeriesBadge } from "@/lib/badges";
 
 // ==============================================================================
 // RECHERCHE DU SITE : cherche dans toutes les séries (titre, auteur, genre)
 // La liste des séries vient du serveur (backend géré dans l'admin)
 // ==============================================================================
 
-export interface IndexedSeries extends Omit<Series, "rating"> {
+export interface IndexedSeries extends Omit<Series, "rating" | "tag" | "tagColor"> {
+  tag?: SeriesBadge;
   genres: string[];
   likes: number;
   isFeatured?: boolean;
@@ -26,7 +28,7 @@ export function searchSeries(index: IndexedSeries[], query: string): IndexedSeri
   const words = q.split(/\s+/);
   return index
     .filter((s) => {
-      const haystack = normalizeText(`${s.title} ${s.author} ${s.genres.join(" ")} ${s.tag ?? ""}`);
+      const haystack = normalizeText(`${s.title} ${s.author} ${s.genres.join(" ")} ${s.tag ? BADGES[s.tag].label : ""}`);
       return words.every((w) => haystack.includes(w));
     })
     .sort((a, b) => {

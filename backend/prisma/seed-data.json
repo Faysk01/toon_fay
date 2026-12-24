@@ -5,8 +5,7 @@
       "title": "Une belle rencontre",
       "author": "K. Fayssal",
       "coverUrl": "/imagesDB/covers/une-belle-rencontre.jpg",
-      "tag": "NEW",
-      "tagColor": null,
+      "tag": "NOUVEAU",
       "genres": [
         "Romance"
       ],
@@ -21,8 +20,7 @@
       "title": "La légende du roi Soundiata",
       "author": "O. Moussa",
       "coverUrl": "/imagesDB/covers/roi-soundiata.jpg",
-      "tag": "TOP 1",
-      "tagColor": null,
+      "tag": "POPULAIRE",
       "genres": [
         "Action"
       ],
@@ -37,8 +35,7 @@
       "title": "Guerre au pouvoir",
       "author": "K. Idriss",
       "coverUrl": "/imagesDB/covers/guerre-pouvoir.jpg",
-      "tag": "BEST",
-      "tagColor": "bg-slate-900",
+      "tag": "POPULAIRE",
       "genres": [],
       "isFeatured": true,
       "isNew": false,
@@ -51,8 +48,7 @@
       "title": "Love Script",
       "author": "Kabore Laura",
       "coverUrl": "/imagesDB/covers/love-script.jpg",
-      "tag": "CŒUR",
-      "tagColor": "bg-pink-500",
+      "tag": "COUP_DE_COEUR",
       "genres": [
         "Romance"
       ],
@@ -68,7 +64,6 @@
       "author": "O. Djamii",
       "coverUrl": "/imagesDB/covers/la-queen.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [],
       "isFeatured": true,
       "isNew": false,
@@ -82,7 +77,6 @@
       "author": "K. Fayssal",
       "coverUrl": "/imagesDB/covers/village-sans-frontiere.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Action"
       ],
@@ -97,8 +91,7 @@
       "title": "Le royaume Mossi",
       "author": "N. Sato",
       "coverUrl": "/imagesDB/covers/royaume-mossi.jpg",
-      "tag": "NEW",
-      "tagColor": "bg-green-600",
+      "tag": "NOUVEAU",
       "genres": [],
       "isFeatured": false,
       "isNew": true,
@@ -112,7 +105,6 @@
       "author": "V. Kim",
       "coverUrl": "/imagesDB/covers/dream-express.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [],
       "isFeatured": false,
       "isNew": true,
@@ -125,8 +117,7 @@
       "title": "L'albinos noir",
       "author": "IB",
       "coverUrl": "/imagesDB/covers/albinos-noir.jpg",
-      "tag": "ORIGINAL",
-      "tagColor": "bg-purple-600",
+      "tag": "EXCLUSIF",
       "genres": [],
       "isFeatured": false,
       "isNew": true,
@@ -140,7 +131,6 @@
       "author": "O. Djamii",
       "coverUrl": "/imagesDB/covers/mystere.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [],
       "isFeatured": false,
       "isNew": true,
@@ -154,7 +144,6 @@
       "author": "Magi Serge",
       "coverUrl": "/imagesDB/covers/au-bout-de-sa-pensee.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Romance"
       ],
@@ -170,7 +159,6 @@
       "author": "Lilydusk",
       "coverUrl": "/imagesDB/covers/midnight-poppy.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Romance"
       ],
@@ -185,8 +173,7 @@
       "title": "La guerre au pouvoir",
       "author": "Madi Zongo",
       "coverUrl": "/imagesDB/covers/guerre-pouvoir.jpg",
-      "tag": "HOT",
-      "tagColor": null,
+      "tag": "POPULAIRE",
       "genres": [
         "Action"
       ],
@@ -202,7 +189,6 @@
       "author": "Celestin O.",
       "coverUrl": "/imagesDB/covers/enfant-prodige.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Action"
       ],
@@ -218,7 +204,6 @@
       "author": "DO",
       "coverUrl": "/imagesDB/covers/teenage-mercenary.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Action"
       ],
@@ -234,7 +219,6 @@
       "author": "Fati D.",
       "coverUrl": "/imagesDB/covers/mort-soudaine.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Action"
       ],
@@ -250,7 +234,6 @@
       "author": "Anita Rachel",
       "coverUrl": "/imagesDB/covers/a-l-ecole.jpg",
       "tag": null,
-      "tagColor": "bg-pink-500",
       "genres": [
         "Fantaisie"
       ],
@@ -266,7 +249,6 @@
       "author": "O. Djamii",
       "coverUrl": "/imagesDB/covers/monde-magique.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Fantaisie"
       ],
@@ -282,7 +264,6 @@
       "author": "KF",
       "coverUrl": "/imagesDB/covers/sage-ou-sorciere.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Fantaisie"
       ],
@@ -298,7 +279,6 @@
       "author": "K. Sara",
       "coverUrl": "/imagesDB/covers/les-dees.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Fantaisie"
       ],
@@ -313,8 +293,7 @@
       "title": "Un malheur aventure",
       "author": "K. Fayssal",
       "coverUrl": "/imagesDB/covers/malheur-aventure.jpg",
-      "tag": "TOP",
-      "tagColor": null,
+      "tag": "POPULAIRE",
       "genres": [
         "Drame"
       ],
@@ -330,7 +309,6 @@
       "author": "O. Djamii",
       "coverUrl": "/imagesDB/covers/sali.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Drame"
       ],
@@ -346,7 +324,6 @@
       "author": "Ernest Le grand",
       "coverUrl": "/imagesDB/covers/mage-angel.jpg",
       "tag": null,
-      "tagColor": null,
       "genres": [
         "Comédie"
       ],
@@ -361,8 +338,7 @@
       "title": "Love Advice",
       "author": "Chocho",
       "coverUrl": "/imagesDB/covers/love-advice.jpg",
-      "tag": "FUNNY",
-      "tagColor": null,
+      "tag": null,
       "genres": [
         "Comédie"
       ],

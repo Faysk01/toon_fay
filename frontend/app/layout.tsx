@@ -49,7 +49,7 @@ export default async function RootLayout({
 }>) {
   // Séries publiées (pour la recherche de la barre du haut)
   const catalog = await getCatalog().catch(() => null);
-  const searchIndex = (catalog?.series ?? []).map(({ id, title, author, likes, image, tag, tagColor, genres, isFeatured }) => ({ id, title, author, likes, image, tag, tagColor, genres, isFeatured }));
+  const searchIndex = (catalog?.series ?? []).map(({ id, title, author, likes, image, tag, genres, isFeatured }) => ({ id, title, author, likes, image, tag, genres, isFeatured }));
 
   return (
     // Ajout de 'bg-white' directement sur la balise html pour sécuriser le fond caché

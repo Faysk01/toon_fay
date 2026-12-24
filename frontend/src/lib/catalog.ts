@@ -2,6 +2,7 @@ import { POPULAR_SERIES, NEW_RELEASES, DATA_BY_CATEGORY, type Series } from "@/d
 import { EPISODES_DATA } from "@/data/episodes";
 import { PRODUCTS_DATA, type Product } from "@/data/productsData";
 import { isRecent } from "@/lib/format";
+import { toBadge, type SeriesBadge } from "@/lib/badges";
 
 // ==============================================================================
 // DONNÉES DU SITE (côté serveur)
@@ -21,7 +22,9 @@ const REVALIDATE_SECONDS = 300;
 // ------------------------------------------------------------------ Types
 
 /** Une série telle que l'affichent les cartes du site */
-export interface SeriesCard extends Omit<Series, "rating"> {
+export interface SeriesCard extends Omit<Series, "rating" | "tag" | "tagColor"> {
+  /** Badge de couverture choisi dans l'admin */
+  tag?: SeriesBadge;
   genres: string[];
   /** Total des « J'aime » de ses épisodes */
   likes: number;
@@ -166,7 +169,6 @@ type ApiSeries = {
   coverUrl: string;
   genres: string[];
   tag: string | null;
-  tagColor: string | null;
   isFeatured: boolean;
   isNew: boolean;
   episodeCount?: number;
@@ -180,8 +182,7 @@ const toCard = (s: ApiSeries): SeriesCard => ({
   title: s.title,
   author: s.author,
   image: s.coverUrl,
-  tag: s.tag ?? undefined,
-  tagColor: s.tagColor ?? undefined,
+  tag: toBadge(s.tag),
   genres: s.genres,
   synopsis: s.synopsis,
   isFeatured: s.isFeatured,
@@ -256,8 +257,10 @@ function localCatalog(): Catalog {
       return;
     }
     const eps = EPISODES_DATA[s.id];
-    const { rating: _rating, ...card } = s;
+    const { rating: _rating, tagColor: _color, tag, ...rest } = s;
     void _rating;
+    void _color;
+    const card = { ...rest, tag: toBadge(tag) };
     map.set(s.id, { ...card, genres: genre ? [genre] : [], isFeatured: !!flags.featured, isNew: !!flags.isNew, episodeCount: eps ? Object.keys(eps).length : 0, likes: 0, weeklyLikes: 0, lastEpisodeAt: null, hasNewEpisode: false });
   };
   POPULAR_SERIES.forEach((s) => add(s, undefined, { featured: true }));

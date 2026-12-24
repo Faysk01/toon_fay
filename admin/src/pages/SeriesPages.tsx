@@ -7,6 +7,7 @@ import { ACCESS, Badge, ConfirmDialog, EmptyState, ErrorState, Loading, Modal, P
 import { useApi } from '../hooks/use-api';
 import { api, errorMessage } from '../services/api';
 import type { Options, Series, SeriesDetail } from '../services/types';
+import { badgeOf, SERIES_BADGES } from '../utils/badges';
 import { fmtDate, siteAsset, SITE_URL, slugify } from '../utils/format';
 
 /* =================================================================
@@ -66,6 +67,11 @@ export function SeriesListPage() {
                 <div className="series-cover">
                   <img src={siteAsset(s.coverUrl, options?.siteUrl)} alt="" loading="lazy" />
                   {s.status === 'BROUILLON' && <Badge>Brouillon</Badge>}
+                  {badgeOf(s.tag) && (
+                    <span style={{ position: 'absolute', left: 6, bottom: 6, background: badgeOf(s.tag)!.bg, color: badgeOf(s.tag)!.fg, fontSize: 10, fontWeight: 800, padding: '3px 6px', borderRadius: 3 }}>
+                      {badgeOf(s.tag)!.label}
+                    </span>
+                  )}
                 </div>
                 <div className="series-body">
                   <strong>{s.title}</strong>
@@ -99,16 +105,6 @@ export function SeriesListPage() {
    Formulaire d'une série (création / modification)
    ================================================================= */
 
-const TAG_COLORS = [
-  { value: '', label: 'Vert Talen (par défaut)' },
-  { value: 'bg-slate-900', label: 'Noir' },
-  { value: 'bg-pink-500', label: 'Rose' },
-  { value: 'bg-purple-600', label: 'Violet' },
-  { value: 'bg-green-600', label: 'Vert foncé' },
-  { value: 'bg-orange-500', label: 'Orange' },
-  { value: 'bg-red-600', label: 'Rouge' },
-  { value: 'bg-blue-600', label: 'Bleu' },
-];
 
 export function SeriesForm({ series, options, onClose, onSaved }: { series: Series | null; options: Options; onClose: () => void; onSaved: (s: Series) => void }) {
   const [cover, setCover] = useState<PickedImage | null>(series ? { url: series.coverUrl, publicId: series.coverPublicId } : null);
@@ -120,7 +116,6 @@ export function SeriesForm({ series, options, onClose, onSaved }: { series: Seri
     synopsis: series?.synopsis ?? '',
     genres: series?.genres ?? [],
     tag: series?.tag ?? '',
-    tagColor: series?.tagColor ?? '',
     isFeatured: series?.isFeatured ?? false,
     isNew: series?.isNew ?? !series,
   });
@@ -139,8 +134,7 @@ export function SeriesForm({ series, options, onClose, onSaved }: { series: Seri
       ...f,
       slug: f.slug.trim() || undefined,
       synopsis: f.synopsis.trim() || null,
-      tag: f.tag.trim() || null,
-      tagColor: f.tagColor || null,
+      tag: f.tag || null,
       coverUrl: cover.url,
       coverPublicId: cover.publicId,
     };
@@ -195,10 +189,29 @@ export function SeriesForm({ series, options, onClose, onSaved }: { series: Seri
             ))}
           </div>
         </div>
-        <label className="field"><span>Étiquette sur la couverture</span><input value={f.tag} maxLength={16} onChange={(e) => setF({ ...f, tag: e.target.value.toUpperCase() })} placeholder="Ex. NEW, TOP 1, HOT (facultatif)" /></label>
-        <label className="field"><span>Couleur de l’étiquette</span>
-          <select value={f.tagColor} onChange={(e) => setF({ ...f, tagColor: e.target.value })}>{TAG_COLORS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
-        </label>
+        <div className="field full">
+          <span>Badge sur la couverture</span>
+          <p className="small muted" style={{ margin: '0 0 8px' }}>Affiché en haut à gauche de l’affiche. « UP » s’ajoute tout seul quand un épisode sort.</p>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setF({ ...f, tag: '' })} className="btn btn-secondary btn-sm" style={!f.tag ? { outline: '2px solid var(--text, #0f172a)' } : undefined}>Aucun</button>
+            {SERIES_BADGES.map((b) => (
+              <button
+                key={b.value}
+                type="button"
+                title={b.help}
+                onClick={() => setF({ ...f, tag: b.value })}
+                style={{
+                  background: b.bg, color: b.fg, border: b.bg === '#ffffff' ? '1px solid #cbd5e1' : '1px solid transparent',
+                  borderRadius: 4, padding: '5px 9px', fontSize: 11, fontWeight: 800, letterSpacing: '0.02em', cursor: 'pointer',
+                  outline: f.tag === b.value ? '2px solid #0f172a' : 'none', outlineOffset: 2,
+                }}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+          {badgeOf(f.tag) && <p className="small muted" style={{ margin: '6px 0 0' }}>{badgeOf(f.tag)?.help}</p>}
+        </div>
         <div className="field"><span>Mise en avant</span>
           <label className="check"><input type="checkbox" checked={f.isFeatured} onChange={(e) => setF({ ...f, isFeatured: e.target.checked })} /> « Top Séries » et bannière de l’accueil</label>
           <label className="check"><input type="checkbox" checked={f.isNew} onChange={(e) => setF({ ...f, isNew: e.target.checked })} /> « Fraîchement sortis »</label>

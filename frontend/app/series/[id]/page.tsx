@@ -7,6 +7,7 @@ import SeriesEpisodes, { type SeriesEpisodeRow } from "@/components/SeriesEpisod
 import SubscribeButton from "@/components/SubscribeButton";
 import { getSeriesPage } from "@/lib/catalog";
 import { formatLikes, isRecent, shortDate } from "@/lib/format";
+import { BADGES } from "@/lib/badges";
 
 // La série et ses épisodes viennent de l'admin ; la page est mise en cache puis rafraîchie après chaque publication
 export const revalidate = 300;
@@ -81,12 +82,8 @@ export default async function SeriesDetailsPage({
             />
 
             {series.tag && (
-              <span
-                className={`absolute top-0 left-0 px-3 py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-widest text-white z-10 ${
-                  series.tagColor || "bg-emerald-500"
-                }`}
-              >
-                {series.tag}
+              <span className={`absolute top-2 left-2 px-2 py-1 rounded-[3px] text-[10px] md:text-xs font-extrabold tracking-wide z-10 ${BADGES[series.tag].className}`}>
+                {BADGES[series.tag].label}
               </span>
             )}
           </div>

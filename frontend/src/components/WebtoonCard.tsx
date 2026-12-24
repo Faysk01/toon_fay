@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { formatLikes } from "@/lib/format";
+import { BADGES, type SeriesBadge } from "@/lib/badges";
 
 // =======================================================================
 // CARTE D'UNE SÉRIE — style Webtoon
 // Affiche · genre (gris) · titre · cœur vert + nombre de « J'aime »
-// Badge « Nouvel épisode » quand un épisode est sorti cette semaine
+// Badge choisi dans l'admin (NOUVEAU, POPULAIRE…) en haut à gauche,
+// et « UP » en haut à droite quand un épisode est sorti cette semaine
 // =======================================================================
 
 export interface WebtoonCardProps {
@@ -18,13 +20,13 @@ export interface WebtoonCardProps {
   genres?: string[];
   likes?: number;
   hasNewEpisode?: boolean;
-  tag?: string;
+  tag?: SeriesBadge;
   /** Image prioritaire (cartes visibles dès l'ouverture) */
   priority?: boolean;
 }
 
 export default function WebtoonCard({ id, title, image, genres = [], likes = 0, hasNewEpisode = false, tag, priority = false }: WebtoonCardProps) {
-  const badge = hasNewEpisode ? "Nouvel épisode" : tag;
+  const badge = tag ? BADGES[tag] : null;
 
   return (
     <Link href={`/series/${id}`} className="group flex flex-col w-full">
@@ -39,8 +41,16 @@ export default function WebtoonCard({ id, title, image, genres = [], likes = 0, 
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 220px"
         />
         {badge && (
-          <span className="absolute top-2 left-2 z-10 px-1.5 py-[3px] rounded-[3px] bg-black text-[11px] md:text-xs font-bold leading-none text-webtoon-green">
-            {badge}
+          <span className={`absolute top-2 left-2 z-10 px-1.5 py-[3px] rounded-[3px] text-[10px] md:text-[11px] font-extrabold leading-none tracking-wide ${badge.className}`}>
+            {badge.label}
+          </span>
+        )}
+        {hasNewEpisode && (
+          <span
+            className="absolute top-2 right-2 z-10 w-7 h-7 md:w-8 md:h-8 rounded-full bg-webtoon-green text-[10px] md:text-[11px] font-extrabold text-white flex items-center justify-center shadow-md"
+            title="Nouvel épisode cette semaine"
+          >
+            UP
           </span>
         )}
       </div>

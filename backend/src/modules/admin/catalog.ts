@@ -6,7 +6,7 @@ import { prisma } from '../../config/prisma';
 import { createUploadSignature, deleteImage, FOLDERS } from '../../lib/cloudinary';
 import { refreshPublicSite } from '../../lib/revalidate';
 import { AppError } from '../../utils/app-error';
-import { GENRES, imageUrl, pagesSchema, PRODUCT_CATEGORIES, publicId, readPages, slugify, slugRule } from '../content';
+import { GENRES, imageUrl, pagesSchema, PRODUCT_CATEGORIES, publicId, readPages, SERIES_BADGES, slugify, slugRule } from '../content';
 import { audit, str } from './admin.middleware';
 
 /* =================================================================
@@ -34,8 +34,8 @@ const seriesSchema = z.object({
   coverUrl: imageUrl,
   coverPublicId: publicId,
   genres: z.array(z.string().trim().min(2).max(30)).max(6).default([]),
-  tag: z.string().trim().max(16).nullable().optional(),
-  tagColor: z.string().trim().max(40).regex(/^(bg-[a-z]+-\d{2,3})?$/, 'Couleur invalide').nullable().optional(),
+  /** Badge de couverture : une valeur de la liste, ou null */
+  tag: z.enum(SERIES_BADGES).nullable().optional(),
   isFeatured: z.boolean().default(false),
   isNew: z.boolean().default(false),
   status: z.enum(['BROUILLON', 'PUBLIE']).default('BROUILLON'),
