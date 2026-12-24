@@ -1,77 +1,90 @@
 import React from "react";
-import WebtoonCard from "@/components/WebtoonCard"; 
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import WebtoonCard from "@/components/WebtoonCard";
 import { getCatalog, type SeriesCard } from "@/lib/catalog";
 
-export const revalidate = 300;
-import { Sparkles, ArrowDownWideNarrow } from "lucide-react";
+// =======================================================================
+// TALEN ORIGINALS : toutes les séries, triables (style Webtoon)
+// ?tri=populaires (défaut) · nouveautes · mises-a-jour · a-z
+// =======================================================================
 
-// --- LOGIQUE DE DONNÉES : Fusionner et enlever les doublons ---
-async function getAllUniqueSeries(): Promise<SeriesCard[]> {
-  // Toutes les séries publiées depuis l'admin (déjà sans doublons)
-  return (await getCatalog()).series;
+export const metadata: Metadata = { title: "Talen Originals" };
+// La page lit ?tri= : rendue à chaque visite (les données restent en cache 5 min)
+export const dynamic = "force-dynamic";
+
+const SORTS = [
+  { key: "populaires", label: "Populaires" },
+  { key: "mises-a-jour", label: "Mises à jour" },
+  { key: "nouveautes", label: "Nouveautés" },
+  { key: "a-z", label: "A à Z" },
+] as const;
+type SortKey = (typeof SORTS)[number]["key"];
+
+const SORT_HELP: Record<SortKey, string> = {
+  populaires: "Les plus aimées en premier.",
+  "mises-a-jour": "Celles qui ont reçu un épisode le plus récemment.",
+  nouveautes: "Les séries marquées « Nouveauté » d’abord.",
+  "a-z": "Par ordre alphabétique.",
+};
+
+function sortSeries(list: SeriesCard[], sort: SortKey): SeriesCard[] {
+  const s = [...list];
+  if (sort === "a-z") return s.sort((a, b) => a.title.localeCompare(b.title, "fr"));
+  if (sort === "mises-a-jour") return s.sort((a, b) => (b.lastEpisodeAt ?? "").localeCompare(a.lastEpisodeAt ?? "") || b.likes - a.likes);
+  if (sort === "nouveautes") return s.sort((a, b) => Number(b.isNew) - Number(a.isNew) || (b.lastEpisodeAt ?? "").localeCompare(a.lastEpisodeAt ?? ""));
+  return s.sort((a, b) => b.likes - a.likes);
 }
 
-export default async function OriginalsPage() {
-  const allSeries = await getAllUniqueSeries();
+export default async function OriginalsPage({ searchParams }: { searchParams: Promise<{ tri?: string }> }) {
+  const { tri } = await searchParams;
+  const sort: SortKey = SORTS.some((x) => x.key === tri) ? (tri as SortKey) : "populaires";
+  const series = sortSeries((await getCatalog()).series, sort);
+
+  const chip = (active: boolean) =>
+    `inline-flex items-center h-10 px-4 md:px-5 rounded-full whitespace-nowrap text-[15px] font-medium transition-colors shrink-0 ${
+      active ? "bg-black text-white" : "bg-[#f2f2f2] text-slate-900 hover:bg-[#e6e6e6]"
+    }`;
 
   return (
-    <main className="min-h-screen bg-white font-sans pb-20">
-      
-      {/* --- EN-TÊTE DE LA PAGE (Plus compact) --- */}
-      {/* Réduction du padding (pt-10 pb-8 au lieu de pt-16 pb-12) */}
-      <header className="bg-white border-b border-slate-200 pt-10 pb-8 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
-          
-          <div className="flex flex-col max-w-2xl">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-emerald-500" />
-              {/* Texte plus petit : text-xs au lieu de text-sm */}
-              <span className="text-xs font-bold tracking-widest uppercase text-emerald-500">Catalogue Complet</span>
-            </div>
-            {/* Titre réduit : text-3xl au lieu de 5xl */}
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-              Les Originals
-            </h1>
-            {/* Paragraphe réduit : text-sm md:text-base */}
-            <p className="text-slate-500 text-sm md:text-base leading-relaxed">
-              Découvrez l&rsquo;intégralité de nos séries exclusives. Des histoires captivantes, mises à jour chaque semaine par nos meilleurs créateurs.
-            </p>
-          </div>
-
-          {/* Bouton réduit : text-xs et padding diminué */}
-          <button className="flex items-center gap-2 px-4 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs rounded-full transition-colors w-fit">
-            <ArrowDownWideNarrow className="w-4 h-4" />
-            Trier par : Popularité
-          </button>
-          
-        </div>
+    <main className="min-h-screen bg-white pb-20">
+      {/* --- EN-TÊTE --- */}
+      <header className="max-w-7xl mx-auto px-4 md:px-6 pt-7 md:pt-10">
+        <h1 className="text-[26px] md:text-[34px] font-semibold text-black leading-tight">Talen Originals</h1>
+        <p className="mt-1.5 text-[14px] md:text-[15px] text-slate-500">
+          {series.length} série{series.length > 1 ? "s" : ""} exclusive{series.length > 1 ? "s" : ""} · {SORT_HELP[sort]}
+        </p>
       </header>
 
-      {/* --- GRILLE DE SÉRIES --- */}
-      <section className="max-w-7xl mx-auto px-6 pt-10">
-        <div className="flex items-center justify-between mb-6">
-          {/* Titre de section plus discret : text-lg */}
-          <h2 className="text-lg font-bold text-slate-900">
-            Toutes les œuvres <span className="text-slate-400 font-medium text-sm ml-2">({allSeries.length})</span>
-          </h2>
-        </div>
-
-        {/* LA GRILLE COMPACTE : On ajoute une colonne à chaque palier d'écran.
-          - Mobile : 2 colonnes ou 3 si l'écran est un peu large (sm:grid-cols-3)
-          - Tablette : 4 colonnes (md:grid-cols-4)
-          - PC : 5 colonnes (lg:grid-cols-5)
-          - Grand Écran : 6 colonnes (xl:grid-cols-6)
-          Les espaces (gap) sont aussi réduits pour un aspect plus "serré" et pro.
-        */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10">
-          {allSeries.map((series) => (
-            <div key={series.id} className="w-full">
-              <WebtoonCard {...series} />
-            </div>
+      {/* --- TRI (défile sur téléphone, reste visible en descendant) --- */}
+      <nav aria-label="Trier les séries" className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 mt-5">
+        <div className="max-w-7xl mx-auto flex gap-2 overflow-x-auto px-4 md:px-6 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SORTS.map((s) => (
+            <Link
+              key={s.key}
+              href={s.key === "populaires" ? "/originals" : `/originals?tri=${s.key}`}
+              className={chip(sort === s.key)}
+              aria-current={sort === s.key ? "page" : undefined}
+            >
+              {s.label}
+            </Link>
           ))}
         </div>
-      </section>
+      </nav>
 
+      {/* --- GRILLE --- */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 pt-6">
+        {series.length === 0 ? (
+          <p className="py-16 text-center text-slate-500">Aucune série pour le moment.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-7 md:gap-x-5 md:gap-y-10">
+            {series.map((s, i) => (
+              <WebtoonCard key={s.id} {...s} priority={i < 4} />
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }

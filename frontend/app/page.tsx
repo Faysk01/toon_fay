@@ -79,7 +79,7 @@ export default async function Home() {
         {/* --- SECTION 3 : NOUVEAUTÉS --- */}
         <section>
           <div className="max-w-7xl mx-auto px-6">
-            <SectionHeader title="Fraîchement Sortis" href="/originals" />
+            <SectionHeader title="Fraîchement Sortis" href="/originals?tri=nouveautes" />
             <div className="mt-6">
               <WebtoonCarousel items={NEW_RELEASES} />
             </div>
