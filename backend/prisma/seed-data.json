@@ -1,0 +1,1093 @@
+{
+  "series": [
+    {
+      "slug": "une-belle-rencontre",
+      "title": "Une belle rencontre",
+      "author": "K. Fayssal",
+      "coverUrl": "/imagesDB/covers/une-belle-rencontre.jpg",
+      "tag": "NEW",
+      "tagColor": null,
+      "genres": [
+        "Romance"
+      ],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": null,
+      "position": 0,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "roi-soundiata",
+      "title": "La légende du roi Soundiata",
+      "author": "O. Moussa",
+      "coverUrl": "/imagesDB/covers/roi-soundiata.jpg",
+      "tag": "TOP 1",
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": "Découvrez l'épopée grandiose du fondateur de l'Empire du Mandé.",
+      "position": 1,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "guerre-pouvoir",
+      "title": "Guerre au pouvoir",
+      "author": "K. Idriss",
+      "coverUrl": "/imagesDB/covers/guerre-pouvoir.jpg",
+      "tag": "BEST",
+      "tagColor": "bg-slate-900",
+      "genres": [],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": "Dans un monde où la force dicte la loi, seuls les plus déterminés survivront.",
+      "position": 2,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "love-script",
+      "title": "Love Script",
+      "author": "Kabore Laura",
+      "coverUrl": "/imagesDB/covers/love-script.jpg",
+      "tag": "CŒUR",
+      "tagColor": "bg-pink-500",
+      "genres": [
+        "Romance"
+      ],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": "Comédie romantique, une histoire d'amour pleine de surprises.",
+      "position": 3,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "la-queen",
+      "title": "La Queen",
+      "author": "O. Djamii",
+      "coverUrl": "/imagesDB/covers/la-queen.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": null,
+      "position": 4,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "village-sans-frontiere",
+      "title": "Le village sans frontière",
+      "author": "K. Fayssal",
+      "coverUrl": "/imagesDB/covers/village-sans-frontiere.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": true,
+      "isNew": false,
+      "synopsis": null,
+      "position": 5,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "royaume-mossi",
+      "title": "Le royaume Mossi",
+      "author": "N. Sato",
+      "coverUrl": "/imagesDB/covers/royaume-mossi.jpg",
+      "tag": "NEW",
+      "tagColor": "bg-green-600",
+      "genres": [],
+      "isFeatured": false,
+      "isNew": true,
+      "synopsis": null,
+      "position": 6,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "dream-express",
+      "title": "Dream Express",
+      "author": "V. Kim",
+      "coverUrl": "/imagesDB/covers/dream-express.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [],
+      "isFeatured": false,
+      "isNew": true,
+      "synopsis": null,
+      "position": 7,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "albinos-noir",
+      "title": "L'albinos noir",
+      "author": "IB",
+      "coverUrl": "/imagesDB/covers/albinos-noir.jpg",
+      "tag": "ORIGINAL",
+      "tagColor": "bg-purple-600",
+      "genres": [],
+      "isFeatured": false,
+      "isNew": true,
+      "synopsis": null,
+      "position": 8,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "mystere",
+      "title": "Mystère",
+      "author": "O. Djamii",
+      "coverUrl": "/imagesDB/covers/mystere.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [],
+      "isFeatured": false,
+      "isNew": true,
+      "synopsis": null,
+      "position": 9,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "au-bout-de-sa-pensee",
+      "title": "Au bout de sa pensée",
+      "author": "Magi Serge",
+      "coverUrl": "/imagesDB/covers/au-bout-de-sa-pensee.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Romance"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 10,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "midnight-poppy",
+      "title": "Midnight Poppy",
+      "author": "Lilydusk",
+      "coverUrl": "/imagesDB/covers/midnight-poppy.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Romance"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 11,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "la-guerre-au-pouvoir",
+      "title": "La guerre au pouvoir",
+      "author": "Madi Zongo",
+      "coverUrl": "/imagesDB/covers/guerre-pouvoir.jpg",
+      "tag": "HOT",
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 12,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "enfant-prodige",
+      "title": "L'enfant prodige",
+      "author": "Celestin O.",
+      "coverUrl": "/imagesDB/covers/enfant-prodige.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 13,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "teenage-mercenary",
+      "title": "Teenage Mercenary",
+      "author": "DO",
+      "coverUrl": "/imagesDB/covers/teenage-mercenary.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 14,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "mort-soudaine",
+      "title": "Mort soudaine",
+      "author": "Fati D.",
+      "coverUrl": "/imagesDB/covers/mort-soudaine.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Action"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 15,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "a-l-ecole",
+      "title": "A l'école",
+      "author": "Anita Rachel",
+      "coverUrl": "/imagesDB/covers/a-l-ecole.jpg",
+      "tag": null,
+      "tagColor": "bg-pink-500",
+      "genres": [
+        "Fantaisie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 16,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "monde-magique",
+      "title": "Le monde magique",
+      "author": "O. Djamii",
+      "coverUrl": "/imagesDB/covers/monde-magique.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Fantaisie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 17,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "sage-ou-sorciere",
+      "title": "Sage ou sorcière",
+      "author": "KF",
+      "coverUrl": "/imagesDB/covers/sage-ou-sorciere.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Fantaisie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 18,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "les-dees",
+      "title": "Les dées",
+      "author": "K. Sara",
+      "coverUrl": "/imagesDB/covers/les-dees.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Fantaisie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 19,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "malheur-aventure",
+      "title": "Un malheur aventure",
+      "author": "K. Fayssal",
+      "coverUrl": "/imagesDB/covers/malheur-aventure.jpg",
+      "tag": "TOP",
+      "tagColor": null,
+      "genres": [
+        "Drame"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 20,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "sali",
+      "title": "Sali",
+      "author": "O. Djamii",
+      "coverUrl": "/imagesDB/covers/sali.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Drame"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 21,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "mage-angel-queen",
+      "title": "Mage & Angel Queen",
+      "author": "Ernest Le grand",
+      "coverUrl": "/imagesDB/covers/mage-angel.jpg",
+      "tag": null,
+      "tagColor": null,
+      "genres": [
+        "Comédie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 22,
+      "status": "PUBLIE"
+    },
+    {
+      "slug": "love-advice",
+      "title": "Love Advice",
+      "author": "Chocho",
+      "coverUrl": "/imagesDB/covers/love-advice.jpg",
+      "tag": "FUNNY",
+      "tagColor": null,
+      "genres": [
+        "Comédie"
+      ],
+      "isFeatured": false,
+      "isNew": false,
+      "synopsis": null,
+      "position": 23,
+      "status": "PUBLIE"
+    }
+  ],
+  "episodes": [
+    {
+      "seriesSlug": "une-belle-rencontre",
+      "number": 1,
+      "title": "Épisode 1",
+      "pages": [
+        {
+          "url": "/images/belle-rencontre-epi1/1.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/2.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/3.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/4.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/5.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/6.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/7.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/8.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/9.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/10.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/11.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/12.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/13.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/14.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/15.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/16.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi1/17.jpg",
+          "publicId": null
+        }
+      ],
+      "status": "PUBLIE",
+      "access": "LIBRE"
+    },
+    {
+      "seriesSlug": "une-belle-rencontre",
+      "number": 2,
+      "title": "Épisode 2",
+      "pages": [
+        {
+          "url": "/images/belle-rencontre-epi2/1.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/2.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/3.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/4.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/5.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/6.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/7.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/8.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/9.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/10.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/11.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/12.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/13.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/14.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/15.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/16.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/17.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/18.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/19.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/20.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/21.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/22.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/23.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/24.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/25.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/26.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/27.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/28.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/29.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/30.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/31.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/32.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/33.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/34.jpg",
+          "publicId": null
+        },
+        {
+          "url": "/images/belle-rencontre-epi2/35.jpg",
+          "publicId": null
+        }
+      ],
+      "status": "PUBLIE",
+      "access": "LIBRE"
+    }
+  ],
+  "products": [
+    {
+      "slug": "macbook-air-m2",
+      "name": "MacBook Air M2",
+      "description": "La puce M2 d'Apple dans un design incroyablement fin. Puissance et autonomie exceptionnelles pour les professionnels.",
+      "price": 950000,
+      "category": "Ordinateurs",
+      "brand": "Apple",
+      "tag": "Best-seller",
+      "imageUrl": "/assets/macbook_image.png",
+      "highlights": [
+        "Puce Apple M2 ultra-rapide",
+        "Écran Liquid Retina 13,6 pouces",
+        "Jusqu'à 18 h d'autonomie",
+        "Design fin et silencieux (sans ventilateur)"
+      ],
+      "specs": [
+        [
+          "Processeur",
+          "Apple M2"
+        ],
+        [
+          "Écran",
+          "13,6\" Liquid Retina"
+        ],
+        [
+          "Mémoire",
+          "8 Go"
+        ],
+        [
+          "Stockage",
+          "256 Go SSD"
+        ],
+        [
+          "Autonomie",
+          "Jusqu'à 18 h"
+        ],
+        [
+          "Système",
+          "macOS"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 0
+    },
+    {
+      "slug": "asus-zenbook-pro-14",
+      "name": "Asus ZenBook Pro 14",
+      "description": "Ultraportable performant avec écran OLED. Pensé pour la productivité extrême et la création de contenu.",
+      "price": 850000,
+      "category": "Ordinateurs",
+      "brand": "Asus",
+      "tag": null,
+      "imageUrl": "/assets/asus_laptop_image.png",
+      "highlights": [
+        "Écran OLED aux couleurs éclatantes",
+        "Pensé pour la création de contenu",
+        "Format ultraportable 14 pouces"
+      ],
+      "specs": [
+        [
+          "Écran",
+          "14\" OLED"
+        ],
+        [
+          "Usage",
+          "Productivité & création"
+        ],
+        [
+          "Format",
+          "Ultraportable"
+        ],
+        [
+          "Système",
+          "Windows 11"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 1
+    },
+    {
+      "slug": "sony-playstation-5",
+      "name": "Sony PlayStation 5",
+      "description": "Console next-gen avec chargement ultra-rapide, retour haptique immersif et graphismes 4K époustouflants.",
+      "price": 420000,
+      "category": "Gaming",
+      "brand": "Sony",
+      "tag": "Tendance",
+      "imageUrl": "/assets/playstation_image.png",
+      "highlights": [
+        "Chargements ultra-rapides grâce au SSD",
+        "Jeux en 4K avec ray tracing",
+        "Manette DualSense : retour haptique et gâchettes adaptatives"
+      ],
+      "specs": [
+        [
+          "Stockage",
+          "SSD 825 Go"
+        ],
+        [
+          "Résolution",
+          "Jusqu'à 4K"
+        ],
+        [
+          "Manette",
+          "DualSense incluse"
+        ],
+        [
+          "Lecteur",
+          "Disque Blu-ray Ultra HD"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 2
+    },
+    {
+      "slug": "samsung-galaxy-s23-ultra",
+      "name": "Samsung Galaxy S23 Ultra",
+      "description": "Smartphone premium avec appareil photo 200 Mpx, processeur Snapdragon ultra-rapide et écran Dynamic AMOLED.",
+      "price": 680000,
+      "category": "Smartphones",
+      "brand": "Samsung",
+      "tag": null,
+      "imageUrl": "/assets/samsung_s23phone_image.png",
+      "highlights": [
+        "Appareil photo 200 Mpx",
+        "Écran Dynamic AMOLED 6,8\" 120 Hz",
+        "Stylet S Pen intégré",
+        "Batterie 5 000 mAh"
+      ],
+      "specs": [
+        [
+          "Écran",
+          "6,8\" Dynamic AMOLED 2X"
+        ],
+        [
+          "Appareil photo",
+          "200 Mpx"
+        ],
+        [
+          "Batterie",
+          "5 000 mAh"
+        ],
+        [
+          "Stylet",
+          "S Pen intégré"
+        ],
+        [
+          "Réseau",
+          "5G"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 3
+    },
+    {
+      "slug": "apple-airpods-pro-2",
+      "name": "Apple AirPods Pro 2",
+      "description": "Écouteurs sans fil avec réduction de bruit active intelligente et Audio Spatial pour une immersion totale.",
+      "price": 185000,
+      "category": "Audio",
+      "brand": "Apple",
+      "tag": "Nouveau",
+      "imageUrl": "/assets/apple_earphone_image.png",
+      "highlights": [
+        "Réduction de bruit active",
+        "Audio spatial personnalisé",
+        "Mode Transparence adaptatif"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Écouteurs intra-auriculaires"
+        ],
+        [
+          "Réduction de bruit",
+          "Active"
+        ],
+        [
+          "Connexion",
+          "Bluetooth"
+        ],
+        [
+          "Boîtier",
+          "De charge inclus"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 4
+    },
+    {
+      "slug": "bose-quietcomfort-45",
+      "name": "Bose QuietComfort 45",
+      "description": "Casque circum-auriculaire offrant le silence absolu, un confort premium et un son pur de très haute fidélité.",
+      "price": 245000,
+      "category": "Audio",
+      "brand": "Bose",
+      "tag": null,
+      "imageUrl": "/assets/bose_headphone_image.png",
+      "highlights": [
+        "Silence total grâce à la réduction de bruit",
+        "Confort premium pour de longues écoutes",
+        "Jusqu'à 24 h d'autonomie"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Casque circum-auriculaire"
+        ],
+        [
+          "Réduction de bruit",
+          "Active"
+        ],
+        [
+          "Autonomie",
+          "Jusqu'à 24 h"
+        ],
+        [
+          "Connexion",
+          "Bluetooth"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": true,
+      "inSelection": false,
+      "position": 5
+    },
+    {
+      "slug": "bose-noise-cancelling-700",
+      "name": "Bose Noise Cancelling 700",
+      "description": "Design épuré en acier inoxydable avec des microphones révolutionnaires pour des appels vocaux d'une clarté inégalée.",
+      "price": 275000,
+      "category": "Audio",
+      "brand": "Bose",
+      "tag": "Premium",
+      "imageUrl": "/assets/bose_headphone_image.png",
+      "highlights": [
+        "11 niveaux de réduction de bruit",
+        "Micros pour des appels d'une clarté parfaite",
+        "Arceau en acier inoxydable"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Casque circum-auriculaire"
+        ],
+        [
+          "Réduction de bruit",
+          "11 niveaux"
+        ],
+        [
+          "Autonomie",
+          "Jusqu'à 20 h"
+        ],
+        [
+          "Connexion",
+          "Bluetooth"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": false,
+      "inSelection": true,
+      "position": 6
+    },
+    {
+      "slug": "sony-wf-1000xm5",
+      "name": "Sony WF-1000XM5",
+      "description": "Écouteurs intra-auriculaires compacts dotés de la meilleure réduction de bruit du marché et d'un son Haute Résolution.",
+      "price": 195000,
+      "category": "Audio",
+      "brand": "Sony",
+      "tag": null,
+      "imageUrl": "/assets/sony_airbuds_image.png",
+      "highlights": [
+        "Réduction de bruit de référence",
+        "Son Haute Résolution",
+        "Format compact et léger"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Écouteurs intra-auriculaires"
+        ],
+        [
+          "Réduction de bruit",
+          "Active"
+        ],
+        [
+          "Audio",
+          "Haute Résolution"
+        ],
+        [
+          "Connexion",
+          "Bluetooth"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": false,
+      "inSelection": true,
+      "position": 7
+    },
+    {
+      "slug": "jbl-charge-5",
+      "name": "JBL Charge 5",
+      "description": "Enceinte Bluetooth ultra-robuste et étanche. Offre un son JBL Original Pro puissant avec 20 heures d'autonomie.",
+      "price": 125000,
+      "category": "Audio",
+      "brand": "JBL",
+      "tag": null,
+      "imageUrl": "/assets/jbl_soundbox_image.png",
+      "highlights": [
+        "Son JBL Original Pro puissant",
+        "Étanche à l'eau et à la poussière (IP67)",
+        "Jusqu'à 20 h d'autonomie",
+        "Recharge vos appareils (Powerbank)"
+      ],
+      "specs": [
+        [
+          "Type",
+          "Enceinte Bluetooth portable"
+        ],
+        [
+          "Étanchéité",
+          "IP67"
+        ],
+        [
+          "Autonomie",
+          "Jusqu'à 20 h"
+        ],
+        [
+          "Bonus",
+          "Fonction Powerbank"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": false,
+      "inSelection": true,
+      "position": 8
+    },
+    {
+      "slug": "garmin-venu-3",
+      "name": "Garmin Venu 3",
+      "description": "Montre connectée GPS élégante avec suivi avancé de la santé, coaching sportif et écran AMOLED ultra-lumineux.",
+      "price": 285000,
+      "category": "Wearables",
+      "brand": "Garmin",
+      "tag": "Santé",
+      "imageUrl": "/assets/venu_watch_image.png",
+      "highlights": [
+        "Écran AMOLED ultra-lumineux",
+        "GPS intégré et coaching sportif",
+        "Suivi avancé de la santé et du sommeil"
+      ],
+      "specs": [
+        [
+          "Écran",
+          "AMOLED"
+        ],
+        [
+          "GPS",
+          "Intégré"
+        ],
+        [
+          "Suivi",
+          "Cardio, sommeil, stress"
+        ],
+        [
+          "Compatibilité",
+          "Android & iOS"
+        ]
+      ],
+      "warranty": "Garantie 12 mois",
+      "inStock": true,
+      "isPublished": true,
+      "inTrending": false,
+      "inSelection": false,
+      "position": 9
+    }
+  ],
+  "posts": [
+    {
+      "kind": "A_LA_UNE",
+      "title": "FESPACO 2026",
+      "description": "Participer au Fespaco 2026",
+      "buttonText": "Savoir plus",
+      "imageUrl": "/assets/shopAlaUne/fespaco.png",
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 0
+    },
+    {
+      "kind": "A_LA_UNE",
+      "title": "Grillade Party",
+      "description": "Grillade party à Ouaga 2000",
+      "buttonText": "Savoir plus",
+      "imageUrl": "/assets/shopAlaUne/grillade.png",
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 1
+    },
+    {
+      "kind": "A_LA_UNE",
+      "title": "SIAO 2026",
+      "description": "Le SIAO dans 3 jours",
+      "buttonText": "En savoir plus",
+      "imageUrl": "/assets/shopAlaUne/siao.png",
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 2
+    },
+    {
+      "kind": "A_LA_UNE",
+      "title": "Fresh Party",
+      "description": "Fresh party vous attend, à ne pas manquer !",
+      "buttonText": "Savoir plus",
+      "imageUrl": "/assets/shopAlaUne/soiree.png",
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 3
+    },
+    {
+      "kind": "A_SAVOIR",
+      "title": "10e édition des Universités Africaines",
+      "description": "Rencontre avec le Président Ibrahim Traoré pour la commémoration et l'avenir de l'éducation en Afrique.",
+      "imageUrl": "/assets/shopAsavoir/ucao.jpg",
+      "buttonText": null,
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 0
+    },
+    {
+      "kind": "A_SAVOIR",
+      "title": "Concert Gospel FDS",
+      "description": "Un grand concert organisé à l'honneur de nos Forces de Défense et de Sécurité (FDS) pour leur courage.",
+      "imageUrl": "/assets/shopAsavoir/concert.jpg",
+      "buttonText": null,
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 1
+    },
+    {
+      "kind": "A_SAVOIR",
+      "title": "Conseil des Ministres",
+      "description": "Le conseil des ministres se tiendra exceptionnellement aujourd'hui à 17h, à suivre en direct sur la RTB.",
+      "imageUrl": "/assets/shopAsavoir/conseilMinistre.jpg",
+      "buttonText": null,
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 2
+    },
+    {
+      "kind": "A_SAVOIR",
+      "title": "Trois hommes, un village",
+      "description": "Le retour très attendu de votre série culte préférée : Trois hommes, un village. Bientôt disponible !",
+      "imageUrl": "/assets/shopAsavoir/serieTV.jpg",
+      "buttonText": null,
+      "linkUrl": null,
+      "status": "PUBLIE",
+      "position": 3
+    }
+  ]
+}

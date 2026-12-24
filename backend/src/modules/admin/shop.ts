@@ -1,0 +1,228 @@
+import type { Request, Response } from 'express';
+import { z } from 'zod';
+
+import { prisma } from '../../config/prisma';
+import { deleteImage } from '../../lib/cloudinary';
+import { refreshPublicSite } from '../../lib/revalidate';
+import { AppError } from '../../utils/app-error';
+import { imageUrl, publicId, slugify, slugRule } from '../content';
+import { audit, paged, paging, str } from './admin.middleware';
+
+/* =================================================================
+   Boutique : annonces, produits, commandes — et lecteurs inscrits
+   ================================================================= */
+
+// ---------------- Annonces (« À la une », « À savoir ») ----------------
+
+const linkRule = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || v.startsWith('/') || /^https:\/\//.test(v), 'Lien invalide : commencez par / (page du site) ou https://')
+  .nullable()
+  .optional();
+
+const postSchema = z.object({
+  kind: z.enum(['A_LA_UNE', 'A_SAVOIR']),
+  title: z.string().trim().min(2, 'Titre requis').max(120),
+  description: z.string().trim().max(400).nullable().optional(),
+  imageUrl,
+  imagePublicId: publicId,
+  buttonText: z.string().trim().max(40).nullable().optional(),
+  linkUrl: linkRule,
+  status: z.enum(['BROUILLON', 'PUBLIE']).default('PUBLIE'),
+});
+
+export async function listPosts(_req: Request, res: Response) {
+  const items = await prisma.post.findMany({ orderBy: [{ kind: 'asc' }, { position: 'asc' }, { createdAt: 'desc' }] });
+  res.json({ success: true, data: items });
+}
+
+export async function createPost(req: Request, res: Response) {
+  const d = postSchema.parse(req.body);
+  const min = await prisma.post.aggregate({ where: { kind: d.kind }, _min: { position: true } });
+  const post = await prisma.post.create({ data: { ...d, linkUrl: d.linkUrl || null, position: (min._min.position ?? 1) - 1 } });
+  await audit(req, 'POST_CREATED', { type: 'POST', id: post.id, label: post.title });
+  refreshPublicSite();
+  res.status(201).json({ success: true, data: post });
+}
+
+export async function updatePost(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const before = await prisma.post.findUnique({ where: { id } });
+  if (!before) throw new AppError(404, 'Annonce introuvable', 'NOT_FOUND');
+  const d = postSchema.partial().parse(req.body);
+  const post = await prisma.post.update({ where: { id }, data: { ...d, ...(d.linkUrl !== undefined && { linkUrl: d.linkUrl || null }) } });
+  if (d.imageUrl && before.imagePublicId && before.imagePublicId !== d.imagePublicId) await deleteImage(before.imagePublicId);
+  await audit(req, 'POST_UPDATED', { type: 'POST', id, label: post.title });
+  refreshPublicSite();
+  res.json({ success: true, data: post });
+}
+
+export async function deletePost(req: Request, res: Response) {
+  const post = await prisma.post.delete({ where: { id: String(req.params.id) } });
+  await deleteImage(post.imagePublicId);
+  await audit(req, 'POST_DELETED', { type: 'POST', id: post.id, label: post.title });
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
+export async function reorderPosts(req: Request, res: Response) {
+  const { ids } = z.object({ ids: z.array(z.string().uuid()).max(500) }).parse(req.body);
+  await prisma.$transaction(ids.map((id, position) => prisma.post.update({ where: { id }, data: { position } })));
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
+// ---------------- Produits ----------------
+
+const productSchema = z.object({
+  name: z.string().trim().min(2, 'Nom requis').max(120),
+  slug: slugRule.optional(),
+  description: z.string().trim().min(5, 'Description requise').max(3000),
+  price: z.number().int('Prix en FCFA, sans virgule').min(0).max(100_000_000),
+  category: z.string().trim().min(2, 'Catégorie requise').max(40),
+  brand: z.string().trim().max(60).nullable().optional(),
+  tag: z.string().trim().max(20).nullable().optional(),
+  imageUrl,
+  imagePublicId: publicId,
+  highlights: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
+  specs: z.array(z.tuple([z.string().trim().min(1).max(60), z.string().trim().min(1).max(120)])).max(20).default([]),
+  warranty: z.string().trim().max(60).nullable().optional(),
+  inStock: z.boolean().default(true),
+  isPublished: z.boolean().default(true),
+  inTrending: z.boolean().default(false),
+  inSelection: z.boolean().default(false),
+});
+
+async function uniqueProductSlug(base: string, ignoreId?: string) {
+  const root = slugify(base) || 'produit';
+  let slug = root;
+  for (let i = 2; await prisma.product.findFirst({ where: { slug, ...(ignoreId && { id: { not: ignoreId } }) }, select: { id: true } }); i++) slug = `${root}-${i}`;
+  return slug;
+}
+
+export async function listProducts(req: Request, res: Response) {
+  const q = str(req.query.q);
+  const items = await prisma.product.findMany({
+    where: q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { brand: { contains: q, mode: 'insensitive' } }, { category: { contains: q, mode: 'insensitive' } }] } : undefined,
+    orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
+  });
+  res.json({ success: true, data: items });
+}
+
+export async function createProduct(req: Request, res: Response) {
+  const d = productSchema.parse(req.body);
+  if (d.slug && (await prisma.product.findUnique({ where: { slug: d.slug } }))) throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
+  const slug = d.slug ?? (await uniqueProductSlug(d.name));
+  const min = await prisma.product.aggregate({ _min: { position: true } });
+  const product = await prisma.product.create({ data: { ...d, slug, position: (min._min.position ?? 1) - 1 } });
+  await audit(req, 'PRODUCT_CREATED', { type: 'PRODUCT', id: product.id, label: product.name }, { price: product.price });
+  refreshPublicSite();
+  res.status(201).json({ success: true, data: product });
+}
+
+export async function updateProduct(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const before = await prisma.product.findUnique({ where: { id } });
+  if (!before) throw new AppError(404, 'Produit introuvable', 'NOT_FOUND');
+  const d = productSchema.partial().parse(req.body);
+  if (d.slug && d.slug !== before.slug && (await prisma.product.findUnique({ where: { slug: d.slug } }))) {
+    throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
+  }
+  const product = await prisma.product.update({ where: { id }, data: d });
+  if (d.imageUrl && before.imagePublicId && before.imagePublicId !== d.imagePublicId) await deleteImage(before.imagePublicId);
+  await audit(req, 'PRODUCT_UPDATED', { type: 'PRODUCT', id, label: product.name }, before.price !== product.price ? { ancienPrix: before.price, nouveauPrix: product.price } : undefined);
+  refreshPublicSite();
+  res.json({ success: true, data: product });
+}
+
+export async function deleteProduct(req: Request, res: Response) {
+  const product = await prisma.product.delete({ where: { id: String(req.params.id) } });
+  await deleteImage(product.imagePublicId);
+  await audit(req, 'PRODUCT_DELETED', { type: 'PRODUCT', id: product.id, label: product.name });
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
+export async function reorderProducts(req: Request, res: Response) {
+  const { ids } = z.object({ ids: z.array(z.string().uuid()).max(1000) }).parse(req.body);
+  await prisma.$transaction(ids.map((id, position) => prisma.product.update({ where: { id }, data: { position } })));
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
+// ---------------- Commandes ----------------
+
+const ORDER_STATUSES = ['PAYEE', 'A_PAYER_LIVRAISON', 'ATTENTE_VIREMENT', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE', 'ANNULEE'] as const;
+
+export async function listOrders(req: Request, res: Response) {
+  const { page, limit, skip } = paging(req.query, 20);
+  const status = str(req.query.status);
+  const q = str(req.query.q);
+  const where = {
+    ...((ORDER_STATUSES as readonly string[]).includes(status) && { status: status as (typeof ORDER_STATUSES)[number] }),
+    // « À traiter » : commandes pas encore préparées
+    ...(status === 'todo' && { status: { in: ['PAYEE', 'A_PAYER_LIVRAISON', 'ATTENTE_VIREMENT'] as (typeof ORDER_STATUSES)[number][] } }),
+    ...(q && {
+      OR: [
+        { reference: { contains: q, mode: 'insensitive' as const } },
+        { customerName: { contains: q, mode: 'insensitive' as const } },
+        { phone: { contains: q } },
+      ],
+    }),
+  };
+  const [items, total] = await Promise.all([
+    prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: limit }),
+    prisma.order.count({ where }),
+  ]);
+  res.json({ success: true, data: paged(items, total, page, limit) });
+}
+
+export async function getOrder(req: Request, res: Response) {
+  const order = await prisma.order.findUnique({ where: { id: String(req.params.id) }, include: { user: { select: { id: true, name: true, email: true } } } });
+  if (!order) throw new AppError(404, 'Commande introuvable', 'NOT_FOUND');
+  res.json({ success: true, data: order });
+}
+
+export async function updateOrder(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const d = z.object({ status: z.enum(ORDER_STATUSES).optional(), adminNote: z.string().trim().max(2000).nullable().optional() }).parse(req.body);
+  const before = await prisma.order.findUnique({ where: { id } });
+  if (!before) throw new AppError(404, 'Commande introuvable', 'NOT_FOUND');
+  const order = await prisma.order.update({ where: { id }, data: d });
+  if (d.status && d.status !== before.status) {
+    await audit(req, 'ORDER_STATUS_CHANGED', { type: 'ORDER', id, label: order.reference }, { avant: before.status, apres: order.status });
+  }
+  res.json({ success: true, data: order });
+}
+
+// ---------------- Lecteurs ----------------
+
+export async function listUsers(req: Request, res: Response) {
+  const { page, limit, skip } = paging(req.query, 30);
+  const q = str(req.query.q);
+  const where = q ? { OR: [{ name: { contains: q, mode: 'insensitive' as const } }, { email: { contains: q, mode: 'insensitive' as const } }] } : undefined;
+  const [items, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: limit,
+      select: { id: true, name: true, email: true, phone: true, isActive: true, lastLoginAt: true, createdAt: true, _count: { select: { orders: true } } },
+    }),
+    prisma.user.count({ where }),
+  ]);
+  res.json({ success: true, data: paged(items, total, page, limit) });
+}
+
+export async function setUserStatus(req: Request, res: Response) {
+  const { isActive } = z.object({ isActive: z.boolean() }).parse(req.body);
+  const user = await prisma.user.update({
+    where: { id: String(req.params.id) },
+    data: { isActive, sessionVersion: { increment: 1 } },
+    select: { id: true, name: true, email: true, isActive: true },
+  });
+  await audit(req, isActive ? 'USER_REACTIVATED' : 'USER_SUSPENDED', { type: 'USER', id: user.id, label: `${user.name} (${user.email})` });
+  res.json({ success: true, data: user });
+}

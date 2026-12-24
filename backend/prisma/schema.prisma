@@ -1,0 +1,285 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------
+// Toons : séries et épisodes
+// ---------------------------------------------------------------
+
+enum PublishStatus {
+  BROUILLON
+  PUBLIE
+}
+
+/// Qui peut lire un épisode
+enum EpisodeAccess {
+  /// Tout le monde, sans compte
+  LIBRE
+  /// Lecteurs connectés (compte gratuit)
+  MEMBRES
+}
+
+/// Une série (webtoon)
+model Series {
+  id            String        @id @default(uuid())
+  /// Identifiant dans l'adresse : /series/une-belle-rencontre
+  slug          String        @unique
+  title         String
+  author        String
+  synopsis      String?
+  coverUrl      String
+  coverPublicId String?
+  /// Genres : Romance, Action, Fantaisie...
+  genres        String[]
+  /// Étiquette sur la couverture : NEW, TOP 1, HOT...
+  tag           String?
+  /// Couleur de l'étiquette (classe Tailwind), ex : bg-pink-500
+  tagColor      String?
+  /// Mise en avant sur l'accueil (bannière mobile + « Top Séries »)
+  isFeatured    Boolean       @default(false)
+  /// Affichée dans « Fraîchement sortis »
+  isNew         Boolean       @default(false)
+  status        PublishStatus @default(BROUILLON)
+  /// Ordre d'affichage (le plus petit en premier)
+  position      Int           @default(0)
+  views         Int           @default(0)
+  episodes      Episode[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, position])
+  @@map("series")
+}
+
+/// Un épisode : une suite d'images (pages) lues de haut en bas
+model Episode {
+  id                String        @id @default(uuid())
+  seriesId          String
+  series            Series        @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  /// Numéro de l'épisode (adresse : /read/<série>/ep-<numéro>)
+  number            Int
+  title             String
+  thumbnailUrl      String?
+  thumbnailPublicId String?
+  /// Pages dans l'ordre : [{ url, publicId }]
+  pages             Json          @default("[]")
+  status            PublishStatus @default(BROUILLON)
+  access            EpisodeAccess @default(LIBRE)
+  publishedAt       DateTime?
+  views             Int           @default(0)
+  /// Nombre de « J'aime » (copie de EpisodeLike, pour l'affichage rapide)
+  likesCount        Int           @default(0)
+  likes             EpisodeLike[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([seriesId, number])
+  @@index([status, publishedAt])
+  @@map("episodes")
+}
+
+/// Un lecteur aime un épisode (une seule fois par épisode)
+model EpisodeLike {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episodeId String
+  episode   Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, episodeId])
+  @@index([episodeId])
+  @@map("episode_likes")
+}
+
+// ---------------------------------------------------------------
+// Annonces de la boutique (« À la une », « À savoir »)
+// ---------------------------------------------------------------
+
+enum PostKind {
+  A_LA_UNE
+  A_SAVOIR
+}
+
+model Post {
+  id             String        @id @default(uuid())
+  kind           PostKind
+  title          String
+  /// Texte court (description ou phrase affichée au survol)
+  description    String?
+  imageUrl       String
+  imagePublicId  String?
+  buttonText     String?
+  /// Lien du bouton (facultatif)
+  linkUrl        String?
+  status         PublishStatus @default(PUBLIE)
+  position       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([kind, status, position])
+  @@map("posts")
+}
+
+// ---------------------------------------------------------------
+// Boutique : produits et commandes
+// ---------------------------------------------------------------
+
+model Product {
+  id            String    @id @default(uuid())
+  /// Identifiant dans l'adresse : /shop/produit/<slug>
+  slug          String    @unique
+  name          String
+  description   String
+  /// Prix en FCFA
+  price         Int
+  category      String
+  brand         String?
+  tag           String?
+  imageUrl      String
+  imagePublicId String?
+  highlights    String[]
+  /// Caractéristiques : [["Stockage", "SSD 825 Go"], ...]
+  specs         Json      @default("[]")
+  warranty      String?
+  inStock       Boolean   @default(true)
+  isPublished   Boolean   @default(true)
+  /// Sections de la page boutique
+  inTrending    Boolean   @default(false)
+  inSelection   Boolean   @default(false)
+  position      Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([isPublished, position])
+  @@map("products")
+}
+
+enum PaymentMethod {
+  MOBILE_MONEY
+  LIVRAISON
+  VIREMENT
+}
+
+enum OrderStatus {
+  /// Paiement Mobile Money confirmé (simulation pour l'instant)
+  PAYEE
+  /// Le client paiera au livreur
+  A_PAYER_LIVRAISON
+  /// En attente du virement
+  ATTENTE_VIREMENT
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  /// Référence lisible : CMD-2612-7K3Q
+  reference     String        @unique
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // --- Client et livraison ---
+  customerName  String
+  phone         String
+  email         String?
+  city          String
+  district      String?
+  street        String?
+  landmark      String?
+  addressLabel  String?
+  latitude      Float?
+  longitude     Float?
+  // --- Contenu (copie des produits au moment de l'achat) ---
+  /// [{ productId, name, price, quantity, imageUrl }]
+  items         Json
+  subtotal      Int
+  delivery      Int
+  total         Int
+  // --- Paiement ---
+  paymentMethod PaymentMethod
+  paymentDetail String
+  status        OrderStatus
+  /// Notes internes (jamais visibles par le client)
+  adminNote     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+// ---------------------------------------------------------------
+// Lecteurs (comptes du site public)
+// ---------------------------------------------------------------
+
+model User {
+  id             String    @id @default(uuid())
+  name           String
+  email          String    @unique
+  phone          String?
+  /// Hash scrypt — jamais le mot de passe en clair
+  passwordHash   String
+  isActive       Boolean   @default(true)
+  /// Incrémenté à chaque changement de mot de passe : les anciennes sessions deviennent invalides
+  sessionVersion Int       @default(0)
+  lastLoginAt    DateTime?
+  orders         Order[]
+  likes          EpisodeLike[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------
+// Administration
+// ---------------------------------------------------------------
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+model Admin {
+  id                 String          @id @default(uuid())
+  firstName          String
+  lastName           String
+  email              String          @unique
+  /// Hash scrypt — jamais le mot de passe en clair
+  passwordHash       String
+  role               AdminRole       @default(ADMIN)
+  isActive           Boolean         @default(true)
+  mustChangePassword Boolean         @default(true)
+  /// Incrémenté à chaque changement de mot de passe / suspension : les anciennes sessions deviennent invalides
+  sessionVersion     Int             @default(0)
+  lastLoginAt        DateTime?
+  auditLogs          AdminAuditLog[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@map("admins")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(uuid())
+  adminId     String?
+  admin       Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action      String
+  targetType  String?
+  targetId    String?
+  targetLabel String?
+  metadata    Json?
+  ip          String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}

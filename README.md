@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Talen — Site, boutique, API et espace admin
 
-## Getting Started
-
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+toon_dev/
+├── frontend/   Site public Talen + Talen Shop (Next.js)   → Vercel   http://localhost:3000
+├── backend/    API + base de données (Express)          → Render   http://localhost:5000
+└── admin/      Espace d'administration (React)          → Vercel   http://localhost:5173
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Même organisation que Hostella.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Le site public** affiche les séries, les épisodes, les produits et les annonces publiés depuis l'admin. Les lecteurs peuvent créer un compte, lire les épisodes « Membres » et commander dans la boutique.
+  Si l'API ne répond pas, le site garde sa dernière version en cache. Sans API configurée, il utilise ses données locales (`frontend/src/data`).
+- **L'admin** sert à :
+  - publier les toons (séries, épisodes, pages en images) ;
+  - gérer la boutique (produits, annonces « À la une » / « À savoir », commandes) ;
+  - suivre les lecteurs inscrits ;
+  - gérer les administrateurs et consulter le journal d'audit.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 1. Premier lancement sur votre ordinateur
 
-To learn more about Next.js, take a look at the following resources:
+Prérequis : **Node.js 20+** et **Docker Desktop** (comme pour Hostella).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### a) Backend + base de données
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd backend
+copy .env.example .env      # (Windows) — puis ouvrez .env et changez JWT_SECRET
+npm install
+npm run db:up               # démarre PostgreSQL dans Docker (port 5437)
+npm run db:deploy           # crée les tables
+npm run db:seed             # ajoute les séries, épisodes, produits et annonces actuels du site
+npm run admin:create -- votre@email.com Prénom Nom
+npm run dev                 # API sur http://localhost:5000
+```
 
-## Deploy on Vercel
+`admin:create` affiche un **mot de passe provisoire** une seule fois : notez-le. Le premier compte créé est super administrateur.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### b) Espace admin (2ᵉ terminal)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+cd admin
+copy .env.example .env
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Connectez-vous avec votre e-mail et le mot de passe provisoire, puis choisissez votre mot de passe personnel.
+
+### c) Site public (3ᵉ terminal)
+
+```bash
+cd frontend
+copy .env.example .env.local
+npm install
+npm run dev                 # http://localhost:3000
+```
+
+---
+
+## 2. Images avec Cloudinary
+
+Dans `backend/.env`, renseignez les trois clés de votre compte Cloudinary (Dashboard → API Keys) :
+
+```
+CLOUDINARY_CLOUD_NAME=...
+CLOUDINARY_API_KEY=...
+CLOUDINARY_API_SECRET=...
+```
+
+Redémarrez ensuite le backend. Dans l'admin, les couvertures, les **pages des épisodes** (plusieurs à la fois), les produits et les annonces partent alors directement du navigateur vers Cloudinary. Le backend signe chaque envoi. Les images sont rangées dans `toon/series`, `toon/episodes`, `toon/produits` et `toon/annonces`.
+
+Sans Cloudinary, vous pouvez coller l'adresse d'une image (Cloudinary, Pexels, Unsplash) ou d'une image déjà présente dans le site (`/imagesDB/...`).
+
+---
+
+## 3. Mise en ligne
+
+Suivez **DEPLOIEMENT.md** : base de données sur Neon, backend sur Render, site et admin sur Vercel, le tout depuis le dépôt GitHub `toon_fay`.
+
+---
+
+## 4. Au quotidien
+
+| Je veux… | Où dans l'admin |
+|---|---|
+| Publier une nouvelle série | **Séries et épisodes** → Nouvelle série → ajouter les épisodes → **Publier la série** |
+| Publier un épisode | Série → **Nouvel épisode** → **Ajouter des pages** (sélectionnez toutes les images, rangées par nom 1, 2, 3…) → **Publier l'épisode** |
+| Réserver un épisode aux inscrits | Épisode → « Lecteurs inscrits uniquement » |
+| Mettre une série en avant sur l'accueil | Série → Modifier → « Top Séries » / « Fraîchement sortis » |
+| Ajouter / modifier un produit, son prix, son stock | **Produits** |
+| Choisir les produits de « Tendances » et « Sélection » | **Produits** → Modifier → cases Sections |
+| Publier un événement ou une information | **Annonces** (« À la une » / « À savoir ») |
+| Traiter une commande, voir l'adresse GPS, appeler le client sur WhatsApp | **Commandes** |
+| Suspendre un compte lecteur | **Lecteurs** |
+| Donner l'accès à un collègue | **Administrateurs** (super admin) |
+
+Le site public se met à jour en moins d'une minute après chaque modification, si `SITE_URL` et `REVALIDATE_SECRET` sont configurés. Sinon, il se met à jour au plus tard en 5 minutes.
+
+> **Paiements :** Mobile Money est encore une **simulation** (aucun débit réel) : la commande est enregistrée comme « payée ». Le paiement à la livraison et le virement créent une commande « à payer » / « en attente ». Le branchement d'un vrai service de paiement (CinetPay, PayDunya, FedaPay…) se fera dans `backend/src/modules/public/public.route.ts`.

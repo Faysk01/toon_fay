@@ -1,0 +1,18 @@
+name: toon
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: toon-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5437:5432"
+    volumes:
+      - toon_pgdata:/var/lib/postgresql/data
+
+volumes:
+  toon_pgdata:
