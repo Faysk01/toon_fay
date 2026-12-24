@@ -34,6 +34,12 @@ export default async function Home() {
     likes: e.likes,
   }));
 
+  // Carrousel mobile : les séries mises à jour le plus récemment (sinon les plus aimées)
+  const updated = [...catalog.series].filter((s) => s.lastEpisodeAt).sort((a, b) => (b.lastEpisodeAt ?? "").localeCompare(a.lastEpisodeAt ?? ""));
+  const HERO_SERIES = (updated.length >= 3 ? updated : [...updated, ...POPULAR_SERIES.filter((s) => !updated.includes(s))])
+    .slice(0, 6)
+    .map((s) => ({ id: s.id, title: s.title, image: s.image, genres: s.genres, synopsis: s.synopsis, author: s.author, hasNewEpisode: s.hasNewEpisode }));
+
   // Top de la semaine : les séries qui ont reçu le plus de « J'aime » ces 7 derniers jours.
   // S'il y en a moins de 5, on complète avec les plus aimées depuis toujours.
   const TOP_WEEK = [...catalog.series]
@@ -44,10 +50,7 @@ export default async function Home() {
     // La page d'accueil principale
     <main className="min-h-screen bg-white pb-24 selection:bg-emerald-500/30">
       
-      {/* --- SECTION HERO (FULL WIDTH) --- */}
-      <HeroSlider items={POPULAR_SERIES.slice(0, 5)} />
-
-      <div className="space-y-20 mt-16"> {/* Espacement global aéré et moderne */}
+      <div className="space-y-12 md:space-y-20 mt-8 md:mt-16"> {/* Espacement global aéré et moderne */}
 
         {/* --- SECTION 1 : POPULAIRES --- */}
         <section>
@@ -58,6 +61,9 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {/* --- CARROUSEL (téléphone seulement), juste après Top Séries --- */}
+        <HeroSlider items={HERO_SERIES} />
 
         {/* --- SECTION 2 : PAR CATÉGORIES --- */}
         {/* Un fond très légèrement grisé pour casser la monotonie du blanc */}

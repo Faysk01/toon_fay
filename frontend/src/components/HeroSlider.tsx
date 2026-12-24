@@ -1,36 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { BookOpen } from "lucide-react";
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 
-const FEATURED_MANGAS = [
-  {
-    id: 1,
-    title: "Love Script",
-    description: "Comédie romantique, une histoire d'amour pleine de surprises.",
-    image: "/imagesDB/covers/love-script.jpg", 
-    tags: ["Romance", "Comédie"],
-    slug: "love-script"
-  },
-  {
-    id: 2,
-    title: "La légende du roi Soundiata",
-    description: "Découvrez l'épopée grandiose du fondateur de l'Empire du Mandé.",
-    image: "/imagesDB/covers/roi-soundiata.jpg", 
-    tags: ["Action", "Historique"],
-    slug: "roi-soundiata"
-  },
-  {
-    id: 3,
-    title: "Guerre au pouvoir",
-    description: "Dans un monde où la force dicte la loi, seuls les plus déterminés survivront.",
-    image: "/imagesDB/covers/guerre-pouvoir.jpg",
-    tags: ["Action", "Drame"],
-    slug: "guerre-pouvoir"
-  }
-];
+// =======================================================================
+// CARROUSEL MOBILE — « À ne pas manquer »
+// Cartes qu'on fait glisser du doigt (la suivante dépasse sur le bord, comme
+// dans les applis de webtoons). Défilement automatique toutes les 3,5 s, mis en
+// pause quand on touche, quand l'onglet est caché ou si « Réduire les animations »
+// est activé sur le téléphone. Affiché sur téléphone seulement.
+// =======================================================================
 
 export interface HeroItem {
   id: string;
@@ -39,108 +20,146 @@ export interface HeroItem {
   genres?: string[];
   synopsis?: string | null;
   author?: string;
+  hasNewEpisode?: boolean;
 }
 
-export default function HeroSlider({ items }: { items?: HeroItem[] }) {
-  // Séries mises en avant dans l'admin (sinon, la sélection d'origine)
-  const slides =
-    items && items.length
-      ? items.map((s, i) => ({
-          id: i + 1,
-          title: s.title,
-          description: s.synopsis || (s.author ? `Une série de ${s.author}.` : ""),
-          image: s.image,
-          tags: (s.genres ?? []).slice(0, 2),
-          slug: s.id,
-        }))
-      : FEATURED_MANGAS;
+const AUTOPLAY_MS = 3500;
+/** Après un geste du lecteur, on attend un peu avant de reprendre le défilement */
+const RESUME_AFTER_MS = 6000;
 
-  const [current, setCurrent] = useState(0);
+export default function HeroSlider({ items, title = "À ne pas manquer" }: { items: HeroItem[]; title?: string }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActiveState] = useState(0);
+  const activeRef = useRef(0);
+  const setActive = (i: number) => {
+    activeRef.current = i;
+    setActiveState(i);
+  };
+  const pausedUntil = useRef(0);
+  const touching = useRef(false);
 
+  const goTo = useCallback((index: number) => {
+    const track = trackRef.current;
+    const card = track?.children[index] as HTMLElement | undefined;
+    if (!track || !card) return;
+    track.scrollTo({ left: card.offsetLeft - 16, behavior: "smooth" });
+  }, []);
+
+  // Carte visible = la plus proche du bord gauche
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const cards = Array.from(track.children) as HTMLElement[];
+    let best = 0;
+    let bestDist = Infinity;
+    cards.forEach((c, i) => {
+      const d = Math.abs(c.offsetLeft - 16 - track.scrollLeft);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    });
+    setActive(best);
+  };
+
+  // Défilement automatique
   useEffect(() => {
-    // Changement toutes les 6 secondes
+    if (items.length < 2) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 6000);
+      if (reduce.matches || document.hidden || touching.current || Date.now() < pausedUntil.current) return;
+      const track = trackRef.current;
+      if (!track || track.offsetParent === null) return; // caché (ordinateur)
+      goTo((activeRef.current + 1) % items.length); // la carte active se met à jour au défilement
+    }, AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [items.length, goTo]);
 
-  const manga = slides[current] ?? slides[0];
+  if (items.length === 0) return null;
+
+  const pause = () => {
+    pausedUntil.current = Date.now() + RESUME_AFTER_MS;
+  };
 
   return (
-    // 1. md:hidden CACHE LE SLIDER SUR PC
-    // 2. h-[240px] : Hauteur format "Bannière" ultra-compacte pour mobile
-    // 3. rounded-b-3xl : Bords arrondis en bas pour un look "App Mobile" moderne
-    <div className="relative w-full h-[240px] overflow-hidden bg-slate-950 group md:hidden shadow-sm">
-      
-      {slides.map((item, index) => (
-        <div
-          key={item.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            index === current ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          {/* IMAGE DE FOND */}
-          <Image
-            src={item.image}
-            alt={item.title}
-            fill
-            className="object-cover object-[50%_20%]" 
-            priority={index === 0}
-            sizes="100vw"
-          />
-          
-          {/* Overlay : Dégradé sombre qui remonte moins haut pour laisser voir l'image */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent" />
-        </div>
-      ))}
-
-      {/* CONTENU TEXTE (Ajusté pour la très petite taille) */}
-      <div className="absolute bottom-0 left-0 w-full px-5 pb-5 pt-10 z-10 flex flex-col justify-end">
-        
-        {/* Tags : Design "Pilule" ultra discret */}
-        <div className="flex gap-1.5 mb-2 animate-in fade-in slide-in-from-bottom-1 duration-700 delay-75">
-            {manga.tags.map(tag => (
-                <span key={tag} className="px-2 py-0.5 bg-emerald-500/20 backdrop-blur-sm border border-emerald-500/30 text-emerald-300 text-[9px] font-bold uppercase tracking-widest rounded-full">
-                    {tag}
-                </span>
-            ))}
-        </div>
-        
-        {/* Titre (text-2xl au lieu de 3xl pour tenir sur une ligne si possible) */}
-        <h1 className="text-2xl font-bold text-white mb-1 drop-shadow-lg leading-tight animate-in fade-in slide-in-from-bottom-1 duration-700 delay-150 line-clamp-1">
-          {manga.title}
-        </h1>
-        
-        {/* Description (Texte en gris clair text-slate-400) */}
-        <p className="text-slate-400 text-[11px] mb-4 line-clamp-1 max-w-[90%] font-medium animate-in fade-in slide-in-from-bottom-1 duration-700 delay-200">
-          {manga.description}
-        </p>
-
-        {/* Bouton d'action (Plus compact, hauteur réduite) */}
-        <div className="animate-in fade-in slide-in-from-bottom-1 duration-700 delay-300">
-            <Link 
-                href={`/series/${manga.slug}`} 
-                className="inline-flex items-center justify-center gap-1.5 bg-white text-slate-900 px-5 py-2 rounded-full font-bold text-[11px] active:scale-95 transition-transform shadow-md"
-            >
-                <BookOpen className="w-3.5 h-3.5 text-emerald-600" /> 
-                Commencer
-            </Link>
-        </div>
+    <section className="md:hidden" aria-roledescription="carrousel" aria-label={title}>
+      <div className="flex items-center justify-between px-4 mb-3">
+        <h2 className="text-[22px] font-semibold text-black leading-tight">{title}</h2>
+        <span className="text-[13px] text-slate-500 tabular-nums" aria-live="polite">
+          {active + 1} / {items.length}
+        </span>
       </div>
 
-      {/* Indicateurs de position (Plus discrets, alignés avec le bouton) */}
-      <div className="absolute bottom-6 right-5 flex gap-1 z-20 bg-black/20 p-1.5 rounded-full backdrop-blur-md border border-white/10">
-        {slides.map((_, idx) => (
-            <button 
-                key={idx} 
-                onClick={() => setCurrent(idx)}
-                className={`h-1 rounded-full transition-all duration-500 ${idx === current ? 'w-4 bg-emerald-400' : 'w-1.5 bg-white/30'}`}
-                aria-label={`Aller au slide ${idx + 1}`}
+      {/* --- CARTES À FAIRE GLISSER --- */}
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        onTouchStart={() => {
+          touching.current = true;
+        }}
+        onTouchEnd={() => {
+          touching.current = false;
+          pause();
+        }}
+        className="relative flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((s, i) => (
+          <Link
+            key={s.id}
+            href={`/series/${s.id}`}
+            aria-label={`${s.title} — ${i + 1} sur ${items.length}`}
+            className="relative shrink-0 snap-start w-[84%] h-[300px] rounded-xl overflow-hidden bg-slate-900 active:scale-[0.99] transition-transform"
+          >
+            <Image
+              src={s.image}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="84vw"
+              className="object-cover object-[50%_20%]"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+            {s.hasNewEpisode && (
+              <span className="absolute top-3 left-3 px-1.5 py-[3px] rounded-[3px] bg-black text-[11px] font-bold leading-none text-webtoon-green">
+                Nouvel épisode
+              </span>
+            )}
+
+            <div className="absolute inset-x-0 bottom-0 p-4">
+              {s.genres?.[0] && <p className="text-[12px] text-white/70">{s.genres.slice(0, 2).join(" · ")}</p>}
+              <h3 className="mt-0.5 text-[22px] font-bold text-white leading-tight line-clamp-1">{s.title}</h3>
+              {(s.synopsis || s.author) && (
+                <p className="mt-1 text-[13px] text-white/75 leading-snug line-clamp-2">{s.synopsis || `Une série de ${s.author}.`}</p>
+              )}
+              <span className="mt-3 inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white text-[13px] font-semibold text-black">
+                <BookOpen className="w-4 h-4 text-webtoon-green-dark" /> Lire
+              </span>
+            </div>
+          </Link>
         ))}
       </div>
 
-    </div>
+      {/* --- POSITION --- */}
+      {items.length > 1 && (
+        <div className="flex justify-center gap-1.5 mt-3">
+          {items.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => {
+                pause();
+                setActive(i);
+                goTo(i);
+              }}
+              aria-label={`Voir ${s.title}`}
+              aria-current={i === active}
+              className="p-1.5"
+            >
+              <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-5 bg-black" : "w-1.5 bg-slate-300"}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

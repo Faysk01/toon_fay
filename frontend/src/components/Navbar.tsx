@@ -41,7 +41,7 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
       <nav
         className={`
           ${isHome ? "sticky top-0" : "relative"} 
-          z-50 w-full bg-white/90 border-b border-slate-200/80 backdrop-blur-md transition-all duration-300 shadow-sm
+          z-50 w-full bg-white/95 border-b border-black backdrop-blur-md transition-all duration-300
         `}
       >
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
