@@ -152,12 +152,40 @@ model Product {
   /// Sections de la page boutique
   inTrending    Boolean   @default(false)
   inSelection   Boolean   @default(false)
+  /// Univers de la boutique où le produit apparaît (Beauté & Soins, Cadeaux…)
+  collections   ShopCollection[]
   position      Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
   @@index([isPublished, position])
   @@map("products")
+}
+
+/// Univers de la boutique (les grandes cartes sous le carrousel) : une image, un texte,
+/// un fond propre à ses produits, et les produits qu'on y range
+model ShopCollection {
+  id                String        @id @default(uuid())
+  slug              String        @unique
+  title             String
+  description       String?
+  buttonText        String        @default("Découvrir")
+  /// Couleurs de la carte : SOMBRE, ORANGE, VERT ou CLAIR
+  theme             String        @default("SOMBRE")
+  /// Image de la grande carte (et du haut de la page de l'univers)
+  imageUrl          String
+  imagePublicId     String?
+  /// Fond derrière les produits de cet univers (sinon le fond habituel des produits)
+  productBgUrl      String?
+  productBgPublicId String?
+  status            PublishStatus @default(PUBLIE)
+  position          Int           @default(0)
+  products          Product[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, position])
+  @@map("shop_collections")
 }
 
 enum PaymentMethod {

@@ -232,6 +232,36 @@ router.get(
   }),
 );
 
+/** Univers de la boutique (cartes sous le carrousel), avec le nombre de produits */
+const publicCollectionSelect = {
+  slug: true, title: true, description: true, buttonText: true, theme: true, imageUrl: true, productBgUrl: true,
+} as const;
+
+router.get(
+  '/collections',
+  h(async (_req: Request, res: Response) => {
+    const items = await prisma.shopCollection.findMany({
+      where: { status: PUBLISHED },
+      orderBy: [{ position: 'asc' }, { createdAt: 'desc' }],
+      select: { ...publicCollectionSelect, _count: { select: { products: { where: { isPublished: true } } } } },
+    });
+    res.json({ success: true, data: items.map(({ _count, ...c }) => ({ ...c, productCount: _count.products })) });
+  }),
+);
+
+/** Un univers et ses produits publiés (affichés avec le fond propre à l'univers) */
+router.get(
+  '/collections/:slug',
+  h(async (req: Request, res: Response) => {
+    const collection = await prisma.shopCollection.findFirst({
+      where: { slug: String(req.params.slug), status: PUBLISHED },
+      select: { ...publicCollectionSelect, products: { where: { isPublished: true }, orderBy: [{ position: 'asc' }, { createdAt: 'desc' }], select: publicProductSelect } },
+    });
+    if (!collection) throw new AppError(404, 'Univers introuvable', 'NOT_FOUND');
+    res.json({ success: true, data: collection });
+  }),
+);
+
 /** Produits de la boutique */
 router.get(
   '/products',

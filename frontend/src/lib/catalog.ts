@@ -67,6 +67,25 @@ export interface UpdatesPage {
   total: number;
 }
 
+/** Univers de la boutique (grandes cartes sous le carrousel) */
+export type CollectionTheme = "SOMBRE" | "ORANGE" | "VERT" | "CLAIR";
+
+export interface ShopCollection {
+  slug: string;
+  title: string;
+  description: string | null;
+  buttonText: string;
+  theme: CollectionTheme;
+  imageUrl: string;
+  /** Fond derrière les produits de cet univers (null : fond habituel) */
+  productBgUrl: string | null;
+  productCount: number;
+}
+
+export interface ShopCollectionPage extends ShopCollection {
+  products: Product[];
+}
+
 export interface Catalog {
   series: SeriesCard[];
   latestEpisodes: LatestEpisode[];
@@ -388,6 +407,34 @@ const LOCAL_POSTS: ShopPost[] = [
   { id: "l7", kind: "A_SAVOIR", title: "Conseil des Ministres", description: "Le conseil des ministres se tiendra exceptionnellement aujourd'hui à 17h, à suivre en direct sur la RTB.", buttonText: null, imageUrl: "/assets/shopAsavoir/conseilMinistre.jpg", linkUrl: null },
   { id: "l8", kind: "A_SAVOIR", title: "Trois hommes, un village", description: "Le retour très attendu de votre série culte préférée : Trois hommes, un village. Bientôt disponible !", buttonText: null, imageUrl: "/assets/shopAsavoir/serieTV.jpg", linkUrl: null },
 ];
+
+/** Univers de secours (site sans backend) : les 4 cartes d'origine */
+const LOCAL_COLLECTIONS: (Omit<ShopCollection, "productCount"> & { productSlugs: string[] })[] = [
+  { slug: "beaute-soins", title: "Beauté & Soins", description: "Voir nos produits de qualité, pour une très belle peau.", buttonText: "Découvrir", theme: "SOMBRE", imageUrl: "/assets/shopService/beauty.png", productBgUrl: null, productSlugs: [] },
+  { slug: "decoration", title: "Décoration", description: "Consultez notre service de décoration d'événement.", buttonText: "Découvrir", theme: "ORANGE", imageUrl: "/assets/shopService/decoration.png", productBgUrl: null, productSlugs: [] },
+  { slug: "cadeaux", title: "Cadeaux", description: "Voir les produits sélectionnés spécialement pour vous.", buttonText: "Voir plus", theme: "VERT", imageUrl: "/assets/shopService/cadeau.png", productBgUrl: null, productSlugs: ["apple-airpods-pro-2", "sony-wf-1000xm5", "jbl-charge-5", "garmin-venu-3"] },
+  { slug: "personnalisation", title: "Personnalisation", description: "Personnalisez vos objets avec nos services dédiés.", buttonText: "Découvrir", theme: "CLAIR", imageUrl: "/assets/shopService/personnalisation.png", productBgUrl: null, productSlugs: [] },
+];
+
+export async function getCollections(): Promise<ShopCollection[]> {
+  const data = await apiGet<ShopCollection[]>("/collections", ["shop"]);
+  if (data) return data;
+  return LOCAL_COLLECTIONS.map(({ productSlugs, ...c }) => ({ ...c, productCount: productSlugs.length }));
+}
+
+export async function getCollection(slug: string): Promise<ShopCollectionPage | null> {
+  const data = await apiGet<Omit<ShopCollectionPage, "products" | "productCount"> & { products: ApiProduct[] }>(`/collections/${encodeURIComponent(slug)}`, ["shop"]);
+  if (data === null) return null;
+  if (data) {
+    const products = data.products.map(toProduct);
+    return { ...data, products, productCount: products.length };
+  }
+  const local = LOCAL_COLLECTIONS.find((c) => c.slug === slug);
+  if (!local) return null;
+  const { productSlugs, ...c } = local;
+  const products = productSlugs.map((s) => LOCAL_PRODUCTS.find((p) => p.id === s)).filter((p): p is Product => !!p);
+  return { ...c, products, productCount: products.length };
+}
 
 export async function getPosts(): Promise<ShopPost[]> {
   const data = await apiGet<ShopPost[]>("/posts", ["shop"]);

@@ -19,11 +19,12 @@ type SeedData = {
   episodes: Array<{ seriesSlug: string; number: number; title: string; pages: { url: string; publicId: null }[]; status: 'PUBLIE' | 'BROUILLON'; access: 'LIBRE' | 'MEMBRES' }>;
   products: Array<Record<string, unknown> & { slug: string }>;
   posts: Array<Record<string, unknown>>;
+  collections?: Array<{ slug: string; title: string; description: string; buttonText: string; theme: string; imageUrl: string; productSlugs: string[] }>;
 };
 
 async function main() {
   const data = JSON.parse(readFileSync(join(__dirname, '..', 'prisma', 'seed-data.json'), 'utf8')) as SeedData;
-  let created = { series: 0, episodes: 0, products: 0, posts: 0 };
+  let created = { series: 0, episodes: 0, products: 0, posts: 0, collections: 0 };
 
   for (const s of data.series) {
     if (await prisma.series.findUnique({ where: { slug: s.slug } })) continue;
@@ -54,7 +55,16 @@ async function main() {
     }
   }
 
-  console.log(`\n✔ Contenu ajouté : ${created.series} séries, ${created.episodes} épisodes, ${created.products} produits, ${created.posts} annonces.\n`);
+  // Univers de la boutique : ajoutés seulement si aucun n'existe encore
+  if ((await prisma.shopCollection.count()) === 0) {
+    for (const [position, { productSlugs, ...c }] of (data.collections ?? []).entries()) {
+      const products = await prisma.product.findMany({ where: { slug: { in: productSlugs } }, select: { id: true } });
+      await prisma.shopCollection.create({ data: { ...c, position, products: { connect: products } } });
+      created.collections++;
+    }
+  }
+
+  console.log(`\n✔ Contenu ajouté : ${created.series} séries, ${created.episodes} épisodes, ${created.products} produits, ${created.posts} annonces, ${created.collections} univers.\n`);
 }
 
 main()

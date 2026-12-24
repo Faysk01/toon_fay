@@ -16,6 +16,7 @@ export const FOLDERS = {
   episodes: 'toon/episodes',
   posts: 'toon/annonces',
   products: 'toon/produits',
+  collections: 'toon/univers',
 } as const;
 export type UploadFolder = keyof typeof FOLDERS;
 

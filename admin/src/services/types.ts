@@ -39,6 +39,15 @@ export type Product = {
   inStock: boolean; isPublished: boolean; inTrending: boolean; inSelection: boolean; position: number; createdAt: string;
 };
 
+export type CollectionTheme = 'SOMBRE' | 'ORANGE' | 'VERT' | 'CLAIR';
+
+/** Univers de la boutique (grandes cartes sous le carrousel) */
+export type ShopCollection = {
+  id: string; slug: string; title: string; description: string | null; buttonText: string; theme: CollectionTheme;
+  imageUrl: string; imagePublicId: string | null; productBgUrl: string | null; productBgPublicId: string | null;
+  status: PublishStatus; position: number; productIds: string[]; createdAt: string;
+};
+
 export type OrderStatus = 'PAYEE' | 'A_PAYER_LIVRAISON' | 'ATTENTE_VIREMENT' | 'EN_PREPARATION' | 'EXPEDIEE' | 'LIVREE' | 'ANNULEE';
 export type PaymentMethod = 'MOBILE_MONEY' | 'LIVRAISON' | 'VIREMENT';
 export type OrderItem = { productId: string; slug: string; name: string; price: number; quantity: number; imageUrl: string };

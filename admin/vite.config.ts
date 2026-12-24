@@ -11,6 +11,6 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const target = env.VITE_API_PROXY_TARGET || 'http://localhost:5000';
   const proxy = { '/api': { target, changeOrigin: true, secure: true, headers: { 'ngrok-skip-browser-warning': '1' } } };
-  console.log(`\n  ➜  API Toon : ${target}\n`);
+  console.log(`\n  ➜  API Talen : ${target}\n`);
   return { plugins: [react()], server: { port: 5173, proxy }, preview: { port: 4173, proxy } };
 });

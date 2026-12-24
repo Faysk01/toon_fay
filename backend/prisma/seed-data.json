@@ -1089,5 +1089,48 @@
       "status": "PUBLIE",
       "position": 3
     }
+  ],
+  "collections": [
+    {
+      "slug": "beaute-soins",
+      "title": "Beauté & Soins",
+      "description": "Voir nos produits de qualité, pour une très belle peau.",
+      "buttonText": "Découvrir",
+      "theme": "SOMBRE",
+      "imageUrl": "/assets/shopService/beauty.png",
+      "productSlugs": []
+    },
+    {
+      "slug": "decoration",
+      "title": "Décoration",
+      "description": "Consultez notre service de décoration d'événement.",
+      "buttonText": "Découvrir",
+      "theme": "ORANGE",
+      "imageUrl": "/assets/shopService/decoration.png",
+      "productSlugs": []
+    },
+    {
+      "slug": "cadeaux",
+      "title": "Cadeaux",
+      "description": "Voir les produits sélectionnés spécialement pour vous.",
+      "buttonText": "Voir plus",
+      "theme": "VERT",
+      "imageUrl": "/assets/shopService/cadeau.png",
+      "productSlugs": [
+        "apple-airpods-pro-2",
+        "sony-wf-1000xm5",
+        "jbl-charge-5",
+        "garmin-venu-3"
+      ]
+    },
+    {
+      "slug": "personnalisation",
+      "title": "Personnalisation",
+      "description": "Personnalisez vos objets avec nos services dédiés.",
+      "buttonText": "Découvrir",
+      "theme": "CLAIR",
+      "imageUrl": "/assets/shopService/personnalisation.png",
+      "productSlugs": []
+    }
   ]
 }

@@ -54,6 +54,12 @@ router.put('/products/:id', w, h(shop.updateProduct));
 router.delete('/products/:id', w, h(shop.deleteProduct));
 
 // Commandes
+router.get('/collections', h(shop.listCollections));
+router.post('/collections', w, h(shop.createCollection));
+router.post('/collections/reorder', w, h(shop.reorderCollections));
+router.put('/collections/:id', w, h(shop.updateCollection));
+router.delete('/collections/:id', w, h(shop.deleteCollection));
+
 router.get('/orders', h(shop.listOrders));
 router.get('/orders/:id', h(shop.getOrder));
 router.patch('/orders/:id', w, h(shop.updateOrder));

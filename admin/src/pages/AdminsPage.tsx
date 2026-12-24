@@ -115,6 +115,7 @@ const ACTIONS: Record<string, string> = {
   EPISODE_CREATED: 'Épisode créé (brouillon)', EPISODE_UPDATED: 'Épisode modifié', EPISODE_PUBLISHED: 'Épisode publié', EPISODE_UNPUBLISHED: 'Épisode dépublié', EPISODE_DELETED: 'Épisode supprimé',
   POST_CREATED: 'Annonce créée', POST_UPDATED: 'Annonce modifiée', POST_DELETED: 'Annonce supprimée',
   PRODUCT_CREATED: 'Produit ajouté', PRODUCT_UPDATED: 'Produit modifié', PRODUCT_DELETED: 'Produit supprimé',
+  COLLECTION_CREATED: 'Univers créé', COLLECTION_UPDATED: 'Univers modifié', COLLECTION_DELETED: 'Univers supprimé',
   ORDER_STATUS_CHANGED: 'Statut de commande', USER_SUSPENDED: 'Lecteur suspendu', USER_REACTIVATED: 'Lecteur réactivé',
 };
 

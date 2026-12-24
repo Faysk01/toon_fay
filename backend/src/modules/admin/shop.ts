@@ -152,6 +152,89 @@ export async function reorderProducts(req: Request, res: Response) {
   res.json({ success: true, data: { ok: true } });
 }
 
+// ---------------- Univers de la boutique (cartes sous le carrousel) ----------------
+
+const COLLECTION_THEMES = ['SOMBRE', 'ORANGE', 'VERT', 'CLAIR'] as const;
+
+const collectionSchema = z.object({
+  title: z.string().trim().min(2, 'Titre requis').max(60),
+  slug: slugRule.optional(),
+  description: z.string().trim().max(300).nullable().optional(),
+  buttonText: z.string().trim().min(1, 'Texte du bouton requis').max(30).default('Découvrir'),
+  theme: z.enum(COLLECTION_THEMES).default('SOMBRE'),
+  imageUrl,
+  imagePublicId: publicId,
+  productBgUrl: imageUrl.nullable().optional(),
+  productBgPublicId: publicId,
+  status: z.enum(['BROUILLON', 'PUBLIE']).default('PUBLIE'),
+  /** Produits rangés dans cet univers, dans l'ordre choisi */
+  productIds: z.array(z.string().uuid()).max(300).default([]),
+});
+
+async function uniqueCollectionSlug(base: string, ignoreId?: string) {
+  const root = slugify(base) || 'univers';
+  let slug = root;
+  for (let i = 2; await prisma.shopCollection.findFirst({ where: { slug, ...(ignoreId && { id: { not: ignoreId } }) }, select: { id: true } }); i++) slug = `${root}-${i}`;
+  return slug;
+}
+
+const collectionInclude = { products: { select: { id: true } } } as const;
+const withProductIds = <T extends { products: { id: string }[] }>({ products, ...c }: T) => ({ ...c, productIds: products.map((p) => p.id) });
+
+export async function listCollections(_req: Request, res: Response) {
+  const items = await prisma.shopCollection.findMany({ orderBy: [{ position: 'asc' }, { createdAt: 'desc' }], include: collectionInclude });
+  res.json({ success: true, data: items.map(withProductIds) });
+}
+
+export async function createCollection(req: Request, res: Response) {
+  const { productIds, ...d } = collectionSchema.parse(req.body);
+  if (d.slug && (await prisma.shopCollection.findUnique({ where: { slug: d.slug } }))) throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
+  const slug = d.slug ?? (await uniqueCollectionSlug(d.title));
+  const max = await prisma.shopCollection.aggregate({ _max: { position: true } });
+  const collection = await prisma.shopCollection.create({
+    data: { ...d, slug, position: (max._max.position ?? -1) + 1, products: { connect: productIds.map((id) => ({ id })) } },
+    include: collectionInclude,
+  });
+  await audit(req, 'COLLECTION_CREATED', { type: 'COLLECTION', id: collection.id, label: collection.title }, { produits: productIds.length });
+  refreshPublicSite();
+  res.status(201).json({ success: true, data: withProductIds(collection) });
+}
+
+export async function updateCollection(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const before = await prisma.shopCollection.findUnique({ where: { id } });
+  if (!before) throw new AppError(404, 'Univers introuvable', 'NOT_FOUND');
+  const { productIds, ...d } = collectionSchema.partial().parse(req.body);
+  if (d.slug && d.slug !== before.slug && (await prisma.shopCollection.findUnique({ where: { slug: d.slug } }))) {
+    throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
+  }
+  const collection = await prisma.shopCollection.update({
+    where: { id },
+    data: { ...d, ...(productIds && { products: { set: productIds.map((pid) => ({ id: pid })) } }) },
+    include: collectionInclude,
+  });
+  if (d.imageUrl && before.imagePublicId && before.imagePublicId !== d.imagePublicId) await deleteImage(before.imagePublicId);
+  if (d.productBgUrl !== undefined && before.productBgPublicId && before.productBgPublicId !== d.productBgPublicId) await deleteImage(before.productBgPublicId);
+  await audit(req, 'COLLECTION_UPDATED', { type: 'COLLECTION', id, label: collection.title });
+  refreshPublicSite();
+  res.json({ success: true, data: withProductIds(collection) });
+}
+
+export async function deleteCollection(req: Request, res: Response) {
+  const collection = await prisma.shopCollection.delete({ where: { id: String(req.params.id) } });
+  await Promise.all([deleteImage(collection.imagePublicId), deleteImage(collection.productBgPublicId)]);
+  await audit(req, 'COLLECTION_DELETED', { type: 'COLLECTION', id: collection.id, label: collection.title });
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
+export async function reorderCollections(req: Request, res: Response) {
+  const { ids } = z.object({ ids: z.array(z.string().uuid()).max(200) }).parse(req.body);
+  await prisma.$transaction(ids.map((id, position) => prisma.shopCollection.update({ where: { id }, data: { position } })));
+  refreshPublicSite();
+  res.json({ success: true, data: { ok: true } });
+}
+
 // ---------------- Commandes ----------------
 
 const ORDER_STATUSES = ['PAYEE', 'A_PAYER_LIVRAISON', 'ATTENTE_VIREMENT', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE', 'ANNULEE'] as const;

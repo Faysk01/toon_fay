@@ -5,7 +5,7 @@ import { api, ApiError, errorMessage } from '../services/api';
 
 type Signature = { uploadUrl: string; apiKey: string; folder: string; timestamp: number; allowed_formats: string; signature: string };
 export type PickedImage = { url: string; publicId: string | null };
-export type UploadFolder = 'series' | 'episodes' | 'posts' | 'products';
+export type UploadFolder = 'series' | 'episodes' | 'posts' | 'products' | 'collections';
 
 export const MAX_MB = 10;
 

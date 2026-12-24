@@ -1,5 +1,5 @@
 import {
-  BookOpen, ExternalLink, LayoutDashboard, LogOut, Megaphone, Menu, Package, ScrollText, ShieldCheck, ShoppingBag, UserCog, UsersRound, X,
+  BookOpen, ExternalLink, LayoutDashboard, LayoutGrid, LogOut, Megaphone, Menu, Package, ScrollText, ShieldCheck, ShoppingBag, UserCog, UsersRound, X,
 } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
@@ -21,6 +21,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/series$/, 'Séries'],
   [/^\/annonces/, 'Annonces'],
   [/^\/produits/, 'Produits'],
+  [/^\/univers/, 'Univers de la boutique'],
   [/^\/commandes/, 'Commandes'],
   [/^\/lecteurs/, 'Lecteurs'],
   [/^\/administrateurs/, 'Administrateurs'],
@@ -65,6 +66,7 @@ function Sidebar({ open, onClose, counts }: { open: boolean; onClose: () => void
           <span className="sidebar-section">Talen Shop</span>
           <Item to="/commandes" icon={ShoppingBag} label="Commandes" count={counts.orders} onClick={onClose} />
           <Item to="/produits" icon={Package} label="Produits" onClick={onClose} />
+          <Item to="/univers" icon={LayoutGrid} label="Univers de la boutique" onClick={onClose} />
           <Item to="/annonces" icon={Megaphone} label="Annonces" onClick={onClose} />
           <span className="sidebar-section">Communauté</span>
           <Item to="/lecteurs" icon={UsersRound} label="Lecteurs" onClick={onClose} />

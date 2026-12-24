@@ -7,8 +7,9 @@ import { ShoppingBag } from "lucide-react";
 import { Product, formatPrice, productHref } from "@/data/productsData";
 import { useCart } from "@/context/CartContext";
 
-// Carte produit utilisée dans le catalogue et les suggestions
-export default function ProductGridCard({ product }: { product: Product }) {
+// Carte produit utilisée dans le catalogue, les univers et les suggestions.
+// stageImage : fond propre à un univers de la boutique (sinon le fond habituel des produits)
+export default function ProductGridCard({ product, stageImage }: { product: Product; stageImage?: string | null }) {
   const { addItem } = useCart();
   const isBook = product.type === "book";
 
@@ -16,7 +17,10 @@ export default function ProductGridCard({ product }: { product: Product }) {
     <div className="group relative flex flex-col rounded-2xl overflow-hidden border border-shop-border bg-shop-surface hover:border-emerald-500/40 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300">
       <Link href={productHref(product)} className="absolute inset-0 z-30" aria-label={`Voir ${product.name}`} />
 
-      <div className={`relative w-full overflow-hidden ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}>
+      <div
+        className={`relative w-full overflow-hidden ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}
+        style={stageImage && !isBook ? { backgroundImage: `url("${stageImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+      >
         <Image
           src={product.image}
           alt={product.name}
