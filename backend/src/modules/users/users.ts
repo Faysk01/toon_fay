@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { prisma } from '../../config/prisma';
 import { hashPassword, USER_DUMMY_HASH, verifyPassword } from '../../lib/password';
 import { signUserToken, USER_SESSION_MAX_AGE_MS, verifyUserToken } from '../../lib/tokens';
-import { authLimiter, loginAccountLimiter, writeLimiter } from '../../middlewares/rate-limit';
+import { authLimiter, likeLimiter, loginAccountLimiter, writeLimiter } from '../../middlewares/rate-limit';
+import { readPages } from '../content';
 import { AppError } from '../../utils/app-error';
 import { asyncHandler as h } from '../../utils/async-handler';
 import { clearSessionCookie, readCookie, setSessionCookie } from '../../utils/cookies';
@@ -145,6 +146,136 @@ async function myOrders(req: Request, res: Response) {
   res.json({ success: true, data: orders });
 }
 
+// ---------------- Ma bibliothèque ----------------
+
+const PUBLISHED = 'PUBLIE' as const;
+
+/** Ce qu'il faut pour afficher une série dans la bibliothèque, avec son dernier épisode publié */
+const librarySeriesSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  coverUrl: true,
+  genres: true,
+  author: true,
+  episodes: { where: { status: PUBLISHED }, orderBy: { number: 'desc' }, take: 1, select: { number: true, publishedAt: true } },
+} as const;
+
+type LibrarySeries = { id: string; slug: string; title: string; coverUrl: string; genres: string[]; author: string; episodes: { number: number; publishedAt: Date | null }[] };
+const toLibrarySeries = ({ episodes, id: _id, ...s }: LibrarySeries) => ({
+  ...s,
+  latestEpisode: episodes[0]?.number ?? null,
+  lastEpisodeAt: episodes[0]?.publishedAt ?? null,
+});
+
+async function findPublishedSeries(slug: string) {
+  const series = await prisma.series.findFirst({ where: { slug, status: PUBLISHED }, select: { id: true } });
+  if (!series) throw new AppError(404, 'Série introuvable', 'NOT_FOUND');
+  return series;
+}
+
+/** Récents, abonnements et épisodes aimés du lecteur connecté */
+async function myLibrary(req: Request, res: Response) {
+  const userId = req.user!.id;
+  const [history, subscriptions, likes] = await Promise.all([
+    prisma.readingHistory.findMany({
+      where: { userId, series: { status: PUBLISHED } },
+      orderBy: { readAt: 'desc' },
+      take: 60,
+      select: { episodeNumber: true, readAt: true, series: { select: librarySeriesSelect } },
+    }),
+    prisma.seriesSubscription.findMany({
+      where: { userId, series: { status: PUBLISHED } },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      select: { createdAt: true, series: { select: librarySeriesSelect } },
+    }),
+    prisma.episodeLike.findMany({
+      where: { userId, episode: { status: PUBLISHED, series: { status: PUBLISHED } } },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        createdAt: true,
+        episode: { select: { number: true, title: true, thumbnailUrl: true, pages: true, likesCount: true, series: { select: { slug: true, title: true, coverUrl: true } } } },
+      },
+    }),
+  ]);
+  res.json({
+    success: true,
+    data: {
+      recent: history.map((h) => ({ ...toLibrarySeries(h.series), episodeNumber: h.episodeNumber, readAt: h.readAt })),
+      subscriptions: subscriptions.map((s) => ({ ...toLibrarySeries(s.series), subscribedAt: s.createdAt })),
+      likes: likes.map(({ createdAt, episode: { pages, thumbnailUrl, series, ...e } }) => ({
+        ...e,
+        seriesSlug: series.slug,
+        seriesTitle: series.title,
+        thumbnailUrl: thumbnailUrl ?? readPages(pages)[0]?.url ?? series.coverUrl,
+        likedAt: createdAt,
+      })),
+    },
+  });
+}
+
+const historyItem = z.object({ series: z.string().trim().min(1).max(120), number: z.coerce.number().int().min(1).max(100000), readAt: z.coerce.date().optional() });
+
+/** Enregistre l'épisode qu'on est en train de lire (un seul « dernier épisode lu » par série) */
+async function saveHistory(req: Request, res: Response) {
+  const { series: slug, number } = historyItem.parse(req.body);
+  const series = await findPublishedSeries(slug);
+  await prisma.readingHistory.upsert({
+    where: { userId_seriesId: { userId: req.user!.id, seriesId: series.id } },
+    create: { userId: req.user!.id, seriesId: series.id, episodeNumber: number },
+    update: { episodeNumber: number, readAt: new Date() },
+  });
+  res.json({ success: true, data: { ok: true } });
+}
+
+/** À la connexion : on reprend l'historique lu sans compte sur cet appareil (le plus récent l'emporte) */
+async function importHistory(req: Request, res: Response) {
+  const { items } = z.object({ items: z.array(historyItem).max(60) }).parse(req.body);
+  const userId = req.user!.id;
+  const seriesList = await prisma.series.findMany({ where: { slug: { in: items.map((i) => i.series) }, status: PUBLISHED }, select: { id: true, slug: true } });
+  const idOf = new Map(seriesList.map((s) => [s.slug, s.id]));
+  let imported = 0;
+  for (const item of items) {
+    const seriesId = idOf.get(item.series);
+    if (!seriesId) continue;
+    const readAt = item.readAt && item.readAt.getTime() <= Date.now() ? item.readAt : new Date();
+    const current = await prisma.readingHistory.findUnique({ where: { userId_seriesId: { userId, seriesId } }, select: { readAt: true } });
+    if (current && current.readAt >= readAt) continue;
+    await prisma.readingHistory.upsert({
+      where: { userId_seriesId: { userId, seriesId } },
+      create: { userId, seriesId, episodeNumber: item.number, readAt },
+      update: { episodeNumber: item.number, readAt },
+    });
+    imported++;
+  }
+  res.json({ success: true, data: { imported } });
+}
+
+async function clearHistory(req: Request, res: Response) {
+  await prisma.readingHistory.deleteMany({ where: { userId: req.user!.id } });
+  res.json({ success: true, data: { ok: true } });
+}
+
+/** Le lecteur est-il abonné à cette série ? (false sans compte) */
+async function subscriptionStatus(req: Request, res: Response) {
+  if (!req.user) return void res.json({ success: true, data: { subscribed: false } });
+  const series = await findPublishedSeries(String(req.params.slug));
+  const sub = await prisma.seriesSubscription.findUnique({ where: { userId_seriesId: { userId: req.user.id, seriesId: series.id } }, select: { userId: true } });
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data: { subscribed: !!sub } });
+}
+
+const setSubscription = (on: boolean) =>
+  async function (req: Request, res: Response) {
+    const series = await findPublishedSeries(String(req.params.slug));
+    const userId = req.user!.id;
+    if (on) await prisma.seriesSubscription.createMany({ data: [{ userId, seriesId: series.id }], skipDuplicates: true });
+    else await prisma.seriesSubscription.deleteMany({ where: { userId, seriesId: series.id } });
+    res.json({ success: true, data: { subscribed: on } });
+  };
+
 const router = Router();
 router.use(optionalUser, requireClientHeader);
 router.post('/register', authLimiter, h(register));
@@ -154,5 +285,12 @@ router.get('/me', h(me));
 router.put('/me', requireUser, writeLimiter, h(updateMe));
 router.post('/me/password', requireUser, authLimiter, h(changePassword));
 router.get('/me/orders', requireUser, h(myOrders));
+router.get('/me/library', requireUser, h(myLibrary));
+router.put('/me/history', requireUser, likeLimiter, h(saveHistory));
+router.post('/me/history/import', requireUser, writeLimiter, h(importHistory));
+router.delete('/me/history', requireUser, writeLimiter, h(clearHistory));
+router.get('/me/subscriptions/:slug', h(subscriptionStatus));
+router.put('/me/subscriptions/:slug', requireUser, likeLimiter, h(setSubscription(true)));
+router.delete('/me/subscriptions/:slug', requireUser, likeLimiter, h(setSubscription(false)));
 
 export default router;

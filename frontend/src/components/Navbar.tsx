@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,6 +21,14 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
   // Barre de recherche (ordinateur)
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+  // Onglets du téléphone : on fait défiler jusqu'à l'onglet de la page ouverte
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = tabsRef.current;
+    const active = box?.querySelector<HTMLElement>("[data-active]");
+    // Défilement de la bande d'onglets seulement (jamais de la page)
+    if (box && active) box.scrollLeft = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
 
   // 1. LE LECTEUR & LE SHOP : On cache totalement la Navbar principale
   if (pathname?.startsWith("/read") || pathname?.startsWith("/shop")) {
@@ -28,6 +36,15 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
   }
 
   const isHome = pathname === "/";
+
+  // Onglets du téléphone (sous le logo) : les pages principales de Talen, toujours visibles
+  const TABS = [
+    { href: "/", label: "Accueil", active: isHome },
+    { href: "/originals", label: "Originals", active: !!pathname?.startsWith("/originals") },
+    { href: "/categories", label: "Catégories", active: !!pathname?.startsWith("/categories") },
+    { href: "/rankings", label: "Top 15", active: !!pathname?.startsWith("/rankings") },
+    { href: "/bibliotheque", label: "Bibliothèque", active: !!pathname?.startsWith("/bibliotheque") },
+  ];
   const results = searchSeries(series, query).slice(0, 5);
   const showDropdown = focused && query.trim().length > 0;
 
@@ -44,7 +61,7 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
           z-50 w-full bg-white/95 border-b border-black backdrop-blur-md transition-all duration-300
         `}
       >
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
           {/* ==========================================
               GAUCHE : Logo + Recherche (Téléphone)
           ========================================== */}
@@ -77,6 +94,10 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
             </Link>
             <Link href="/rankings" className="hover:text-emerald-600 transition-colors relative group">
               Classement
+              <span className="absolute -bottom-1.5 left-0 w-0 h-0.5 bg-emerald-500 transition-all group-hover:w-full rounded-full"></span>
+            </Link>
+            <Link href="/bibliotheque" className="hover:text-emerald-600 transition-colors relative group">
+              Ma bibliothèque
               <span className="absolute -bottom-1.5 left-0 w-0 h-0.5 bg-emerald-500 transition-all group-hover:w-full rounded-full"></span>
             </Link>
           </div>
@@ -181,6 +202,25 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
               <Menu className="w-6 h-6" />
             </button>
           </div>
+        </div>
+
+        {/* ==========================================
+            ONGLETS (Téléphone) : défilent sur le côté si l'écran est étroit
+        ========================================== */}
+        <div ref={tabsRef} className="relative md:hidden flex justify-between gap-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Pages principales">
+          {TABS.map((t) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              aria-current={t.active ? "page" : undefined}
+              data-active={t.active || undefined}
+              className={`shrink-0 h-11 flex items-center border-b-[3px] text-[14px] min-[400px]:text-[15px] whitespace-nowrap transition-colors ${
+                t.active ? "border-black text-black font-semibold" : "border-transparent text-slate-500"
+              }`}
+            >
+              {t.label}
+            </Link>
+          ))}
         </div>
       </nav>
 

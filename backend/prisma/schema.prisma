@@ -50,6 +50,8 @@ model Series {
   position      Int           @default(0)
   views         Int           @default(0)
   episodes      Episode[]
+  subscribers   SeriesSubscription[]
+  readers       ReadingHistory[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -82,6 +84,33 @@ model Episode {
   @@unique([seriesId, number])
   @@index([status, publishedAt])
   @@map("episodes")
+}
+
+/// Un lecteur est abonné à une série (« Ma bibliothèque › Abonnements »)
+model SeriesSubscription {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seriesId  String
+  series    Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, seriesId])
+  @@index([seriesId])
+  @@map("series_subscriptions")
+}
+
+/// Dernier épisode lu par un lecteur dans chaque série (« Ma bibliothèque › Récents »)
+model ReadingHistory {
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seriesId      String
+  series        Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeNumber Int
+  readAt        DateTime @default(now())
+
+  @@id([userId, seriesId])
+  @@index([userId, readAt])
+  @@map("reading_history")
 }
 
 /// Un lecteur aime un épisode (une seule fois par épisode)
@@ -261,6 +290,8 @@ model User {
   lastLoginAt    DateTime?
   orders         Order[]
   likes          EpisodeLike[]
+  subscriptions  SeriesSubscription[]
+  history        ReadingHistory[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 

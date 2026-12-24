@@ -55,7 +55,7 @@ export default async function Home() {
         {/* --- SECTION 1 : POPULAIRES --- */}
         <section>
           <div className="max-w-7xl mx-auto px-6">
-            <SectionHeader title="Top Séries" href="/rankings" />
+            <SectionHeader title="Top Séries" href="/categories" />
             <div className="mt-6">
               <WebtoonCarousel items={POPULAR_SERIES} />
             </div>
@@ -89,7 +89,7 @@ export default async function Home() {
         {/* --- SECTION 4 : DERNIERS ÉPISODES & CLASSEMENT --- */}
         <section>
           <div className="max-w-7xl mx-auto px-6">
-             <div className="grid lg:grid-cols-3 gap-10 lg:gap-16">
+             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-16">
                 
                 {/* --- Colonne Gauche : Liste Épisodes (Prend 2 colonnes sur 3) --- */}
                 <div className="lg:col-span-2">

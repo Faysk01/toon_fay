@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Play, Heart } from "lucide-react";
 
 import SeriesEpisodes, { type SeriesEpisodeRow } from "@/components/SeriesEpisodes";
+import SubscribeButton from "@/components/SubscribeButton";
 import { getSeriesPage } from "@/lib/catalog";
 import { formatLikes, isRecent, shortDate } from "@/lib/format";
 
@@ -117,7 +118,7 @@ export default async function SeriesDetailsPage({
               </p>
             )}
 
-            <div className="flex justify-center md:justify-start">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
               {firstEpisode ? (
                 <Link
                   href={firstEpisode.href}
@@ -131,6 +132,8 @@ export default async function SeriesDetailsPage({
                   Premiers épisodes bientôt disponibles
                 </span>
               )}
+              {/* Ajoute la série à « Ma bibliothèque › Abonnements » */}
+              <SubscribeButton seriesId={series.id} />
             </div>
 
           </div>

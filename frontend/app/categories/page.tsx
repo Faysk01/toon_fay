@@ -1,75 +1,106 @@
 import React from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
 import WebtoonCard from "@/components/WebtoonCard";
+import WebtoonCarousel from "@/components/WebtoonCarousel";
 import { byGenre, getCatalog } from "@/lib/catalog";
 
-export const revalidate = 300;
-import { Layers } from "lucide-react";
+// =======================================================================
+// CATÉGORIES
+// - Par défaut : une ligne par genre, qu'on fait défiler sur le côté
+//   (même s'il y a beaucoup de séries, la page reste courte)
+// - ?genre=Romance : toutes les séries du genre, en grille
+// =======================================================================
 
-export default async function CategoriesPage() {
+export const metadata: Metadata = { title: "Catégories" };
+// La page lit ?genre= : rendue à chaque visite (les données restent en cache 5 min)
+export const dynamic = "force-dynamic";
+
+export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ genre?: string }> }) {
+  const { genre } = await searchParams;
   const catalog = await getCatalog();
-  const CATEGORIES = catalog.genres;
-  const DATA_BY_CATEGORY = byGenre(catalog);
+  const data = byGenre(catalog);
+  const genres = catalog.genres.filter((g) => (data[g] ?? []).length > 0);
+  const selected = genre && genres.includes(genre) ? genre : null;
+  const total = catalog.series.length;
+
+  const chip = (active: boolean) =>
+    `inline-flex items-center gap-1.5 h-10 px-4 md:px-5 rounded-full whitespace-nowrap text-[15px] font-medium transition-colors shrink-0 ${
+      active ? "bg-black text-white" : "bg-[#f2f2f2] text-slate-900 hover:bg-[#e6e6e6]"
+    }`;
+
   return (
-    <main className="min-h-screen bg-white font-sans pb-20">
-      
-      {/* --- EN-TÊTE DE LA PAGE (Compact et Élégant) --- */}
-      <header className="bg-white border-b border-slate-200 pt-10 pb-8 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col ">
-          <div className="flex items-center gap-2 mb-3">
-            <Layers className="w-4 h-4 text-emerald-500" />
-            <span className="text-xs font-bold tracking-widest uppercase text-emerald-500">Explorer par genre</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">
-            Catégories
-          </h1>
-          <p className="text-slate-500 text-sm md:text-base leading-relaxed">
-            Plongez dans l&rsquo;action, vibrez avec nos romances ou frissonnez avec nos drames. Trouvez la série parfaite selon votre humeur du moment.
-          </p>
-        </div>
+    <main className="min-h-screen bg-white pb-20">
+      {/* --- EN-TÊTE --- */}
+      <header className="max-w-7xl mx-auto px-4 md:px-6 pt-7 md:pt-10">
+        <h1 className="text-[26px] md:text-[34px] font-semibold text-black leading-tight">Catégories</h1>
+        <p className="mt-1.5 text-[14px] md:text-[15px] text-slate-500">
+          {total} série{total > 1 ? "s" : ""} · choisissez un genre ou faites défiler chaque ligne.
+        </p>
       </header>
 
-      {/* --- SECTIONS PAR CATÉGORIE --- */}
-      {/* On réduit un peu l'espacement entre les catégories (gap-12 au lieu de gap-24) pour rester compact */}
-      <div className="max-w-7xl mx-auto px-6 pt-10 flex flex-col gap-12 md:gap-16">
-        {CATEGORIES.map((category) => {
-          // On récupère les séries de cette catégorie spécifique
-          const seriesList = DATA_BY_CATEGORY[category] || [];
+      {/* --- FILTRES DE GENRE (défilent sur téléphone) --- */}
+      <nav
+        aria-label="Genres"
+        className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 mt-5"
+      >
+        <div className="max-w-7xl mx-auto flex gap-2 overflow-x-auto px-4 md:px-6 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Link href="/categories" className={chip(!selected)} aria-current={!selected ? "page" : undefined}>
+            Tous
+          </Link>
+          {genres.map((g) => (
+            <Link
+              key={g}
+              href={`/categories?genre=${encodeURIComponent(g)}`}
+              className={chip(selected === g)}
+              aria-current={selected === g ? "page" : undefined}
+            >
+              {g}
+              <span className={`text-[12px] ${selected === g ? "text-white/70" : "text-slate-500"}`}>{data[g].length}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
 
-          // Si une catégorie est vide, on ne l'affiche pas
-          if (seriesList.length === 0) return null;
-
-          return (
-            <section key={category} className="w-full">
-              
-              {/* Titre de la section (Taille affinée) */}
-              <div className="flex items-center gap-4 mb-6">
-                <h2 className="text-lg md:text-xl font-bold text-slate-900 whitespace-nowrap">
-                  {category}
+      {selected ? (
+        /* --- UN GENRE : toutes ses séries --- */
+        <section className="max-w-7xl mx-auto px-4 md:px-6 pt-6">
+          <div className="flex items-baseline justify-between mb-5">
+            <h2 className="text-[22px] md:text-[28px] font-semibold text-black">{selected}</h2>
+            <span className="text-[14px] text-slate-500">
+              {data[selected].length} série{data[selected].length > 1 ? "s" : ""}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-7 md:gap-x-5 md:gap-y-10">
+            {data[selected].map((series) => (
+              <WebtoonCard key={series.id} {...series} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        /* --- TOUS LES GENRES : une ligne défilante par genre --- */
+        <div className="max-w-7xl mx-auto px-4 md:px-6 pt-6 flex flex-col gap-10 md:gap-14">
+          {genres.map((g) => (
+            <section key={g}>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-[20px] md:text-[26px] font-semibold text-black">
+                  {g} <span className="text-[14px] md:text-[15px] font-normal text-slate-500">{data[g].length}</span>
                 </h2>
-                {/* Ligne séparatrice fine */}
-                <div className="h-px bg-slate-200 flex-1 mt-1"></div>
-                {/* Compteur discret */}
-                <span className="text-xs font-semibold text-slate-400">
-                  {seriesList.length} {seriesList.length > 1 ? 'séries' : 'série'}
-                </span>
+                <Link
+                  href={`/categories?genre=${encodeURIComponent(g)}`}
+                  className="flex items-center gap-1 text-[15px] text-slate-500 hover:text-black"
+                >
+                  Voir tout <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
-
-              {/* LA GRILLE COMPACTE (Identique à la page Originals)
-                  Jusqu'à 6 colonnes sur les très grands écrans. 
-              */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-10">
-                {seriesList.map((series) => (
-                  <div key={series.id} className="w-full">
-                    <WebtoonCard {...series} />
-                  </div>
-                ))}
-              </div>
-              
+              <WebtoonCarousel items={data[g]} />
             </section>
-          );
-        })}
-      </div>
-
+          ))}
+          {genres.length === 0 && <p className="text-slate-500">Aucune série pour le moment.</p>}
+        </div>
+      )}
     </main>
   );
 }

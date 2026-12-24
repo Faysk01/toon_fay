@@ -9,6 +9,7 @@ import type { EpisodePageData } from "@/lib/catalog";
 import { apiFetch } from "@/lib/client-api";
 import { useAuth } from "@/context/AuthContext";
 import LikeButton from "@/components/LikeButton";
+import { recordReading } from "@/lib/library";
 
 /** Les pages stockées sur Cloudinary sont déjà optimisées par Cloudinary (pas par Vercel) */
 const isCloudinary = (src: string) => src.includes("res.cloudinary.com");
@@ -52,6 +53,13 @@ export default function EpisodeReader({ seriesId, data }: { seriesId: string; da
         nextEpisode: data.next ? `ep-${data.next}` : null,
       }
     : null;
+
+  // --- MA BIBLIOTHÈQUE : on note l'épisode lu (Récents) ---
+  const readable = !!data && !locked;
+  useEffect(() => {
+    if (!readable || !ready || !data) return;
+    recordReading({ series: seriesId, title: data.series.title, image: data.series.image, number: data.episode.number }, !!user);
+  }, [readable, ready, user, seriesId, data]);
 
   // --- LOGIQUE DE SCROLL POUR LA NAVBAR ---
   const [showNav, setShowNav] = useState(true);
