@@ -9,9 +9,14 @@ const required = (name: string): string => {
 const jwtSecret = required('JWT_SECRET');
 if (jwtSecret.length < 32) throw new Error('JWT_SECRET doit contenir au moins 32 caractères.');
 
-const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim() ?? '';
-const apiKey = process.env.CLOUDINARY_API_KEY?.trim() ?? '';
-const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim() ?? '';
+/** Une valeur vide ou de remplissage (« aucun », « ... ») = Cloudinary pas encore configuré */
+const optional = (name: string) => {
+  const v = process.env[name]?.trim() ?? '';
+  return /^(|aucun|none|\.+|-)$/i.test(v) ? '' : v;
+};
+const cloudName = optional('CLOUDINARY_CLOUD_NAME');
+const apiKey = optional('CLOUDINARY_API_KEY');
+const apiSecret = optional('CLOUDINARY_API_SECRET');
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
