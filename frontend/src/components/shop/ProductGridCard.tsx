@@ -41,11 +41,11 @@ export default function ProductGridCard({
 
   return (
     <div className={`group relative flex flex-col ${className}`}>
-      <Link href={productHref(product)} className="absolute inset-0 z-30 rounded-2xl" aria-label={`Voir ${product.name}`} />
+      <Link href={productHref(product)} className="absolute inset-0 z-30 rounded-[20px]" aria-label={`Voir ${product.name}`} />
 
       {/* IMAGE */}
       <div
-        className={`relative w-full overflow-hidden rounded-2xl ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}
+        className={`relative w-full overflow-hidden rounded-[20px] ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}
         style={stageImage && !isBook ? { backgroundImage: `url("${stageImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
       >
         <Image
