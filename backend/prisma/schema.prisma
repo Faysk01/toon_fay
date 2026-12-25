@@ -176,6 +176,12 @@ model Product {
   /// Caractéristiques : [["Stockage", "SSD 825 Go"], ...]
   specs         Json      @default("[]")
   warranty      String?
+  /// Vente directe par WhatsApp (snacks, fait maison…) : si un numéro est renseigné, le produit
+  /// ne passe pas par le panier, le client écrit directement à la vendeuse
+  sellerName     String?
+  sellerWhatsapp String?
+  /// Unité vendue, ex. « le lot de 4 », « la bouteille de 50 cl »
+  unit           String?
   inStock       Boolean   @default(true)
   isPublished   Boolean   @default(true)
   /// Sections de la page boutique

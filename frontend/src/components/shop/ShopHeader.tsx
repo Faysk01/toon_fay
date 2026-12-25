@@ -116,7 +116,7 @@ export default function ShopHeader({ products }: { products: Product[] }) {
   return (
     <>
       <header
-        className={`print:hidden fixed top-0 left-0 right-0 z-50 w-full bg-shop-surface border-b border-shop-border transition-transform duration-300 ease-in-out ${
+        className={`print:hidden fixed top-0 left-0 right-0 z-50 w-full bg-shop-bg border-b border-shop-border transition-transform duration-300 ease-in-out ${
           showNavbar ? "translate-y-0" : "-translate-y-full"
         }`}
       >
@@ -139,33 +139,15 @@ export default function ShopHeader({ products }: { products: Product[] }) {
                 <span>Retour</span>
               )}
             </a>
-            <span className="hidden md:block w-px h-6 bg-shop-border" />
-            {/* Logo : centré sur téléphone, à gauche sur ordinateur. Ramène à l'accueil de Talen Shop */}
+                        {/* Logo centré (comme la boutique Webtoon). Ramène à l'accueil de Talen Shop */}
             <Link
               href="/shop"
               aria-label="Accueil de Talen Shop"
-              className="max-md:absolute max-md:left-1/2 max-md:top-1/2 max-md:-translate-x-1/2 max-md:-translate-y-1/2 font-logo text-2xl max-[380px]:text-xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-logo text-2xl max-[380px]:text-xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
               TALEN<span className="text-shop-accent">.</span>
               <span className="text-xs font-bold uppercase tracking-widest text-shop-muted mt-1">Shop</span>
             </Link>
           </div>
-
-          {/* RUBRIQUES (ordinateur) */}
-          {showTabs && (
-            <nav className="hidden lg:flex items-center gap-1 mr-auto ml-4" aria-label="Rubriques de la boutique">
-              {SHOP_TABS.map((t) => (
-                <Link
-                  key={t.href}
-                  href={t.href}
-                  className={`px-3 py-2 rounded-full text-sm font-bold transition-colors ${
-                    tabActive(pathname, t.href) ? "text-shop-text bg-shop-card" : "text-shop-muted hover:text-shop-text"
-                  }`}
-                >
-                  {t.label}
-                </Link>
-              ))}
-            </nav>
-          )}
 
           <div className="flex items-center gap-4 md:gap-6">
             {/* RECHERCHE DESKTOP */}
@@ -211,10 +193,10 @@ export default function ShopHeader({ products }: { products: Product[] }) {
           </div>
         </div>
 
-        {/* RUBRIQUES (téléphone et tablette) : onglets qui défilent sous la barre */}
+        {/* RUBRIQUES : ligne sous la barre (centrée sur ordinateur, qui défile sur téléphone) */}
         {showTabs && (
           <nav
-            className="lg:hidden h-11 border-t border-shop-border flex items-stretch gap-1 overflow-x-auto px-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+            className="h-11 border-t border-shop-border flex items-stretch gap-1 lg:gap-4 lg:justify-center overflow-x-auto px-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
             aria-label="Rubriques de la boutique"
           >
             {SHOP_TABS.map((t) => {

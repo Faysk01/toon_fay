@@ -1,235 +1,208 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Gamepad2, Headphones, Lamp, BookOpenText, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { categoryHref } from "@/lib/shop-categories";
 
-// 1. LES SLIDES : chacune mène à une catégorie du catalogue
-const SLIDE_DATA = [
+// ==============================================================================
+// CARROUSEL DE TALEN SHOP (style boutique Webtoon)
+// - « Illustrées » : fond pastel à pois, grand titre « autocollant » sur deux couleurs,
+//   petit texte, bouton contour, image détourée à droite
+// - « Photo » : photo plein cadre avec un voile pour lire le texte
+// Flèches rondes blanches en bas à droite. Défilement auto toutes les 5 s (pause au survol).
+// ==============================================================================
+
+type Slide =
+  | {
+      kind: "illustration";
+      bg: string;
+      line1: string;
+      line2: string;
+      color1: string;
+      color2: string;
+      text: string;
+      button: string;
+      href: string;
+      images: { src: string; className: string }[];
+    }
+  | {
+      kind: "photo";
+      image: string;
+      line1: string;
+      line2: string;
+      text: string;
+      button: string;
+      href: string;
+      overlay: string;
+    };
+
+const SLIDES: Slide[] = [
   {
-    id: 1,
-    type: "split", 
-    imagePosition: "left",
-    badgeIcon: Headphones,
-    badgeText: "Électronique",
-    title: "Monte le son, vis ta musique",
-    buttonText: "Découvrir",
+    kind: "illustration",
+    bg: "bg-[#ffc4c8]",
+    line1: "LE GOÛTER",
+    line2: "FAIT MAISON",
+    color1: "text-[#e8355a]",
+    color2: "text-[#ffbe2e]",
+    text: "Croissants, crêpes et jus frais, livrés par les filles du quartier.",
+    button: "Commander",
+    href: categoryHref("Snacks & Boissons"),
+    images: [
+      { src: "/assets/snacks/croissants.png", className: "right-[30%] top-[10%] w-[30%] -rotate-6" },
+      { src: "/assets/snacks/bissap.png", className: "right-[4%] top-[6%] w-[26%] rotate-6" },
+      { src: "/assets/snacks/crepes-sucre.png", className: "right-[14%] bottom-[-8%] w-[32%] rotate-2" },
+    ],
+  },
+  {
+    kind: "illustration",
+    bg: "bg-[#ffb547]",
+    line1: "MONTE",
+    line2: "LE SON",
+    color1: "text-[#7b2ff7]",
+    color2: "text-[#ff4f79]",
+    text: "Casques, écouteurs, téléphones : la tech qui suit ton rythme.",
+    button: "Découvrir",
     href: categoryHref("Électronique"),
-    imageSrc: "/assets/shopCarousel/girlHeadphone.png",
-    bgColor: "bg-[#f57c00]", 
-    textColor: "text-white",
-    btnColor: "bg-white text-[#f57c00]",
+    images: [{ src: "/assets/shopCarousel/girlHeadphone.png", className: "right-[8%] bottom-0 h-[105%] w-auto" }],
   },
   {
-    id: 2, 
-    type: "cover", 
-    badgeIcon: Lamp,
-    badgeText: "Déco & Chambre",
-    title: "Une chambre qui te ressemble",
-    buttonText: "Découvrir",
-    href: categoryHref("Déco & Chambre"),
-    imageSrc: "/assets/shopCarousel/chambre.png", 
-    textColor: "text-white",
-    btnColor: "bg-pink-600 text-white hover:bg-pink-500",
-    overlayClass: "bg-gradient-to-t from-pink-950/90 via-pink-950/40 to-transparent md:bg-gradient-to-r md:from-pink-950/90 md:via-pink-950/50 md:to-transparent",
-    badgeClass: "bg-pink-500/20 border border-pink-500/30",
-    badgeTextClass: "text-pink-100",
-    badgeIconClass: "text-pink-400"
-  },
-  {
-    id: 3,
-    type: "split",
-    imagePosition: "left", // <-- MODIFICATION ICI : L'image passe à gauche
-    badgeIcon: Gamepad2,
-    badgeText: "Jeux & Fun",
-    title: "Game on ! Consoles, jeux et gadgets",
-    buttonText: "Je joue",
+    kind: "illustration",
+    bg: "bg-[#a6ebc9]",
+    line1: "GAME ON !",
+    line2: "JEUX & FUN",
+    color1: "text-[#0b8a4a]",
+    color2: "text-[#2b6cff]",
+    text: "Consoles, manettes et gadgets pour jouer entre potes.",
+    button: "Je joue",
     href: categoryHref("Jeux & Fun"),
-    imageSrc: "/assets/shopCarousel/game.png",
-    bgColor: "bg-slate-100", // Fond gris-blanc clair
-    textColor: "text-slate-800", // Texte noir clair / gris très foncé
-    btnColor: "bg-slate-800 text-white hover:bg-slate-700", // Bouton sombre contrastant
-    borderColor: "border-slate-200"
+    images: [{ src: "/assets/shopCarousel/game.png", className: "right-[8%] top-1/2 -translate-y-1/2 h-[88%] w-auto" }],
   },
   {
-    id: 4,
-    type: "cover", 
-    badgeIcon: BookOpenText,
-    badgeText: "Manga & BD",
-    title: "Tes séries Talen en vrai papier",
-    buttonText: "Voir les BD",
+    kind: "photo",
+    image: "/assets/shopCarousel/filleLecture.png",
+    line1: "TES SÉRIES",
+    line2: "EN VRAI PAPIER",
+    text: "Les BD de vos webtoons Talen préférés, à garder et à collectionner.",
+    button: "Voir les BD",
     href: categoryHref("Manga & BD"),
-    imageSrc: "/assets/shopCarousel/filleLecture.png", 
-    textColor: "text-white",
-    btnColor: "bg-shop-accent text-white hover:bg-shop-accent-hover",
-    overlayClass: "bg-gradient-to-t from-shop-bg/90 via-shop-bg/40 to-transparent md:bg-gradient-to-r md:from-shop-bg md:via-shop-bg/70 md:to-transparent",
-    badgeClass: "bg-shop-accent/20 border border-shop-accent/30",
-    badgeTextClass: "text-white",
-    badgeIconClass: "text-shop-accent"
-  }
+    overlay: "bg-gradient-to-r from-black/80 via-black/45 to-transparent",
+  },
+  {
+    kind: "photo",
+    image: "/assets/shopCarousel/chambre.png",
+    line1: "UNE CHAMBRE",
+    line2: "QUI TE RESSEMBLE",
+    text: "LED, posters et petites touches déco pour ton coin à toi.",
+    button: "Découvrir",
+    href: categoryHref("Déco & Chambre"),
+    overlay: "bg-gradient-to-r from-[#3b0a2a]/85 via-[#3b0a2a]/45 to-transparent",
+  },
 ];
 
 export default function ShopHeroCarousel() {
   const [current, setCurrent] = useState(0);
-
-  const nextSlide = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % SLIDE_DATA.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrent((prev) => (prev === 0 ? SLIDE_DATA.length - 1 : prev - 1));
-  }, []);
+  const [paused, setPaused] = useState(false);
+  const go = useCallback((i: number) => setCurrent((i + SLIDES.length) % SLIDES.length), []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      nextSlide();
-    }, 4500); 
-    return () => clearInterval(timer);
-  }, [nextSlide]);
+    if (paused) return;
+    const t = setInterval(() => setCurrent((c) => (c + 1) % SLIDES.length), 5000);
+    return () => clearInterval(t);
+  }, [paused]);
 
   return (
-    <div className="relative w-full h-[280px] md:h-[360px] overflow-hidden bg-shop-bg border-b border-shop-border selection:bg-shop-accent/30 group">
-      
-      {/* Les Slides */}
-      {SLIDE_DATA.map((slide, index) => {
-        const BadgeIcon = slide.badgeIcon;
-        const isActive = index === current;
-        const isImageLeft = slide.imagePosition === "left";
-
+    <div
+      className="relative w-full h-[320px] lg:h-[400px] overflow-hidden bg-shop-bg"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      role="region"
+      aria-roledescription="carrousel"
+      aria-label="À la une sur Talen Shop"
+    >
+      {SLIDES.map((s, i) => {
+        const active = i === current;
         return (
           <div
-            key={slide.id}
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-              isActive ? "opacity-100 z-10 scale-100" : "opacity-0 z-0 scale-105 pointer-events-none"
-            }`}
+            key={s.line1}
+            className={`absolute inset-0 transition-opacity duration-700 ${active ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"}`}
+            aria-hidden={!active}
           >
-            {/* ---------------------------------------------------------
-                LAYOUT TYPE "SPLIT" (Ajusté pour Mobile)
-            --------------------------------------------------------- */}
-            {(slide.type === "split") && (
-              <div className={`relative w-full h-full overflow-hidden ${slide.bgColor} ${slide.borderColor ? `border ${slide.borderColor}` : ''}`}>
-                
-                <div className="absolute inset-0 md:hidden opacity-30 blur-[2px]">
-                  <Image 
-                      src={slide.imageSrc || ""} 
-                      alt={slide.title}
-                      fill
-                      className="object-cover"
-                      sizes="100vw"
-                    />
-                </div>
-
-                <div className="relative z-20 max-w-7xl mx-auto h-full grid grid-cols-1 md:grid-cols-2 items-center px-8 md:px-16">
-                  
-                  {/* Partie Texte */}
-                  <div className={`flex flex-col items-center text-center md:items-start md:text-left ${slide.textColor} ${isImageLeft ? 'md:order-2 md:pl-10' : 'md:order-1'}`}>
-                    
-                    {/* Badge: adaptation conditionnelle si le texte est sombre (slide 3) */}
-                    <div className={`inline-flex items-center gap-1.5 md:gap-2 px-2.5 py-1 md:px-3 md:py-1 rounded-full mb-3 md:mb-4 backdrop-blur-sm ${slide.textColor === 'text-slate-800' ? 'bg-slate-200/50 border border-slate-300/50' : 'bg-black/10 border border-black/20'}`}>
-                      <BadgeIcon className="w-3 h-3 md:w-3.5 md:h-3.5 opacity-80" />
-                      <span className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest">{slide.badgeText}</span>
-                    </div>
-                    
-                    <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight leading-[1] md:leading-[0.95] mb-5 md:mb-6 max-w-[280px] md:max-w-md drop-shadow-sm md:drop-shadow-none">
-                      {slide.title}
-                    </h1>
-                    
-                    <Link href={slide.href} className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
-                      {slide.buttonText}
-                      <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-
-                  {/* Partie Image */}
-                  <div className={`hidden md:block relative h-full w-full ${isImageLeft ? 'md:order-1' : 'md:order-2'}`}>
-                    <Image 
-                      src={slide.imageSrc || ""} 
-                      alt={slide.title}
-                      fill
-                      className={`object-contain ${isImageLeft ? 'object-left-bottom p-0 scale-105 origin-bottom' : 'object-right-bottom p-4'}`}
-                      priority={index === 0}
-                      sizes="50vw"
-                    />
-                  </div>
-                </div>
+            {s.kind === "illustration" ? (
+              <div className={`absolute inset-0 ${s.bg} bg-dots`}>
+                {s.images.map((img) => (
+                  <Image
+                    key={img.src}
+                    src={img.src}
+                    alt=""
+                    width={700}
+                    height={700}
+                    priority={i === 0}
+                    className={`absolute object-contain drop-shadow-xl transition-transform duration-700 ${active ? "scale-100" : "scale-95"} ${img.className}`}
+                  />
+                ))}
               </div>
+            ) : (
+              <>
+                <Image src={s.image} alt="" fill priority={false} sizes="100vw" className="object-cover object-right" />
+                <div className={`absolute inset-0 ${s.overlay}`} />
+              </>
             )}
 
-            {/* ---------------------------------------------------------
-                LAYOUT TYPE "COVER" (Ajusté pour Mobile)
-            --------------------------------------------------------- */}
-            {slide.type === "cover" && (
-              <div className="relative w-full h-full overflow-hidden bg-shop-bg">
-                
-                <Image 
-                  src={slide.imageSrc || ""}
-                  alt={slide.title}
-                  fill
-                  className="object-cover object-[70%_50%] md:object-center"
-                  priority={true}
-                  sizes="100vw"
-                />
-
-                <div className={`absolute inset-0 ${slide.overlayClass}`}></div>
-
-                <div className="relative z-20 max-w-7xl mx-auto h-full flex flex-col justify-end md:justify-center px-8 md:px-16 pb-10 md:pb-0">
-                  <div className={`flex flex-col items-start text-left ${slide.textColor}`}>
-                    
-                    <div className={`inline-flex items-center gap-1.5 md:gap-2 px-2.5 py-1 md:px-3 md:py-1 rounded-full mb-3 md:mb-4 backdrop-blur-md ${slide.badgeClass}`}>
-                      <BadgeIcon className={`w-3 h-3 md:w-3.5 md:h-3.5 ${slide.badgeIconClass}`} />
-                      <span className={`text-[9px] md:text-[10px] font-bold uppercase tracking-widest ${slide.badgeTextClass}`}>{slide.badgeText}</span>
-                    </div>
-
-                    <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight leading-[1] mb-5 md:mb-6 max-w-[280px] md:max-w-[450px] drop-shadow-lg">
-                      {slide.title}
-                    </h1>
-                    
-                    <Link href={slide.href} className={`group flex items-center gap-1.5 md:gap-2 px-5 py-2.5 md:px-7 md:py-3 rounded-full font-bold shadow-lg shadow-black/20 transition-all active:scale-95 text-xs md:text-sm ${slide.btnColor}`}>
-                      {slide.buttonText}
-                      <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
+            {/* Texte */}
+            <div className="relative z-10 h-full max-w-7xl mx-auto px-6 lg:px-8 flex flex-col justify-center">
+              <div className="max-w-[54%]">
+                {s.kind === "illustration" ? (
+                  <h2 className="font-logo font-black leading-[0.92] tracking-tight">
+                    <span className={`title-sticker block text-[40px] lg:text-[64px] ${s.color1}`}>{s.line1}</span>
+                    <span className={`title-sticker block text-[46px] lg:text-[76px] ${s.color2}`}>{s.line2}</span>
+                  </h2>
+                ) : (
+                  <h2 className="font-logo font-black leading-[0.92] tracking-tight text-white drop-shadow-lg">
+                    <span className="block text-[40px] lg:text-[64px]">{s.line1}</span>
+                    <span className="block text-[40px] lg:text-[64px] text-webtoon-green">{s.line2}</span>
+                  </h2>
+                )}
+                <p className={`mt-4 max-w-md text-[15px] lg:text-lg font-semibold ${s.kind === "illustration" ? "text-[#2a1a12]" : "text-white/90"}`}>{s.text}</p>
+                <Link
+                  href={s.href}
+                  tabIndex={active ? 0 : -1}
+                  className={`mt-6 inline-flex items-center h-12 px-6 border-[3px] font-extrabold text-[15px] transition-colors ${
+                    s.kind === "illustration"
+                      ? "border-[#2a1a12] text-[#2a1a12] hover:bg-[#2a1a12] hover:text-white"
+                      : "border-white text-white hover:bg-white hover:text-black"
+                  }`}
+                >
+                  {s.button}
+                </Link>
               </div>
-            )}
-
+            </div>
           </div>
         );
       })}
 
-      {/* --- FLÈCHES DE NAVIGATION --- */}
-      <button 
-        onClick={prevSlide}
-        className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/30 border border-white/20 transition-all shadow-lg opacity-0 md:opacity-100 group-hover:scale-110 backdrop-blur-md"
-        aria-label="Slide précédent"
-      >
-        <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-      </button>
+      {/* Flèches rondes (en bas à droite, comme la boutique Webtoon) */}
+      <div className="absolute z-20 bottom-6 right-6 lg:right-[max(2rem,calc((100vw-80rem)/2+2rem))] flex gap-3">
+        <button onClick={() => go(current - 1)} aria-label="Image précédente" className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-white text-black shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        <button onClick={() => go(current + 1)} aria-label="Image suivante" className="w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-white text-black shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      </div>
 
-      <button 
-        onClick={nextSlide}
-        className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-30 w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/30 border border-white/20 transition-all shadow-lg opacity-0 md:opacity-100 group-hover:scale-110 backdrop-blur-md"
-        aria-label="Slide suivant"
-      >
-        <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-      </button>
-
-      {/* --- INDICATEURS (Liés au thème) --- */}
-      <div className="absolute bottom-3 md:bottom-5 left-1/2 -translate-x-1/2 flex gap-1.5 md:gap-2 z-30 bg-shop-bg/60 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur-sm border border-shop-border/50">
-        {SLIDE_DATA.map((_, idx) => (
+      {/* Indicateurs */}
+      <div className="absolute z-20 bottom-7 left-1/2 -translate-x-1/2 flex gap-1.5">
+        {SLIDES.map((s, i) => (
           <button
-            key={idx}
-            onClick={() => setCurrent(idx)}
-            className={`h-1 md:h-1.5 rounded-full transition-all duration-500 ${
-              idx === current ? "w-4 md:w-6 bg-shop-text" : "w-1.5 md:w-2 bg-shop-muted/40 hover:bg-shop-muted/80"
-            }`}
-            aria-label={`Aller au slide ${idx + 1}`}
+            key={s.line1}
+            onClick={() => go(i)}
+            aria-label={`Aller à l’image ${i + 1}`}
+            className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`}
           />
         ))}
       </div>
-
     </div>
   );
 }

@@ -364,7 +364,8 @@ router.post(
     const wanted = new Map<string, number>();
     for (const it of d.items) wanted.set(it.slug, Math.min(99, (wanted.get(it.slug) ?? 0) + it.quantity));
     const products = await prisma.product.findMany({ where: { slug: { in: [...wanted.keys()] }, isPublished: true } });
-    const missing = [...wanted.keys()].filter((slug) => !products.find((p) => p.slug === slug && p.inStock));
+    // Les produits vendus par WhatsApp (snacks, fait maison) ne passent jamais par le panier
+    const missing = [...wanted.keys()].filter((slug) => !products.find((p) => p.slug === slug && p.inStock && !p.sellerWhatsapp));
     if (missing.length) {
       throw new AppError(409, 'Un produit de votre panier n’est plus disponible. Retirez-le puis réessayez.', 'PRODUCT_UNAVAILABLE', { items: missing.join(',') });
     }

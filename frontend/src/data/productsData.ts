@@ -30,6 +30,10 @@ export interface Product {
   highlights?: string[];     // Points forts affichés près du prix
   specs?: [string, string][]; // Caractéristiques techniques : [libellé, valeur]
   warranty?: string;         // Garantie
+  // --- Vente directe par WhatsApp (snacks, boissons, fait maison) ---
+  sellerName?: string;       // Prénom de la vendeuse
+  sellerWhatsapp?: string;   // Numéro avec indicatif (chiffres) : le produit ne passe pas par le panier
+  unit?: string;             // « le lot de 4 », « la bouteille de 50 cl »
   // --- Sections de la page boutique (gérées dans l'admin) ---
   inTrending?: boolean;      // « Nouveautés & Tendances »
   inSelection?: boolean;     // « Notre Sélection »
@@ -224,4 +228,15 @@ export const FREE_DELIVERY_FROM = 50000; // Livraison offerte à partir de ce mo
 /** Lien vers la page d'un produit */
 export function productHref(p: Pick<Product, "id">): string {
   return `/shop/produit/${p.id}`;
+}
+
+/** Produit vendu directement par WhatsApp (pas de panier) */
+export const isWhatsappProduct = (p: Pick<Product, "sellerWhatsapp">) => !!p.sellerWhatsapp;
+
+/** Lien WhatsApp vers la vendeuse, avec la commande déjà écrite */
+export function whatsappOrderLink(p: Product, qty = 1): string {
+  const hello = p.sellerName ? `Bonjour ${p.sellerName}` : "Bonjour";
+  const what = `${qty > 1 ? `${qty} × ` : ""}${p.name}${p.unit ? ` (${p.unit})` : ""}`;
+  const text = `${hello}, je voudrais commander : ${what} à ${formatPrice(p.price * qty)}. Je vous ai trouvée sur Talen Shop.`;
+  return `https://wa.me/${p.sellerWhatsapp}?text=${encodeURIComponent(text)}`;
 }

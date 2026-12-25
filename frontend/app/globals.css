@@ -11,20 +11,21 @@
   }
 
   /* =========================================
-     THÈME SPÉCIFIQUE POUR LE SHOP (Dark Fintech)
+     THÈME DE TALEN SHOP (inspiré de la boutique Webtoon)
+     Gris charbon neutre (#222), surfaces un cran plus claires, vert Talen en accent.
   ========================================= */
   .shop-theme {
-    --shop-bg: #020617;         
-    --shop-surface: #0f172a;    
-    --shop-card: #1e293b;       
+    --shop-bg: #222222;
+    --shop-surface: #2b2b2b;
+    --shop-card: #353535;
 
-    --shop-accent: #10b981;       
-    --shop-accent-hover: #34d399; 
-    --shop-accent-glow: rgba(16, 185, 129, 0.15); 
+    --shop-accent: #00b956;
+    --shop-accent-hover: #00dc64;
+    --shop-accent-glow: rgba(0, 220, 100, 0.15);
 
-    --shop-text: #f8fafc;       
-    --shop-muted: #94a3b8;      
-    --shop-border: #1e293b;     
+    --shop-text: #f5f5f5;
+    --shop-muted: #a3a3a3;
+    --shop-border: #3a3a3a;
   }
 
   /* =========================================
@@ -54,13 +55,33 @@
    Une seule classe à modifier pour changer le fond partout :
    Nouveautés & Tendances, Notre Sélection, catalogue, fiche produit,
    panier, recherche, récapitulatif de commande.
-   Image optimisée : public/assets/product-bg.webp (original : fontProduct.png)
+   (Ancien fond en tissu : public/assets/product-bg.webp, gardé pour mémoire.)
 ========================================= */
 @layer components {
-  /* Fond derrière les produits : « gris perle » de la même famille que les gris bleutés de la
-     boutique (palette slate). Moins éblouissant qu'un blanc pur sur fond sombre, mais tout aussi
-     propre : le produit ressort, comme sur les grandes boutiques en ligne. */
+  /* Titres « autocollant » des bannières (comme la boutique Webtoon) : contour blanc + petite ombre */
+  .title-sticker {
+    text-shadow:
+      3px 0 0 #fff, -3px 0 0 #fff, 0 3px 0 #fff, 0 -3px 0 #fff,
+      2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+      0 6px 0 rgba(0, 0, 0, 0.12);
+  }
+  @media (min-width: 768px) {
+    .title-sticker {
+      text-shadow:
+        5px 0 0 #fff, -5px 0 0 #fff, 0 5px 0 #fff, 0 -5px 0 #fff,
+        4px 4px 0 #fff, -4px -4px 0 #fff, 4px -4px 0 #fff, -4px 4px 0 #fff,
+        0 9px 0 rgba(0, 0, 0, 0.12);
+    }
+  }
+  /* Fond à pois des bannières */
+  .bg-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 18%, transparent 19%);
+    background-size: 26px 26px;
+  }
+
+  /* Fond derrière les produits : gris clair neutre, comme les photos de la boutique Webtoon.
+     Il s'accorde avec le gris charbon de la boutique sans éblouir comme un blanc pur. */
   .bg-product-stage {
-    background: radial-gradient(120% 95% at 50% 30%, #f8fafc 0%, #e8edf3 55%, #d5dde7 100%);
+    background: radial-gradient(120% 95% at 50% 30%, #fafafa 0%, #efefef 55%, #e2e2e2 100%);
   }
 }

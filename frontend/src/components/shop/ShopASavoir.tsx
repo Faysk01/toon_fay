@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ShopRow from "@/components/shop/ShopRow";
-import { ArrowRight, Newspaper, Plus } from "lucide-react";
+import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
+import { ArrowRight, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
 
@@ -18,27 +19,7 @@ export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
   return (
     <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 border-t border-shop-border mt-8">
       
-      {/* --- EN-TÊTE --- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          {/* Icône Journal/Actu liée au thème */}
-          <div className="w-8 h-8 rounded-full bg-shop-accent/10 flex items-center justify-center border border-shop-accent/20">
-            <Newspaper className="w-4 h-4 text-shop-accent" />
-          </div>
-          <h2 className="text-2xl font-black text-shop-text tracking-tight">
-            À Savoir
-          </h2>
-        </div>
-        
-        {/* Bouton Voir tout en haut */}
-        <Link 
-          href="#" 
-          className="group flex items-center gap-2 px-4 py-2 rounded-full bg-shop-surface border border-shop-border text-xs font-semibold text-shop-text hover:bg-slate-800 hover:border-shop-accent/50 transition-colors w-fit shrink-0"
-        >
-          Toutes les actualités
-          <ArrowRight className="w-3.5 h-3.5 text-shop-muted group-hover:text-shop-accent transition-all" />
-        </Link>
-      </div>
+      <ShopSectionHeader title="À savoir" subtitle="L’actualité près de chez vous" />
 
       {/* --- CARTES RECTANGULAIRES SCROLLABLES --- */}
       <ShopRow label="À savoir" gap="gap-5">
@@ -61,14 +42,14 @@ export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
             />
 
             {/* 2. DÉGRADÉ DE BASE (Pour toujours lire le texte) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent z-10 opacity-90 transition-opacity duration-500 group-hover:opacity-100"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/50 to-transparent z-10 opacity-90 transition-opacity duration-500 group-hover:opacity-100"></div>
 
             {/* 3. TEXTE DE LA CARTE (Glisse vers le haut au survol) */}
             <div className="absolute bottom-0 left-0 w-full p-5 z-20 flex flex-col justify-end transition-transform duration-500 ease-out group-hover:-translate-y-14">
               <h3 className="text-lg md:text-xl font-black text-white mb-2 line-clamp-2 leading-tight drop-shadow-md">
                 {article.title}
               </h3>
-              <p className="text-xs md:text-sm font-medium text-slate-300 line-clamp-2 drop-shadow-sm">
+              <p className="text-xs md:text-sm font-medium text-neutral-300 line-clamp-2 drop-shadow-sm">
                 {article.description}
               </p>
             </div>

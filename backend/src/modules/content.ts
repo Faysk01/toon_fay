@@ -13,6 +13,7 @@ export const GENRES = ['Romance', 'Action', 'Fantaisie', 'Drame', 'Comédie', 'H
 /** Catégories de Talen Shop, pensées pour un public jeune (l'ordre est celui du catalogue) */
 export const PRODUCT_CATEGORIES = [
   'Électronique',
+  'Snacks & Boissons',
   'Jeux & Fun',
   'Manga & BD',
   'Goodies Talen',
@@ -88,6 +89,9 @@ export const publicSeriesSelect = {
 /** Champs d'un produit envoyés au site public */
 export const publicProductSelect = {
   slug: true,
+  sellerName: true,
+  sellerWhatsapp: true,
+  unit: true,
   name: true,
   description: true,
   price: true,

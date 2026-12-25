@@ -89,6 +89,17 @@ const productSchema = z.object({
   highlights: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
   specs: z.array(z.tuple([z.string().trim().min(1).max(60), z.string().trim().min(1).max(120)])).max(20).default([]),
   warranty: z.string().trim().max(60).nullable().optional(),
+  // Vente par WhatsApp (snacks, fait maison) : numéro avec indicatif, chiffres seulement
+  sellerName: z.string().trim().max(60).nullable().optional(),
+  sellerWhatsapp: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s+()-]/g, ''))
+    .refine((v) => v === '' || /^\d{8,15}$/.test(v), 'Numéro WhatsApp : indicatif + numéro, ex. 22670000000')
+    .transform((v) => v || null)
+    .nullable()
+    .optional(),
+  unit: z.string().trim().max(40).nullable().optional(),
   inStock: z.boolean().default(true),
   isPublished: z.boolean().default(true),
   inTrending: z.boolean().default(false),

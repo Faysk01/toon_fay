@@ -209,6 +209,9 @@ type ApiProduct = {
   inStock: boolean;
   inTrending: boolean;
   inSelection: boolean;
+  sellerName?: string | null;
+  sellerWhatsapp?: string | null;
+  unit?: string | null;
 };
 
 const formatNumber = (n: number) => new Intl.NumberFormat("fr-FR").format(n).replace(/\u202f|\u00a0/g, " ");
@@ -230,6 +233,9 @@ const toProduct = (p: ApiProduct): Product => ({
   inStock: p.inStock,
   inTrending: p.inTrending,
   inSelection: p.inSelection,
+  sellerName: p.sellerName ?? undefined,
+  sellerWhatsapp: p.sellerWhatsapp ?? undefined,
+  unit: p.unit ?? undefined,
 });
 
 /** « Sony PlayStation 5 » → « sony-playstation-5 » (même règle que le backend) */

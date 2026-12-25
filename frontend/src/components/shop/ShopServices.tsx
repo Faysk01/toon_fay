@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ShopRow from "@/components/shop/ShopRow";
+import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
 import { ArrowRight } from "lucide-react";
 
 import type { CollectionTheme, ShopCollection } from "@/lib/catalog";
@@ -36,9 +37,9 @@ export const COLLECTION_THEMES: Record<CollectionTheme, { title: string; desc: s
     glow: "hover:shadow-shop-accent/30",
   },
   CLAIR: {
-    title: "text-slate-900",
-    desc: "text-slate-700",
-    btn: "bg-slate-900 text-white group-hover:bg-slate-800",
+    title: "text-neutral-900",
+    desc: "text-neutral-700",
+    btn: "bg-neutral-900 text-white group-hover:bg-neutral-800",
     overlay: "bg-gradient-to-t from-white/90 via-white/50 to-transparent",
     glow: "hover:shadow-white/10",
   },
@@ -81,17 +82,7 @@ export default function ShopServices({ collections }: { collections: ShopCollect
 
   return (
     <section className="w-full max-w-7xl mx-auto px-6 py-10 md:py-20 relative z-10">
-      {/* --- EN-TÊTE --- */}
-      <div className="flex items-center justify-between gap-4 mb-6 md:mb-8">
-        <h2 className="text-2xl font-black text-shop-text tracking-tight">Nos univers</h2>
-        <Link
-          href="/shop/univers"
-          className="group flex items-center gap-2 px-5 py-2.5 rounded-full bg-shop-surface border border-shop-border text-sm font-semibold text-shop-text hover:bg-shop-card hover:border-shop-accent/50 transition-colors w-fit shadow-md"
-        >
-          Tout voir
-          <ArrowRight className="w-4 h-4 text-shop-muted group-hover:text-shop-accent group-hover:translate-x-1 transition-all" />
-        </Link>
-      </div>
+      <ShopSectionHeader title="Nos univers" href="/shop/univers" subtitle="Beauté, déco, cadeaux… des boutiques dans la boutique" />
 
       {/* --- CARTES SCROLLABLES --- */}
       <ShopRow label="Nos univers" gap="gap-5 md:gap-6">

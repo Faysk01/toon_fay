@@ -6,6 +6,7 @@
 
 import {
   BookOpen,
+  Croissant,
   Flower2,
   Gamepad2,
   Lamp,
@@ -27,7 +28,8 @@ export interface ShopCategory {
 }
 
 export const SHOP_CATEGORIES: ShopCategory[] = [
-  { name: "Électronique", tagline: "Téléphones, ordis, casques, enceintes", icon: Smartphone, gradient: "from-sky-500 to-indigo-600", accent: "text-sky-500" },
+  { name: "Électronique", tagline: "Téléphones, ordis, casques, enceintes", icon: Smartphone, gradient: "from-sky-500 to-indigo-600", accent: "text-sky-400" },
+  { name: "Snacks & Boissons", tagline: "Croissants, crêpes, jus maison", icon: Croissant, gradient: "from-amber-300 to-orange-500", accent: "text-amber-400" },
   { name: "Jeux & Fun", tagline: "Consoles, jeux et gadgets", icon: Gamepad2, gradient: "from-lime-400 to-emerald-600", accent: "text-lime-400" },
   { name: "Manga & BD", tagline: "Tes séries en vrai papier", icon: BookOpen, gradient: "from-amber-400 to-orange-600", accent: "text-amber-400" },
   { name: "Goodies Talen", tagline: "Figurines, posters, stickers", icon: Sparkles, gradient: "from-emerald-400 to-teal-600", accent: "text-emerald-400" },

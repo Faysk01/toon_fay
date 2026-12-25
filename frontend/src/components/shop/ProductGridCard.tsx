@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, Plus, Truck } from "lucide-react";
-import { Product, formatPrice, productHref, FREE_DELIVERY_FROM } from "@/data/productsData";
+import { Product, formatPrice, productHref, FREE_DELIVERY_FROM, isWhatsappProduct, whatsappOrderLink } from "@/data/productsData";
+import WhatsAppIcon from "@/components/support/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
 import { categoryMeta } from "@/lib/shop-categories";
 
@@ -28,7 +29,9 @@ export default function ProductGridCard({
   const [added, setAdded] = useState(false);
   const isBook = product.type === "book";
   const cat = categoryMeta(product.category);
-  const freeDelivery = product.price >= FREE_DELIVERY_FROM;
+  // Snacks & fait maison : commande directe à la vendeuse par WhatsApp (pas de panier)
+  const viaWhatsapp = isWhatsappProduct(product);
+  const freeDelivery = !viaWhatsapp && product.price >= FREE_DELIVERY_FROM;
 
   const add = () => {
     addItem(product);
@@ -64,13 +67,26 @@ export default function ProductGridCard({
           )
         )}
 
+        {/* Commande WhatsApp (snacks, fait maison) */}
+        {product.inStock && viaWhatsapp && (
+          <a
+            href={whatsappOrderLink(product)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Commander ${product.name} sur WhatsApp`}
+            className="absolute z-40 bottom-2.5 right-2.5 h-10 pl-2.5 pr-3 rounded-full bg-[#25D366] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg hover:brightness-95 active:scale-95 transition"
+          >
+            <WhatsAppIcon className="w-5 h-5" /> Commander
+          </a>
+        )}
+
         {/* Ajout rapide au panier */}
-        {product.inStock && (
+        {product.inStock && !viaWhatsapp && (
           <button
             onClick={add}
             aria-label={`Ajouter ${product.name} au panier`}
             className={`absolute z-40 bottom-2.5 right-2.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-90 ${
-              added ? "bg-shop-accent text-white" : "bg-slate-900 text-white hover:bg-shop-accent md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:focus-visible:opacity-100"
+              added ? "bg-shop-accent text-white" : "bg-neutral-900 text-white hover:bg-shop-accent md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:focus-visible:opacity-100"
             }`}
           >
             {added ? <Check className="w-5 h-5" strokeWidth={3} /> : <Plus className="w-5 h-5" strokeWidth={2.5} />}
@@ -80,11 +96,19 @@ export default function ProductGridCard({
 
       {/* TEXTES */}
       <div className="pt-3 px-0.5 flex flex-col flex-1">
-        <span className={`text-[11px] font-bold truncate ${cat.accent}`}>{isBook ? product.author : product.brand || cat.name}</span>
+        <span className={`text-[11px] font-bold truncate ${cat.accent}`}>
+          {isBook ? product.author : viaWhatsapp ? (product.sellerName ? `Fait par ${product.sellerName}` : "Fait maison") : product.brand || cat.name}
+        </span>
         <h3 className="mt-0.5 text-[14px] sm:text-[15px] font-semibold text-shop-text leading-snug line-clamp-2 group-hover:underline decoration-shop-accent underline-offset-2">
           {product.name}
         </h3>
+        {product.unit && <p className="text-[12px] text-shop-muted">{product.unit}</p>}
         <p className="mt-1.5 text-[15px] sm:text-base font-black text-shop-text">{formatPrice(product.price)}</p>
+        {viaWhatsapp && product.inStock && (
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#25D366]">
+            <WhatsAppIcon className="w-3.5 h-3.5" /> Commande sur WhatsApp
+          </p>
+        )}
         {freeDelivery && product.inStock && (
           <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-shop-accent">
             <Truck className="w-3.5 h-3.5" /> Livraison offerte

@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import ShopRow from "@/components/shop/ShopRow";
-import { ArrowRight, CalendarDays, Plus } from "lucide-react";
+import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
+import { ArrowRight, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
 
@@ -25,18 +26,7 @@ export default function ShopAlaUne({ posts }: { posts: ShopPost[] }) {
   return (
     <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 border-t border-shop-border mt-8">
       
-      {/* --- EN-TÊTE --- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          {/* Icône Calendrier avec la couleur Fintech */}
-          <div className="w-8 h-8 rounded-full bg-shop-accent/10 flex items-center justify-center border border-shop-accent/20">
-            <CalendarDays className="w-4 h-4 text-shop-accent" />
-          </div>
-          <h2 className="text-2xl font-black text-shop-text tracking-tight">
-            Événements à la Une
-          </h2>
-        </div>
-      </div>
+      <ShopSectionHeader title="Événements à la une" subtitle="Les rendez-vous à ne pas manquer" />
 
       {/* --- CARTES CAROUSEL SCROLLABLES --- */}
       <ShopRow label="Événements à la une" gap="gap-5 md:gap-6">

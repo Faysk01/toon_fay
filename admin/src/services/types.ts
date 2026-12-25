@@ -36,6 +36,7 @@ export type Post = {
 export type Product = {
   id: string; slug: string; name: string; description: string; price: number; category: string; brand: string | null; tag: string | null;
   imageUrl: string; imagePublicId: string | null; highlights: string[]; specs: [string, string][]; warranty: string | null;
+  sellerName: string | null; sellerWhatsapp: string | null; unit: string | null;
   inStock: boolean; isPublished: boolean; inTrending: boolean; inSelection: boolean; position: number; createdAt: string;
 };
 

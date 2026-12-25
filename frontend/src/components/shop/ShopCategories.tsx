@@ -3,11 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, LayoutGrid } from "lucide-react";
+
 
 import type { Product } from "@/data/productsData";
 import { SHOP_CATEGORIES, categoryHref, normalizeCategory } from "@/lib/shop-categories";
 import ShopRow from "@/components/shop/ShopRow";
+import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
 
 // ==============================================================================
 // « EXPLORER LE CATALOGUE » : une tuile colorée par catégorie (Électronique, Jeux & Fun,
@@ -52,22 +53,7 @@ export default function ShopCategories({ products }: { products: Product[] }) {
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
-      <div className="flex items-end justify-between gap-4 mb-5 md:mb-7">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center border text-sky-400 bg-sky-500/10 border-sky-500/20">
-            <LayoutGrid className="w-4 h-4" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-lg md:text-2xl font-black text-shop-text tracking-tight leading-tight">Explorer le catalogue</h2>
-            <p className="text-xs md:text-sm text-shop-muted truncate">Trouve ton bonheur par catégorie</p>
-          </div>
-        </div>
-        <Link href="/shop/catalogue" className="group shrink-0 inline-flex items-center gap-1.5 text-sm font-bold text-shop-muted hover:text-shop-accent transition-colors">
-          <span className="md:hidden">Tout voir</span>
-          <span className="hidden md:inline">Tout le catalogue</span>
-          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
+      <ShopSectionHeader title="Explorer le catalogue" subtitle="Trouve ton bonheur par catégorie" href="/shop/catalogue" linkLabel="Tout le catalogue" />
 
       {/* Téléphone : rangée */}
       <div className="md:hidden">
@@ -76,7 +62,7 @@ export default function ShopCategories({ products }: { products: Product[] }) {
         </ShopRow>
       </div>
       {/* Ordinateur : grille */}
-      <div className="hidden md:grid grid-cols-4 gap-4">{tiles.map((t) => tile(t, "h-48"))}</div>
+      <div className="hidden md:grid grid-cols-3 lg:grid-cols-5 gap-4">{tiles.map((t) => tile(t, "h-48"))}</div>
     </section>
   );
 }

@@ -308,6 +308,9 @@ function ProductForm({ product, options, onClose, onSaved }: { product: Product 
     isPublished: product?.isPublished ?? true,
     inTrending: product?.inTrending ?? false,
     inSelection: product?.inSelection ?? false,
+    sellerName: product?.sellerName ?? '',
+    sellerWhatsapp: product?.sellerWhatsapp ?? '',
+    unit: product?.unit ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -323,6 +326,9 @@ function ProductForm({ product, options, onClose, onSaved }: { product: Product 
       brand: f.brand.trim() || null,
       tag: f.tag.trim() || null,
       warranty: f.warranty.trim() || null,
+      sellerName: f.sellerName.trim() || null,
+      sellerWhatsapp: f.sellerWhatsapp.trim() || null,
+      unit: f.unit.trim() || null,
       highlights: f.highlights.map((h) => h.trim()).filter(Boolean),
       specs: f.specs.map(([k, v]) => [k.trim(), v.trim()]).filter(([k, v]) => k && v),
       imageUrl: img.url,
@@ -366,6 +372,15 @@ function ProductForm({ product, options, onClose, onSaved }: { product: Product 
         <div className="field full"><span>Points forts (affichés près du prix)</span><ListEditor items={f.highlights} onChange={(highlights) => setF({ ...f, highlights })} placeholder="Ex. Jeux en 4K avec ray tracing" /></div>
         <div className="field full"><span>Caractéristiques</span><SpecsEditor specs={f.specs} onChange={(specs) => setF({ ...f, specs })} /></div>
         <label className="field"><span>Garantie</span><input value={f.warranty} onChange={(e) => setF({ ...f, warranty: e.target.value })} /></label>
+        <label className="field"><span>Unité vendue</span><input value={f.unit} maxLength={40} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="Ex. le lot de 4, la bouteille de 50 cl" /></label>
+        <div className="field full">
+          <span>Vente par WhatsApp (snacks, boissons, fait maison)</span>
+          <div className="form-grid" style={{ marginTop: 4 }}>
+            <label className="field"><span>Prénom de la vendeuse</span><input value={f.sellerName} maxLength={60} onChange={(e) => setF({ ...f, sellerName: e.target.value })} placeholder="Ex. Awa" /></label>
+            <label className="field"><span>Son numéro WhatsApp</span><input value={f.sellerWhatsapp} inputMode="tel" onChange={(e) => setF({ ...f, sellerWhatsapp: e.target.value })} placeholder="Ex. +226 70 00 00 00" /></label>
+          </div>
+          <small className="field-hint">Avec un numéro, le produit ne passe pas par le panier : le client touche « Commander » et écrit directement à la vendeuse, avec sa commande déjà écrite. Laissez vide pour un produit normal.</small>
+        </div>
         <div className="field"><span>Affichage</span>
           <label className="check"><input type="checkbox" checked={f.isPublished} onChange={(e) => setF({ ...f, isPublished: e.target.checked })} /> Visible dans la boutique</label>
           <label className="check"><input type="checkbox" checked={f.inStock} onChange={(e) => setF({ ...f, inStock: e.target.checked })} /> En stock</label>
