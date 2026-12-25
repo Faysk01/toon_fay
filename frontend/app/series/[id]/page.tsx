@@ -4,9 +4,10 @@ import Link from "next/link";
 import { ArrowLeft, Play, Heart } from "lucide-react";
 
 import SeriesEpisodes, { type SeriesEpisodeRow } from "@/components/SeriesEpisodes";
+import SeriesLikesTotal from "@/components/SeriesLikesTotal";
 import SubscribeButton from "@/components/SubscribeButton";
 import { getSeriesPage } from "@/lib/catalog";
-import { formatLikes, isRecent, shortDate } from "@/lib/format";
+import { isRecent, shortDate } from "@/lib/format";
 import { BADGES } from "@/lib/badges";
 
 // La série et ses épisodes viennent de l'admin ; la page est mise en cache puis rafraîchie après chaque publication
@@ -105,7 +106,7 @@ export default async function SeriesDetailsPage({
               {series.genres[0] && <span className="text-slate-300">{series.genres[0]}</span>}
               <span className="inline-flex items-center gap-1.5 font-semibold text-webtoon-green">
                 <Heart className="w-4 h-4 fill-current" strokeWidth={0} />
-                {formatLikes(series.likes)}
+                <SeriesLikesTotal seriesId={series.id} initial={series.likes} />
               </span>
             </p>
 
@@ -139,7 +140,7 @@ export default async function SeriesDetailsPage({
 
       {/* --- LISTE DES ÉPISODES (style Webtoon) --- */}
       <div className="max-w-5xl mx-auto px-4 md:px-6 mt-8 md:mt-12">
-        <SeriesEpisodes episodes={episodes} />
+        <SeriesEpisodes seriesId={series.id} episodes={episodes} />
       </div>
     </main>
   );

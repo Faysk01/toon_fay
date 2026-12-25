@@ -4,46 +4,27 @@ import React, { useEffect, useState } from "react";
 import { Heart } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
-import { apiFetch, ApiError, errorMessage, isNoBackend } from "@/lib/client-api";
+import { apiFetch, ApiError, errorMessage } from "@/lib/client-api";
 import { formatLikes } from "@/lib/format";
+import { notifyLikesChanged } from "@/lib/series-likes";
 
 // =======================================================================
 // BOUTON « J'AIME » D'UN ÉPISODE (comme Webtoon : un cœur + le compteur)
 // - Il faut un compte lecteur pour aimer (sinon la fenêtre de connexion s'ouvre)
 // - Un lecteur compte une seule fois par épisode ; un 2e clic retire le « J'aime »
-// - Sans backend (site seul), les « J'aime » restent sur cet appareil
+// - Chaque « J'aime » est enregistré sur le serveur (jamais seulement dans le navigateur)
 // =======================================================================
-
-const LOCAL_KEY = "toon_likes_v1";
-
-function readLocal(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "[]") as string[];
-  } catch {
-    return [];
-  }
-}
-
-function writeLocal(keys: string[]) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(keys));
-  } catch {
-    /* stockage indisponible : tant pis */
-  }
-}
 
 type LikeState = { liked: boolean; likesCount: number };
 
 export default function LikeButton({ seriesId, number, initialCount }: { seriesId: string; number: number; initialCount: number }) {
   const { user, ready, openAuth } = useAuth();
   const [state, setState] = useState<LikeState>({ liked: false, likesCount: initialCount });
-  const [local, setLocal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pop, setPop] = useState(false);
 
   const path = `/public/series/${encodeURIComponent(seriesId)}/episodes/${number}/like`;
-  const localId = `${seriesId}/${number}`;
 
   // Compteur à jour + « déjà aimé ? » (la page elle-même est en cache)
   useEffect(() => {
@@ -53,16 +34,11 @@ export default function LikeButton({ seriesId, number, initialCount }: { seriesI
       .then((r) => {
         if (!cancelled) setState(r);
       })
-      .catch((e) => {
-        if (cancelled || !isNoBackend(e)) return;
-        setLocal(true);
-        const liked = readLocal().includes(localId);
-        setState({ liked, likesCount: initialCount + (liked ? 1 : 0) });
-      });
+      .catch(() => undefined); // serveur injoignable : on garde le compteur de la page
     return () => {
       cancelled = true;
     };
-  }, [path, ready, user, localId, initialCount]);
+  }, [path, ready, user]);
 
   const toggle = async () => {
     if (busy) return;
@@ -77,15 +53,10 @@ export default function LikeButton({ seriesId, number, initialCount }: { seriesI
       setTimeout(() => setPop(false), 350);
     }
 
-    if (local) {
-      const keys = readLocal().filter((k) => k !== localId);
-      writeLocal(next ? [...keys, localId] : keys);
-      return;
-    }
-
     setBusy(true);
     try {
       setState(await apiFetch<LikeState>(path, { method: next ? "PUT" : "DELETE" }));
+      notifyLikesChanged(seriesId);
     } catch (e) {
       setState(before);
       if (e instanceof ApiError && e.status === 401) openAuth("signin");

@@ -6,10 +6,12 @@ import Link from "next/link";
 import { Heart, Lock } from "lucide-react";
 
 import { formatLikes } from "@/lib/format";
+import { useSeriesLikes } from "@/lib/series-likes";
 
 // =======================================================================
 // LISTE DES ÉPISODES D'UNE SÉRIE — style Webtoon
 // vignette · titre (+ UP si sorti cette semaine) · date · ♡ j'aime · #numéro
+// Les « J'aime » sont relus au serveur (la page est en cache) ; cœur vert = déjà aimé
 // Tri : « Plus récents » ou « Depuis l'ép. 1 »
 // =======================================================================
 
@@ -26,8 +28,11 @@ export interface SeriesEpisodeRow {
   members: boolean;
 }
 
-export default function SeriesEpisodes({ episodes }: { episodes: SeriesEpisodeRow[] }) {
+export default function SeriesEpisodes({ seriesId, episodes: initial }: { seriesId: string; episodes: SeriesEpisodeRow[] }) {
   const [order, setOrder] = useState<"newest" | "first">("newest");
+  const live = useSeriesLikes(seriesId);
+  const likedSet = new Set(live?.liked ?? []);
+  const episodes = live ? initial.map((ep) => ({ ...ep, likes: live.counts[ep.number] ?? ep.likes })) : initial;
   // Les épisodes arrivent du plus récent au plus ancien
   const list = order === "newest" ? episodes : [...episodes].reverse();
 
@@ -90,16 +95,19 @@ export default function SeriesEpisodes({ episodes }: { episodes: SeriesEpisodeRo
                 </p>
                 <p className="md:hidden mt-1 flex items-center gap-2 text-[13px] text-slate-500">
                   {ep.date && <span>{ep.date}</span>}
-                  <span className="inline-flex items-center gap-1">
-                    <Heart className="w-3.5 h-3.5" /> {formatLikes(ep.likes)}
+                  <span className={`inline-flex items-center gap-1 ${likedSet.has(ep.number) ? "text-webtoon-green-dark font-semibold" : ""}`}>
+                    <Heart className={`w-3.5 h-3.5 ${likedSet.has(ep.number) ? "fill-current" : ""}`} /> {formatLikes(ep.likes)}
                   </span>
                 </p>
               </div>
 
               {/* Colonnes ordinateur */}
               <span className="hidden md:block w-36 text-right text-lg text-slate-500 shrink-0">{ep.date}</span>
-              <span className="hidden md:inline-flex w-28 items-center justify-end gap-1.5 text-lg text-slate-500 shrink-0">
-                <Heart className="w-5 h-5" /> {formatLikes(ep.likes)}
+              <span
+                className={`hidden md:inline-flex w-28 items-center justify-end gap-1.5 text-lg shrink-0 ${likedSet.has(ep.number) ? "text-webtoon-green-dark font-semibold" : "text-slate-500"}`}
+                title={likedSet.has(ep.number) ? "Vous aimez cet épisode" : undefined}
+              >
+                <Heart className={`w-5 h-5 ${likedSet.has(ep.number) ? "fill-current" : ""}`} /> {formatLikes(ep.likes)}
               </span>
               <span className="w-12 md:w-16 pr-1 text-right text-[15px] md:text-lg text-slate-800 shrink-0">#{ep.number}</span>
             </Link>

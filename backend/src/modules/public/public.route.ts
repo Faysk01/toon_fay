@@ -189,6 +189,34 @@ async function findPublishedEpisode(req: Request) {
   return episode;
 }
 
+/**
+ * « J'aime » à jour de toute une série : total, compteur par épisode, et épisodes déjà aimés
+ * par le lecteur connecté. Non mis en cache : la page de la série, elle, l'est (ISR).
+ */
+router.get(
+  '/series/:slug/likes',
+  optionalUser,
+  h(async (req: Request, res: Response) => {
+    const episodes = await prisma.episode.findMany({
+      where: { status: PUBLISHED, series: { slug: String(req.params.slug), status: PUBLISHED } },
+      select: { id: true, number: true, likesCount: true },
+    });
+    const likedRows = req.user && episodes.length
+      ? await prisma.episodeLike.findMany({ where: { userId: req.user.id, episodeId: { in: episodes.map((e) => e.id) } }, select: { episodeId: true } })
+      : [];
+    const likedIds = new Set(likedRows.map((l) => l.episodeId));
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      success: true,
+      data: {
+        total: episodes.reduce((sum, e) => sum + e.likesCount, 0),
+        counts: Object.fromEntries(episodes.map((e) => [e.number, e.likesCount])),
+        liked: episodes.filter((e) => likedIds.has(e.id)).map((e) => e.number),
+      },
+    });
+  }),
+);
+
 /** Nombre de « J'aime » à jour + si le lecteur connecté a déjà aimé (non mis en cache) */
 router.get(
   '/series/:slug/episodes/:number/like',
