@@ -6,7 +6,7 @@ import { deleteImage } from '../../lib/cloudinary';
 import { refreshPublicSite } from '../../lib/revalidate';
 import { AppError } from '../../utils/app-error';
 import { imageUrl, publicId, slugify, slugRule } from '../content';
-import { audit, paged, paging, str } from './admin.middleware';
+import { audit, paged, paging, str, sentOnly } from './admin.middleware';
 
 /* =================================================================
    Boutique : annonces, produits, commandes — et lecteurs inscrits
@@ -22,16 +22,67 @@ const linkRule = z
   .nullable()
   .optional();
 
+const dateRule = z
+  .string()
+  .trim()
+  .refine((v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Date invalide (AAAA-MM-JJ)')
+  .nullable()
+  .optional();
+const sourceRule = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === '' || /^https:\/\//.test(v), 'Lien de la source invalide : commencez par https://')
+  .nullable()
+  .optional();
+const optText = (max: number) => z.string().trim().max(max).nullable().optional();
+
 const postSchema = z.object({
   kind: z.enum(['A_LA_UNE', 'A_SAVOIR']),
-  title: z.string().trim().min(2, 'Titre requis').max(120),
-  description: z.string().trim().max(400).nullable().optional(),
+  title: z.string().trim().min(2, 'Titre requis').max(140),
+  description: optText(400),
+  body: optText(20000),
+  category: optText(40),
+  slug: slugRule.optional().or(z.literal('')),
   imageUrl,
   imagePublicId: publicId,
-  buttonText: z.string().trim().max(40).nullable().optional(),
+  buttonText: optText(40),
   linkUrl: linkRule,
-  status: z.enum(['BROUILLON', 'PUBLIE']).default('PUBLIE'),
+  eventDate: dateRule,
+  eventEndDate: dateRule,
+  eventTime: optText(60),
+  location: optText(120),
+  sourceName: optText(80),
+  sourceUrl: sourceRule,
+  publishedAt: dateRule,
+  status: z.enum(['BROUILLON', 'PUBLIE']).optional(),
 });
+type PostInput = Partial<z.infer<typeof postSchema>>;
+
+/** Convertit le formulaire en données de base : textes vides → null, dates « AAAA-MM-JJ » → Date */
+function postData(d: PostInput) {
+  const { slug: _slug, eventDate, eventEndDate, publishedAt, ...rest } = d;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(rest)) if (v !== undefined) out[k] = typeof v === 'string' && v === '' && k !== 'title' && k !== 'imageUrl' ? null : v;
+  const day = (v: string | null | undefined) => (v ? new Date(`${v}T00:00:00Z`) : null);
+  if (eventDate !== undefined) out.eventDate = day(eventDate);
+  if (eventEndDate !== undefined) out.eventEndDate = day(eventEndDate);
+  if (publishedAt !== undefined && publishedAt) out.publishedAt = day(publishedAt);
+  return out;
+}
+
+async function uniquePostSlug(base: string, ignoreId?: string) {
+  const root = slugify(base) || 'article';
+  let slug = root;
+  for (let i = 2; await prisma.post.findFirst({ where: { slug, ...(ignoreId && { id: { not: ignoreId } }) }, select: { id: true } }); i++) slug = `${root}-${i}`;
+  return slug;
+}
+
+function checkDates(eventDate?: string | null, eventEndDate?: string | null) {
+  if (eventDate && eventEndDate && eventEndDate < eventDate) {
+    throw new AppError(400, 'La date de fin doit venir après la date de début', 'VALIDATION', { eventEndDate: 'Avant la date de début' });
+  }
+}
 
 export async function listPosts(_req: Request, res: Response) {
   const items = await prisma.post.findMany({ orderBy: [{ kind: 'asc' }, { position: 'asc' }, { createdAt: 'desc' }] });
@@ -40,8 +91,13 @@ export async function listPosts(_req: Request, res: Response) {
 
 export async function createPost(req: Request, res: Response) {
   const d = postSchema.parse(req.body);
+  checkDates(d.eventDate, d.eventEndDate);
+  if (d.slug && (await prisma.post.findUnique({ where: { slug: d.slug } }))) throw new AppError(409, 'Cette adresse est déjà utilisée', 'SLUG_TAKEN', { slug: 'Déjà utilisée' });
+  const slug = d.slug || (await uniquePostSlug(d.title));
   const min = await prisma.post.aggregate({ where: { kind: d.kind }, _min: { position: true } });
-  const post = await prisma.post.create({ data: { ...d, linkUrl: d.linkUrl || null, position: (min._min.position ?? 1) - 1 } });
+  const post = await prisma.post.create({
+    data: { status: 'PUBLIE', ...(postData(d) as { kind: 'A_LA_UNE' | 'A_SAVOIR'; title: string; imageUrl: string }), slug, position: (min._min.position ?? 1) - 1 },
+  });
   await audit(req, 'POST_CREATED', { type: 'POST', id: post.id, label: post.title });
   refreshPublicSite();
   res.status(201).json({ success: true, data: post });
@@ -51,8 +107,15 @@ export async function updatePost(req: Request, res: Response) {
   const id = String(req.params.id);
   const before = await prisma.post.findUnique({ where: { id } });
   if (!before) throw new AppError(404, 'Annonce introuvable', 'NOT_FOUND');
-  const d = postSchema.partial().parse(req.body);
-  const post = await prisma.post.update({ where: { id }, data: { ...d, ...(d.linkUrl !== undefined && { linkUrl: d.linkUrl || null }) } });
+  const d = sentOnly(postSchema.partial().parse(req.body), req.body);
+  const toDay = (x: Date | null) => (x ? x.toISOString().slice(0, 10) : null);
+  checkDates(d.eventDate !== undefined ? d.eventDate : toDay(before.eventDate), d.eventEndDate !== undefined ? d.eventEndDate : toDay(before.eventEndDate));
+  let slug: string | undefined;
+  if (d.slug && d.slug !== before.slug) {
+    if (await prisma.post.findUnique({ where: { slug: d.slug } })) throw new AppError(409, 'Cette adresse est déjà utilisée', 'SLUG_TAKEN', { slug: 'Déjà utilisée' });
+    slug = d.slug;
+  } else if (!before.slug) slug = await uniquePostSlug(d.title ?? before.title, id);
+  const post = await prisma.post.update({ where: { id }, data: { ...postData(d), ...(slug && { slug }) } });
   if (d.imageUrl && before.imagePublicId && before.imagePublicId !== d.imagePublicId) await deleteImage(before.imagePublicId);
   await audit(req, 'POST_UPDATED', { type: 'POST', id, label: post.title });
   refreshPublicSite();
@@ -137,7 +200,7 @@ export async function updateProduct(req: Request, res: Response) {
   const id = String(req.params.id);
   const before = await prisma.product.findUnique({ where: { id } });
   if (!before) throw new AppError(404, 'Produit introuvable', 'NOT_FOUND');
-  const d = productSchema.partial().parse(req.body);
+  const d = sentOnly(productSchema.partial().parse(req.body), req.body);
   if (d.slug && d.slug !== before.slug && (await prisma.product.findUnique({ where: { slug: d.slug } }))) {
     throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
   }
@@ -215,7 +278,7 @@ export async function updateCollection(req: Request, res: Response) {
   const id = String(req.params.id);
   const before = await prisma.shopCollection.findUnique({ where: { id } });
   if (!before) throw new AppError(404, 'Univers introuvable', 'NOT_FOUND');
-  const { productIds, ...d } = collectionSchema.partial().parse(req.body);
+  const { productIds, ...d } = sentOnly(collectionSchema.partial().parse(req.body), req.body);
   if (d.slug && d.slug !== before.slug && (await prisma.shopCollection.findUnique({ where: { slug: d.slug } }))) {
     throw new AppError(409, 'Cet identifiant est déjà utilisé', 'SLUG_TAKEN', { slug: 'Déjà utilisé' });
   }

@@ -146,6 +146,22 @@ model Post {
   buttonText     String?
   /// Lien du bouton (facultatif)
   linkUrl        String?
+  /// Adresse de la page de lecture : /shop/actualites/<slug>
+  slug           String?       @unique
+  /// Texte complet de l'article (paragraphes séparés par une ligne vide, « ## » pour un intertitre)
+  body           String?
+  /// Petite étiquette : Cinéma, Musique, Sport…
+  category       String?
+  /// Événements : date de début, de fin (facultative), horaire et lieu
+  eventDate      DateTime?
+  eventEndDate   DateTime?
+  eventTime      String?
+  location       String?
+  /// Source de l'information (nom du média et lien)
+  sourceName     String?
+  sourceUrl      String?
+  /// Date de publication affichée sur l'article
+  publishedAt    DateTime      @default(now())
   status         PublishStatus @default(PUBLIE)
   position       Int           @default(0)
   createdAt      DateTime      @default(now())

@@ -7,7 +7,7 @@ import { createUploadSignature, deleteImage, FOLDERS } from '../../lib/cloudinar
 import { refreshPublicSite } from '../../lib/revalidate';
 import { AppError } from '../../utils/app-error';
 import { GENRES, imageUrl, pagesSchema, PRODUCT_CATEGORIES, publicId, readPages, SERIES_BADGES, slugify, slugRule } from '../content';
-import { audit, str } from './admin.middleware';
+import { audit, str, sentOnly } from './admin.middleware';
 
 /* =================================================================
    Séries et épisodes (les toons)
@@ -90,7 +90,7 @@ export async function createSeries(req: Request, res: Response) {
 
 export async function updateSeries(req: Request, res: Response) {
   const id = String(req.params.id);
-  const d = seriesSchema.partial().parse(req.body);
+  const d = sentOnly(seriesSchema.partial().parse(req.body), req.body);
   const before = await prisma.series.findUnique({ where: { id } });
   if (!before) throw new AppError(404, 'Série introuvable', 'NOT_FOUND');
   if (d.slug && d.slug !== before.slug && (await prisma.series.findUnique({ where: { slug: d.slug } }))) {
@@ -168,7 +168,7 @@ export async function updateEpisode(req: Request, res: Response) {
   const id = String(req.params.id);
   const before = await prisma.episode.findUnique({ where: { id }, include: { series: { select: { title: true } } } });
   if (!before) throw new AppError(404, 'Épisode introuvable', 'NOT_FOUND');
-  const d = episodeSchema.partial().parse(req.body);
+  const d = sentOnly(episodeSchema.partial().parse(req.body), req.body);
   if (d.number && d.number !== before.number && (await prisma.episode.findUnique({ where: { seriesId_number: { seriesId: before.seriesId, number: d.number } } }))) {
     throw new AppError(409, `L’épisode ${d.number} existe déjà dans cette série`, 'NUMBER_TAKEN', { number: 'Numéro déjà utilisé' });
   }

@@ -8,85 +8,70 @@ import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
 import { ArrowRight, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
+import { postHref, shortDate } from "@/lib/actualites";
 
-// Les publications « À savoir » sont gérées dans l'admin (Annonces)
+// Les informations « À savoir » sont gérées dans l'admin (Annonces) ; chaque carte ouvre sa page de lecture
 export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
-  const ASAVOIR_DATA = posts
-    .filter((p) => p.kind === "A_SAVOIR")
-    .map((p) => ({ id: p.id, title: p.title, description: p.description ?? "", image: p.imageUrl, href: p.linkUrl || "#" }));
-  if (ASAVOIR_DATA.length === 0) return null;
+  const articles = posts.filter((p) => p.kind === "A_SAVOIR");
+  if (articles.length === 0) return null;
 
   return (
     <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 border-t border-shop-border mt-8">
-      
-      <ShopSectionHeader title="À savoir" subtitle="L’actualité près de chez vous" />
+      <ShopSectionHeader title="À savoir" subtitle="L’actualité du Burkina Faso, en bref" href="/shop/actualites#a-savoir" linkLabel="Toutes les infos" />
 
-      {/* --- CARTES RECTANGULAIRES SCROLLABLES --- */}
       <ShopRow label="À savoir" gap="gap-5">
-        
-        {ASAVOIR_DATA.map((article) => (
-          <Link 
+        {articles.map((article) => (
+          <Link
             key={article.id}
-            href={article.href}
-            {...(article.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-            // Formats rectangulaires (paysage) typiques des articles
-            className="group relative flex flex-col w-[320px] md:w-[380px] h-[220px] md:h-[260px] shrink-0 snap-start rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl hover:shadow-shop-accent/10 transition-shadow duration-500 border border-shop-border"
+            href={postHref(article)}
+            className="group flex flex-col w-[290px] md:w-[340px] shrink-0 snap-start rounded-2xl overflow-hidden bg-shop-card border border-shop-border hover:border-shop-accent/40 shadow-sm hover:shadow-xl hover:shadow-shop-accent/10 transition-all duration-500"
           >
-            {/* 1. IMAGE DE FOND */}
-            <Image 
-              src={article.image}
-              alt={article.title}
-              fill
-              className="object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
-              sizes="(max-width: 768px) 320px, 380px"
-            />
-
-            {/* 2. DÉGRADÉ DE BASE (Pour toujours lire le texte) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/50 to-transparent z-10 opacity-90 transition-opacity duration-500 group-hover:opacity-100"></div>
-
-            {/* 3. TEXTE DE LA CARTE (Glisse vers le haut au survol) */}
-            <div className="absolute bottom-0 left-0 w-full p-5 z-20 flex flex-col justify-end transition-transform duration-500 ease-out group-hover:-translate-y-14">
-              <h3 className="text-lg md:text-xl font-black text-white mb-2 line-clamp-2 leading-tight drop-shadow-md">
+            <div className="relative h-[170px] md:h-[190px] overflow-hidden">
+              <Image
+                src={article.imageUrl}
+                alt=""
+                fill
+                className="object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
+                sizes="(max-width: 768px) 290px, 340px"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+              {article.category && (
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[11px] font-bold text-neutral-900 uppercase tracking-wider">
+                  {article.category}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-col flex-1 p-5">
+              <p className="text-xs text-shop-muted">
+                {shortDate(article.publishedAt)}
+                {article.sourceName && <> · {article.sourceName}</>}
+              </p>
+              <h3 className="mt-1.5 text-[17px] md:text-lg font-bold text-shop-text leading-snug line-clamp-2 group-hover:text-white">
                 {article.title}
               </h3>
-              <p className="text-xs md:text-sm font-medium text-neutral-300 line-clamp-2 drop-shadow-sm">
-                {article.description}
-              </p>
-            </div>
-
-            {/* 4. BARRE "LIRE PLUS" (Floutée, apparaît du bas vers le haut) */}
-            {/* Elle est cachée (translate-y-full) par défaut, et remonte (translate-y-0) au survol */}
-            <div className="absolute bottom-0 left-0 w-full h-14 bg-shop-surface/80 backdrop-blur-xl border-t border-shop-border translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-30 flex items-center justify-between px-5">
-              <span className="text-sm font-bold text-white">
+              {article.description && <p className="mt-2 text-sm text-shop-muted line-clamp-2 leading-relaxed">{article.description}</p>}
+              <span className="mt-auto pt-4 inline-flex items-center gap-2 text-sm font-semibold text-shop-accent-hover">
                 Lire l&rsquo;article
+                <span className="w-6 h-6 rounded-full bg-shop-accent/15 flex items-center justify-center group-hover:bg-shop-accent group-hover:text-white transition-colors">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
               </span>
-              <div className="w-8 h-8 rounded-full bg-shop-accent text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-110 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-                <ArrowRight className="w-4 h-4" />
-              </div>
             </div>
-
           </Link>
         ))}
 
-        {/* ==========================================================
-            CARTE FINALE : BOUTON "VOIR PLUS" BIEN STYLISÉ
-        ========================================================== */}
-        <Link 
-          href="#"
-          className="group flex flex-col items-center justify-center w-[160px] md:w-[200px] h-[220px] md:h-[260px] shrink-0 snap-start rounded-2xl border-2 border-dashed border-shop-border bg-shop-surface/30 hover:bg-shop-accent/5 hover:border-shop-accent/40 transition-all duration-300 cursor-pointer"
+        <Link
+          href="/shop/actualites#a-savoir"
+          className="group flex flex-col items-center justify-center w-[160px] md:w-[190px] shrink-0 snap-start rounded-2xl border-2 border-dashed border-shop-border bg-shop-surface/30 hover:bg-shop-accent/5 hover:border-shop-accent/40 transition-all duration-300"
         >
           <div className="w-12 h-12 rounded-full bg-shop-card border border-shop-border flex items-center justify-center text-shop-muted group-hover:text-shop-accent group-hover:scale-110 transition-all duration-300 mb-3 shadow-sm">
             <Plus className="w-5 h-5" />
           </div>
-          <span className="text-sm font-bold text-shop-text group-hover:text-shop-accent transition-colors">
-            Voir plus d&rsquo;actus
+          <span className="text-sm font-bold text-shop-text group-hover:text-shop-accent transition-colors text-center px-3">
+            Toutes les infos
           </span>
         </Link>
-
-        {/* Espace final pour que la dernière carte ne colle pas au bord de l'écran sur mobile */}
-
       </ShopRow>
-
     </section>
   );
 }

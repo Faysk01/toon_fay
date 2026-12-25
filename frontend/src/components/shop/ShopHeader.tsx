@@ -17,6 +17,7 @@ export const SHOP_TABS = [
   { href: "/shop/nouveautes", label: "Nouveautés" },
   { href: "/shop/selection", label: "Sélection" },
   { href: "/shop/univers", label: "Univers" },
+  { href: "/shop/actualites", label: "Actualités" },
 ];
 
 const tabActive = (pathname: string | null, href: string) =>

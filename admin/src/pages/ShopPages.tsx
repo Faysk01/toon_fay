@@ -53,7 +53,7 @@ export function PostsPage() {
       <PageHead
         docRef="Talen Shop · Communication"
         title="Annonces"
-        subtitle="Les publications « À la une » (événements) et « À savoir » (informations) affichées dans la boutique."
+        subtitle="Les événements « À la une » et les informations « À savoir » de la boutique. Chaque annonce a sa propre page de lecture : écrivez le texte complet, choisissez la photo, ajoutez la date, le lieu et la source."
         actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Plus size={16} /> Nouvelle annonce</button>}
       />
       <div className="toolbar" style={{ marginTop: 18 }}>
@@ -78,14 +78,17 @@ export function PostsPage() {
                   {p.status !== 'PUBLIE' && <Badge>Masquée</Badge>}
                 </div>
                 <div className="photo-body">
+                  <span className="small muted">{[p.category, p.kind === 'A_LA_UNE' && p.eventDate ? fmtDate(p.eventDate) : null, p.location].filter(Boolean).join(' · ')}</span>
                   <strong>{p.title}</strong>
                   <span className="small muted">{p.description}</span>
+                  {!p.body && <span className="small" style={{ color: 'var(--red)' }}>Pas encore de texte complet</span>}
                 </div>
                 <div className="photo-actions">
                   <button className="icon-btn" onClick={() => void move(i, -1)} disabled={i === 0} aria-label="Avancer"><ArrowUp size={14} /></button>
                   <button className="icon-btn" onClick={() => void move(i, 1)} disabled={i === items.length - 1} aria-label="Reculer"><ArrowDown size={14} /></button>
                   <button className="icon-btn" onClick={() => void togglePublish(p)} title={p.status === 'PUBLIE' ? 'Masquer' : 'Afficher'}>{p.status === 'PUBLIE' ? <EyeOff size={14} /> : <Eye size={14} />}</button>
                   <button className="icon-btn" onClick={() => setEditing(p)} aria-label="Modifier"><Pencil size={14} /></button>
+                  {p.slug && p.status === 'PUBLIE' && <a className="icon-btn" href={`${options?.siteUrl ?? SITE_URL}/shop/actualites/${p.slug}`} target="_blank" rel="noreferrer" title="Voir la page sur le site"><ExternalLink size={14} /></a>}
                   <button className="icon-btn" style={{ marginLeft: 'auto', color: 'var(--red)' }} onClick={() => setDeleting(p)} aria-label="Supprimer"><Trash2 size={14} /></button>
                 </div>
               </div>
@@ -101,26 +104,48 @@ export function PostsPage() {
   );
 }
 
+const day = (v: string | null | undefined) => (v ? v.slice(0, 10) : '');
+
 function PostForm({ post, defaultKind, options, onClose, onSaved }: { post: Post | null; defaultKind: PostKind; options: Options; onClose: () => void; onSaved: () => void }) {
   const [img, setImg] = useState<PickedImage | null>(post ? { url: post.imageUrl, publicId: post.imagePublicId } : null);
   const [changing, setChanging] = useState(false);
   const [f, setF] = useState({
     kind: post?.kind ?? defaultKind,
     title: post?.title ?? '',
+    category: post?.category ?? '',
     description: post?.description ?? '',
+    body: post?.body ?? '',
+    eventDate: day(post?.eventDate),
+    eventEndDate: day(post?.eventEndDate),
+    eventTime: post?.eventTime ?? '',
+    location: post?.location ?? '',
+    sourceName: post?.sourceName ?? '',
+    sourceUrl: post?.sourceUrl ?? '',
+    publishedAt: day(post?.publishedAt) || new Date().toISOString().slice(0, 10),
+    slug: post?.slug ?? '',
     buttonText: post?.buttonText ?? '',
     linkUrl: post?.linkUrl ?? '',
     status: post?.status ?? 'PUBLIE',
   });
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isEvent = f.kind === 'A_LA_UNE';
+  const words = f.body.trim() ? f.body.trim().split(/\s+/).length : 0;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!img) return setError('Choisissez une image.');
+    if (!img) return setError('Choisissez une photo.');
     setBusy(true);
     setError(null);
-    const body = { ...f, description: f.description.trim() || null, buttonText: f.buttonText.trim() || null, linkUrl: f.linkUrl.trim() || null, imageUrl: img.url, imagePublicId: img.publicId };
+    const t = (v: string) => v.trim() || null;
+    const body = {
+      kind: f.kind, status: f.status, title: f.title, imageUrl: img.url, imagePublicId: img.publicId,
+      category: t(f.category), description: t(f.description), body: t(f.body),
+      eventDate: isEvent ? t(f.eventDate) : null, eventEndDate: isEvent ? t(f.eventEndDate) : null, eventTime: isEvent ? t(f.eventTime) : null,
+      location: t(f.location), sourceName: t(f.sourceName), sourceUrl: t(f.sourceUrl), publishedAt: t(f.publishedAt),
+      buttonText: t(f.buttonText), linkUrl: t(f.linkUrl), ...(f.slug.trim() && { slug: f.slug.trim() }),
+    };
     try {
       if (post) await api.put(`/posts/${post.id}`, body);
       else await api.post('/posts', body);
@@ -130,6 +155,8 @@ function PostForm({ post, defaultKind, options, onClose, onSaved }: { post: Post
       setBusy(false);
     }
   };
+
+  const section = (title: string) => <div className="field full" style={{ marginTop: 6 }}><strong style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--muted)' }}>{title}</strong></div>;
 
   return (
     <Modal
@@ -141,10 +168,13 @@ function PostForm({ post, defaultKind, options, onClose, onSaved }: { post: Post
       {img && !changing ? (
         <div style={{ marginBottom: 14 }}>
           <img className="preview-img" src={siteAsset(img.url, options.siteUrl)} alt="" />
-          <button className="btn btn-secondary btn-sm" style={{ marginTop: 8 }} onClick={() => setChanging(true)}>Changer l’image</button>
+          <button className="btn btn-secondary btn-sm" style={{ marginTop: 8 }} onClick={() => setChanging(true)}>Changer la photo</button>
         </div>
       ) : (
-        <div style={{ marginBottom: 14 }}><ImagePicker folder="posts" cloudinary={options.cloudinary} onPicked={(i) => { setImg(i); setChanging(false); }} /></div>
+        <div style={{ marginBottom: 14 }}>
+          <ImagePicker folder="posts" cloudinary={options.cloudinary} onPicked={(i) => { setImg(i); setChanging(false); }} />
+          <small className="field-hint">Photo en format paysage de préférence (au moins 1200 px de large). Elle sert pour la carte et en grand en haut de la page de lecture. Utilisez vos propres photos ou des photos libres de droits.</small>
+        </div>
       )}
       <form id="post-form" onSubmit={submit} className="form-grid">
         <label className="field"><span>Rubrique</span>
@@ -159,10 +189,36 @@ function PostForm({ post, defaultKind, options, onClose, onSaved }: { post: Post
             <option value="BROUILLON">Masquée (brouillon)</option>
           </select>
         </label>
-        <label className="field full"><span>Titre *</span><input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Ex. FESPACO 2026" /></label>
-        <label className="field full"><span>Texte</span><textarea value={f.description} maxLength={400} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder={f.kind === 'A_LA_UNE' ? 'Phrase affichée au survol, ex. « Participer au Fespaco 2026 »' : 'Ex. Le conseil des ministres se tiendra…'} /></label>
-        <label className="field"><span>Texte du bouton</span><input value={f.buttonText} maxLength={40} onChange={(e) => setF({ ...f, buttonText: e.target.value })} placeholder="Ex. Savoir plus" /></label>
-        <label className="field"><span>Lien du bouton</span><input value={f.linkUrl} onChange={(e) => setF({ ...f, linkUrl: e.target.value })} placeholder="https://… ou /shop/catalogue (facultatif)" /></label>
+
+        {section('Carte')}
+        <label className="field full"><span>Titre *</span><input required maxLength={140} value={f.title} onChange={set('title')} placeholder={isEvent ? 'Ex. FESPACO 2027 : la 30e édition se prépare' : 'Ex. Le BBDA fête ses 40 ans'} /></label>
+        <label className="field"><span>Étiquette</span><input maxLength={40} value={f.category} onChange={set('category')} placeholder="Ex. Cinéma, Musique, Sport, Culture…" list="post-categories" />
+          <datalist id="post-categories">{['Cinéma', 'Musique', 'Fête', 'Sport', 'Culture', 'Mémoire & culture', 'Humour', 'Économie', 'Éducation', 'Numérique'].map((c) => <option key={c} value={c} />)}</datalist>
+        </label>
+        <label className="field"><span>Date de publication</span><input type="date" value={f.publishedAt} onChange={set('publishedAt')} /></label>
+        <label className="field full"><span>Résumé (sur la carte)</span><textarea value={f.description} maxLength={400} rows={2} onChange={set('description')} placeholder="Une ou deux phrases qui donnent envie de lire la suite." /></label>
+
+        {isEvent && <>
+          {section('Événement')}
+          <label className="field"><span>Date de début</span><input type="date" value={f.eventDate} onChange={set('eventDate')} /></label>
+          <label className="field"><span>Date de fin (si plusieurs jours)</span><input type="date" value={f.eventEndDate} min={f.eventDate || undefined} onChange={set('eventEndDate')} /></label>
+          <label className="field"><span>Horaire</span><input maxLength={60} value={f.eventTime} onChange={set('eventTime')} placeholder="Ex. À partir de 20 h" /></label>
+          <label className="field"><span>Lieu</span><input maxLength={120} value={f.location} onChange={set('location')} placeholder="Ex. SIAO, Ouagadougou" /></label>
+        </>}
+
+        {section('Page de lecture')}
+        <label className="field full"><span>Texte complet de l’article</span>
+          <textarea value={f.body} maxLength={20000} rows={14} onChange={set('body')} placeholder={'Écrivez l’article ici.\n\nLaissez une ligne vide entre deux paragraphes.\n\n## Commencez une ligne par ## pour un intertitre'} style={{ fontFamily: 'inherit', lineHeight: 1.55 }} />
+          <small className="field-hint">{words} mot{words > 1 ? 's' : ''} · environ {Math.max(1, Math.round(words / 200))} min de lecture. Une ligne vide sépare deux paragraphes ; « ## Titre » crée un intertitre.</small>
+        </label>
+        {!isEvent && <label className="field full"><span>Lieu (facultatif)</span><input maxLength={120} value={f.location} onChange={set('location')} placeholder="Ex. Ouagadougou" /></label>}
+        <label className="field"><span>Source (nom du média)</span><input maxLength={80} value={f.sourceName} onChange={set('sourceName')} placeholder="Ex. Lefaso.net" /></label>
+        <label className="field"><span>Lien de la source</span><input value={f.sourceUrl} onChange={set('sourceUrl')} placeholder="https://…" /></label>
+        <label className="field"><span>Bouton en bas de l’article (facultatif)</span><input value={f.buttonText} maxLength={40} onChange={set('buttonText')} placeholder="Ex. Acheter un billet" /></label>
+        <label className="field"><span>Lien du bouton</span><input value={f.linkUrl} onChange={set('linkUrl')} placeholder="https://… ou /shop/catalogue" /></label>
+        <label className="field full"><span>Adresse de la page</span><input value={f.slug} onChange={set('slug')} placeholder="Créée automatiquement à partir du titre" />
+          <small className="field-hint">La page sera visible sur {(options.siteUrl ?? SITE_URL).replace(/^https?:\/\//, '')}/shop/actualites/{f.slug || '…'}</small>
+        </label>
       </form>
       {error && <div className="alert" style={{ marginTop: 12 }}>{error}</div>}
     </Modal>

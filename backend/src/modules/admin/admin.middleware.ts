@@ -92,3 +92,13 @@ export function paging(q: Request['query'], defaultLimit = 20) {
 export const paged = <T>(items: T[], total: number, page: number, limit: number) => ({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
 
 export const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+/**
+ * Modification partielle : avec Zod 4, `.partial()` remplit encore les valeurs par défaut
+ * (statut, cases à cocher, listes…) pour les champs absents, ce qui écraserait les vraies
+ * valeurs. On ne garde donc que les champs réellement envoyés.
+ */
+export function sentOnly<T extends object>(parsed: T, body: unknown): T {
+  const sent = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  return Object.fromEntries(Object.entries(parsed).filter(([k]) => k in sent)) as T;
+}

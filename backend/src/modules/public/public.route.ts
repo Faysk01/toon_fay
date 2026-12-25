@@ -6,7 +6,7 @@ import { formLimiter, likeLimiter, publicReadLimiter } from '../../middlewares/r
 import { AppError } from '../../utils/app-error';
 import { asyncHandler as h } from '../../utils/async-handler';
 import { makeReference } from '../../utils/reference';
-import { deliveryFor, publicPostSelect, publicProductSelect, publicSeriesSelect, readPages } from '../content';
+import { deliveryFor, publicPostDetailSelect, publicPostSelect, publicProductSelect, publicSeriesSelect, readPages } from '../content';
 import { getPublicSupportConfig } from '../support/support';
 import { optionalUser, requireClientHeader, requireUser } from '../users/users';
 
@@ -261,6 +261,17 @@ router.get(
   h(async (_req: Request, res: Response) => {
     const posts = await prisma.post.findMany({ where: { status: PUBLISHED }, orderBy: [{ position: 'asc' }, { createdAt: 'desc' }], select: publicPostSelect });
     res.json({ success: true, data: posts });
+  }),
+);
+
+/** Un article « À la une » / « À savoir » (page de lecture) */
+router.get(
+  '/posts/:slug',
+  h(async (req: Request, res: Response) => {
+    const slug = String(req.params.slug).slice(0, 120);
+    const post = await prisma.post.findFirst({ where: { slug, status: PUBLISHED }, select: publicPostDetailSelect });
+    if (!post) throw new AppError(404, 'Article introuvable', 'NOT_FOUND');
+    res.json({ success: true, data: post });
   }),
 );
 

@@ -5,103 +5,102 @@ import Link from "next/link";
 import Image from "next/image";
 import ShopRow from "@/components/shop/ShopRow";
 import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, MapPin, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
+import { dateBadge, eventPeriod, eventStatus, postHref } from "@/lib/actualites";
 
-// Les événements « À la une » sont gérés dans l'admin (Annonces)
+const TONE = {
+  live: "bg-shop-accent text-white",
+  soon: "bg-white/90 text-neutral-900",
+  past: "bg-neutral-800/80 text-neutral-300",
+} as const;
+
+// Les événements « À la une » sont gérés dans l'admin (Annonces) ; chaque carte ouvre sa page de lecture
 export default function ShopAlaUne({ posts }: { posts: ShopPost[] }) {
-  const EVENTS = posts
-    .filter((p) => p.kind === "A_LA_UNE")
-    .map((p) => ({
-      id: p.id,
-      title: p.title,
-      hoverText: p.description ?? "",
-      btnText: p.buttonText || "Savoir plus",
-      image: p.imageUrl,
-      href: p.linkUrl || "#",
-    }));
-  if (EVENTS.length === 0) return null;
+  const events = posts.filter((p) => p.kind === "A_LA_UNE");
+  if (events.length === 0) return null;
 
   return (
     <section className="w-full max-w-7xl mx-auto px-6 py-12 relative z-10 border-t border-shop-border mt-8">
-      
-      <ShopSectionHeader title="Événements à la une" subtitle="Les rendez-vous à ne pas manquer" />
+      <ShopSectionHeader title="Événements à la une" subtitle="Les rendez-vous à ne pas manquer au Burkina" href="/shop/actualites#evenements" linkLabel="Tous les événements" />
 
-      {/* --- CARTES CAROUSEL SCROLLABLES --- */}
       <ShopRow label="Événements à la une" gap="gap-5 md:gap-6">
-        
-        {EVENTS.map((event) => (
-          <Link 
-            key={event.id}
-            href={event.href}
-            {...(event.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-            // Cartes hautes et imposantes (Présentatif)
-            className="group relative flex flex-col w-[280px] md:w-[320px] h-[400px] md:h-[460px] shrink-0 snap-start bg-shop-card border border-shop-border rounded-3xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl hover:shadow-shop-accent/10 transition-all duration-500 ease-out"
-          >
-            {/* 1. L'IMAGE DE FOND */}
-            <Image 
-              src={event.image}
-              alt={event.title}
-              fill
-              className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
-              sizes="(max-width: 768px) 280px, 320px"
-            />
+        {events.map((event) => {
+          const badge = event.eventDate ? dateBadge(event.eventDate) : null;
+          const status = eventStatus(event.eventDate, event.eventEndDate);
+          return (
+            <Link
+              key={event.id}
+              href={postHref(event)}
+              className="group relative flex flex-col w-[270px] md:w-[310px] h-[400px] md:h-[450px] shrink-0 snap-start bg-shop-card border border-shop-border rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-shop-accent/10 transition-all duration-500 ease-out"
+            >
+              <Image
+                src={event.imageUrl}
+                alt=""
+                fill
+                className="object-cover transition-transform duration-700 ease-in-out group-hover:scale-110"
+                sizes="(max-width: 768px) 270px, 310px"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 z-10" />
 
-            {/* Dégradé léger par défaut pour lire le titre en bas avant le survol */}
-            <div className="absolute inset-0 bg-gradient-to-t from-shop-bg/90 via-shop-bg/20 to-transparent z-10 transition-opacity duration-500 group-hover:opacity-0"></div>
+              {/* Pastille calendrier + état de l'événement */}
+              <div className="absolute top-4 left-4 right-4 z-20 flex items-start justify-between gap-2">
+                {badge ? (
+                  <div className="w-[54px] rounded-2xl bg-white text-neutral-900 text-center overflow-hidden shadow-lg">
+                    <div className="bg-shop-accent text-white text-[10px] font-bold tracking-wider py-0.5">{badge.month}</div>
+                    <div className="text-[22px] font-black leading-none py-1.5">{badge.day}</div>
+                  </div>
+                ) : <span />}
+                {status && (
+                  <span suppressHydrationWarning className={`px-3 py-1 rounded-full text-[11px] font-bold backdrop-blur ${TONE[status.tone]}`}>
+                    {status.tone === "live" && <span className="inline-block w-1.5 h-1.5 rounded-full bg-white mr-1.5 align-middle animate-pulse" />}
+                    {status.label}
+                  </span>
+                )}
+              </div>
 
-            {/* Titre visible par défaut (disparaît au survol) */}
-            <div className="absolute bottom-6 left-6 z-10 transition-all duration-500 group-hover:opacity-0 group-hover:translate-y-4">
-              <h3 className="text-xl font-black text-white tracking-tight drop-shadow-md">
-                {event.title}
-              </h3>
-            </div>
+              {/* Texte en bas : il remonte au survol pour laisser voir le résumé */}
+              <div className="absolute inset-x-0 bottom-0 z-20 p-5 md:p-6">
+                {event.category && (
+                  <span className="inline-block mb-2.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-semibold text-white uppercase tracking-wider">
+                    {event.category}
+                  </span>
+                )}
+                <h3 className="text-xl md:text-[22px] font-black text-white tracking-tight leading-tight drop-shadow-md line-clamp-3">
+                  {event.title}
+                </h3>
+                <div className="mt-2 space-y-1 text-[13px] text-neutral-200">
+                  {event.eventDate && <p suppressHydrationWarning className="font-semibold">{eventPeriod(event.eventDate, event.eventEndDate)}</p>}
+                  {event.location && (
+                    <p className="flex items-center gap-1.5 text-neutral-300"><MapPin className="w-3.5 h-3.5 shrink-0" />{event.location}</p>
+                  )}
+                </div>
+                <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out">
+                  <div className="overflow-hidden">
+                    {event.description && <p className="pt-3 text-sm text-neutral-200 leading-relaxed line-clamp-3">{event.description}</p>}
+                    <span className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-shop-accent text-white font-bold text-sm">
+                      Lire l&rsquo;article <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
 
-            {/* 2. OVERLAY MAGIQUE AU SURVOL (Verre dépoli sombre + Texte) */}
-            {/* backdrop-blur-md crée l'effet flou élégant */}
-            <div className="absolute inset-0 bg-shop-bg/70 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all duration-500 z-20 flex flex-col items-center justify-center p-8 text-center">
-              
-              <h3 className="text-2xl font-black text-white mb-3 translate-y-8 group-hover:translate-y-0 transition-transform duration-500 ease-out">
-                {event.title}
-              </h3>
-              
-              <p className="text-sm font-medium text-shop-muted mb-8 translate-y-8 group-hover:translate-y-0 transition-transform duration-500 ease-out delay-75 leading-relaxed">
-                {event.hoverText}
-              </p>
-              
-              <span className="flex items-center gap-2 px-6 py-3 rounded-full bg-shop-accent text-white font-bold text-sm translate-y-8 group-hover:translate-y-0 transition-all duration-500 ease-out delay-150 hover:bg-shop-accent-hover hover:scale-105 shadow-[0_0_20px_rgba(16,185,129,0.4)]">
-                {event.btnText}
-                <ArrowRight className="w-4 h-4" />
-              </span>
-
-            </div>
-
-          </Link>
-        ))}
-
-        {/* ==========================================================
-            CARTE FINALE : BOUTON "VOIR PLUS" BIEN STYLISÉ
-        ========================================================== */}
-        <Link 
-          href="#"
-          // On garde la même hauteur, mais on réduit un peu la largeur pour bien signifier que c'est un bouton
-          className="group flex flex-col items-center justify-center w-[200px] md:w-[240px] h-[400px] md:h-[460px] shrink-0 snap-start rounded-3xl border-2 border-dashed border-shop-border bg-shop-surface/30 hover:bg-shop-accent/5 hover:border-shop-accent/40 transition-all duration-300 cursor-pointer"
+        <Link
+          href="/shop/actualites#evenements"
+          className="group flex flex-col items-center justify-center w-[200px] md:w-[230px] h-[400px] md:h-[450px] shrink-0 snap-start rounded-3xl border-2 border-dashed border-shop-border bg-shop-surface/30 hover:bg-shop-accent/5 hover:border-shop-accent/40 transition-all duration-300"
         >
-          {/* Cercle avec l'icône Plus (S'agrandit et devient vert au hover) */}
           <div className="w-14 h-14 rounded-full bg-shop-card border border-shop-border flex items-center justify-center text-shop-muted group-hover:text-shop-accent group-hover:scale-110 transition-all duration-300 mb-4 shadow-sm">
             <Plus className="w-6 h-6" />
           </div>
-          
           <span className="text-sm font-bold text-shop-text group-hover:text-shop-accent transition-colors text-center px-4">
             Voir tous les événements
           </span>
         </Link>
-
-        {/* Espace pour le scroll en fin de liste */}
-
       </ShopRow>
-
     </section>
   );
 }

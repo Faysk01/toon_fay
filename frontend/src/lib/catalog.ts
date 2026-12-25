@@ -2,6 +2,7 @@ import { POPULAR_SERIES, NEW_RELEASES, DATA_BY_CATEGORY, type Series } from "@/d
 import { EPISODES_DATA } from "@/data/episodes";
 import { PRODUCTS_DATA, type Product } from "@/data/productsData";
 import { isRecent } from "@/lib/format";
+import { LOCAL_POSTS } from "@/data/actualitesData";
 import { toBadge, type SeriesBadge } from "@/lib/badges";
 
 // ==============================================================================
@@ -126,6 +127,21 @@ export interface ShopPost {
   imageUrl: string;
   buttonText: string | null;
   linkUrl: string | null;
+  slug: string | null;
+  category: string | null;
+  /** Événements : dates (AAAA-MM-JJ…), horaire et lieu */
+  eventDate: string | null;
+  eventEndDate: string | null;
+  eventTime: string | null;
+  location: string | null;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  publishedAt: string;
+}
+
+/** Un article complet (page de lecture) */
+export interface ShopPostDetail extends ShopPost {
+  body: string | null;
 }
 
 // ------------------------------------------------------------------ Appel du backend
@@ -406,16 +422,6 @@ export async function getProduct(slug: string): Promise<Product | null> {
   return LOCAL_PRODUCTS.find((p) => p.id === slug) ?? null;
 }
 
-const LOCAL_POSTS: ShopPost[] = [
-  { id: "l1", kind: "A_LA_UNE", title: "FESPACO 2026", description: "Participer au Fespaco 2026", buttonText: "Savoir plus", imageUrl: "/assets/shopAlaUne/fespaco.png", linkUrl: null },
-  { id: "l2", kind: "A_LA_UNE", title: "Grillade Party", description: "Grillade party à Ouaga 2000", buttonText: "Savoir plus", imageUrl: "/assets/shopAlaUne/grillade.png", linkUrl: null },
-  { id: "l3", kind: "A_LA_UNE", title: "SIAO 2026", description: "Le SIAO dans 3 jours", buttonText: "En savoir plus", imageUrl: "/assets/shopAlaUne/siao.png", linkUrl: null },
-  { id: "l4", kind: "A_LA_UNE", title: "Fresh Party", description: "Fresh party vous attend, à ne pas manquer !", buttonText: "Savoir plus", imageUrl: "/assets/shopAlaUne/soiree.png", linkUrl: null },
-  { id: "l5", kind: "A_SAVOIR", title: "10e édition des Universités Africaines", description: "Rencontre avec le Président Ibrahim Traoré pour la commémoration et l'avenir de l'éducation en Afrique.", buttonText: null, imageUrl: "/assets/shopAsavoir/ucao.jpg", linkUrl: null },
-  { id: "l6", kind: "A_SAVOIR", title: "Concert Gospel FDS", description: "Un grand concert organisé à l'honneur de nos Forces de Défense et de Sécurité (FDS) pour leur courage.", buttonText: null, imageUrl: "/assets/shopAsavoir/concert.jpg", linkUrl: null },
-  { id: "l7", kind: "A_SAVOIR", title: "Conseil des Ministres", description: "Le conseil des ministres se tiendra exceptionnellement aujourd'hui à 17h, à suivre en direct sur la RTB.", buttonText: null, imageUrl: "/assets/shopAsavoir/conseilMinistre.jpg", linkUrl: null },
-  { id: "l8", kind: "A_SAVOIR", title: "Trois hommes, un village", description: "Le retour très attendu de votre série culte préférée : Trois hommes, un village. Bientôt disponible !", buttonText: null, imageUrl: "/assets/shopAsavoir/serieTV.jpg", linkUrl: null },
-];
 
 /** Univers de secours (site sans backend) : les 4 cartes d'origine */
 const LOCAL_COLLECTIONS: (Omit<ShopCollection, "productCount"> & { productSlugs: string[] })[] = [
@@ -447,5 +453,12 @@ export async function getCollection(slug: string): Promise<ShopCollectionPage | 
 
 export async function getPosts(): Promise<ShopPost[]> {
   const data = await apiGet<ShopPost[]>("/posts", ["shop"]);
-  return data ?? LOCAL_POSTS;
+  return data ?? LOCAL_POSTS.map(({ body: _body, ...p }) => p);
+}
+
+/** Un article « À la une » / « À savoir » par son adresse (null s'il n'existe pas) */
+export async function getPost(slug: string): Promise<ShopPostDetail | null> {
+  const data = await apiGet<ShopPostDetail>(`/posts/${encodeURIComponent(slug)}`, ["shop"]);
+  if (data === null) return null;
+  return data ?? LOCAL_POSTS.find((p) => p.slug === slug) ?? null;
 }

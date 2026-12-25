@@ -31,6 +31,9 @@ export type PostKind = 'A_LA_UNE' | 'A_SAVOIR';
 export type Post = {
   id: string; kind: PostKind; title: string; description: string | null; imageUrl: string; imagePublicId: string | null;
   buttonText: string | null; linkUrl: string | null; status: PublishStatus; position: number; createdAt: string;
+  slug: string | null; body: string | null; category: string | null;
+  eventDate: string | null; eventEndDate: string | null; eventTime: string | null; location: string | null;
+  sourceName: string | null; sourceUrl: string | null; publishedAt: string;
 };
 
 export type Product = {

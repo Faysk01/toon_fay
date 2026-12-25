@@ -117,4 +117,16 @@ export const publicPostSelect = {
   buttonText: true,
   linkUrl: true,
   position: true,
+  slug: true,
+  category: true,
+  eventDate: true,
+  eventEndDate: true,
+  eventTime: true,
+  location: true,
+  sourceName: true,
+  sourceUrl: true,
+  publishedAt: true,
 } as const;
+
+/** Un article complet (page de lecture) */
+export const publicPostDetailSelect = { ...publicPostSelect, body: true } as const;
