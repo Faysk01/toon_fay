@@ -10,7 +10,7 @@ import {
   User, MapPin, LocateFixed, Map as MapIcon, Printer, Navigation, Truck,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { useAuth, saveOrder, fromApiOrder, type ApiOrder, type ToonOrder } from "@/context/AuthContext";
+import { useAuth, fromApiOrder, type ApiOrder, type ToonOrder } from "@/context/AuthContext";
 import { apiFetch, errorMessage, isNoBackend } from "@/lib/client-api";
 import { previousPath } from "@/lib/nav-trail";
 import { formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM, type Product } from "@/data/productsData";
@@ -231,25 +231,14 @@ export default function CheckoutContent({ buyNowProduct, buyNowQty }: { buyNowPr
       });
       order = fromApiOrder(created, customer);
     } catch (e) {
-      if (!isNoBackend(e)) {
-        setOrderError(errorMessage(e, "La commande n’a pas pu être enregistrée. Réessayez."));
-        setSubmitting(false);
-        return false;
-      }
-      // Mode démonstration sans backend
-      order = {
-        id: orderId,
-        date: new Date().toISOString(),
-        items: lines.map((l) => ({ id: l.product.id, name: l.product.name, quantity: l.quantity, price: l.product.price })),
-        subtotal,
-        delivery,
-        total,
-        paymentMethod: method,
-        paymentDetail,
-        status,
-        customer,
-      };
-      saveOrder(order);
+      // Jamais de « fausse » commande gardée dans le navigateur : sans backend, la commande est refusée
+      setOrderError(
+        isNoBackend(e)
+          ? "La boutique est momentanément indisponible : votre commande n’a pas été enregistrée. Réessayez dans un instant."
+          : errorMessage(e, "La commande n’a pas pu être enregistrée. Réessayez."),
+      );
+      setSubmitting(false);
+      return false;
     }
     setSubmitting(false);
     setFinalOrder(order);

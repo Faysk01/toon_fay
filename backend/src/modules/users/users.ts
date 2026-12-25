@@ -276,6 +276,73 @@ const setSubscription = (on: boolean) =>
     res.json({ success: true, data: { subscribed: on } });
   };
 
+// ---------------- Vos droits sur vos données (loi burkinabè n°037-2026/ALP, RGPD) ----------------
+
+/** Droit d'accès : une copie de toutes les données liées au compte, en fichier JSON */
+async function exportMyData(req: Request, res: Response) {
+  const userId = req.user!.id;
+  const [user, orders, likes, subscriptions, history, support] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, phone: true, createdAt: true, lastLoginAt: true } }),
+    prisma.order.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        reference: true, createdAt: true, status: true, customerName: true, phone: true, email: true, city: true, district: true,
+        street: true, landmark: true, addressLabel: true, latitude: true, longitude: true, items: true, subtotal: true, delivery: true,
+        total: true, paymentMethod: true, paymentDetail: true,
+      },
+    }),
+    prisma.episodeLike.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, episode: { select: { number: true, title: true, series: { select: { title: true } } } } } }),
+    prisma.seriesSubscription.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, series: { select: { title: true } } } }),
+    prisma.readingHistory.findMany({ where: { userId }, orderBy: { readAt: 'desc' }, select: { episodeNumber: true, readAt: true, series: { select: { title: true } } } }),
+    prisma.supportTicket.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, status: true, messages: { orderBy: { createdAt: 'asc' }, select: { sender: true, agentName: true, text: true, createdAt: true } } },
+    }),
+  ]);
+  const data = {
+    exporteLe: new Date().toISOString(),
+    compte: user,
+    commandes: orders,
+    jaime: likes.map((l) => ({ serie: l.episode.series.title, episode: l.episode.number, titre: l.episode.title, le: l.createdAt })),
+    abonnements: subscriptions.map((s) => ({ serie: s.series.title, depuis: s.createdAt })),
+    historiqueDeLecture: history.map((h) => ({ serie: h.series.title, dernierEpisodeLu: h.episodeNumber, le: h.readAt })),
+    conversationsSupport: support,
+    noteMotDePasse: 'Votre mot de passe n’est jamais stocké en clair : seule une empreinte chiffrée (scrypt) est conservée, elle n’est donc pas incluse.',
+  };
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, data });
+}
+
+/**
+ * Droit à l'effacement : suppression définitive du compte (mot de passe requis).
+ * Supprimés : compte, « J'aime » (compteurs mis à jour), abonnements, historique, conversations du support.
+ * Commandes : détachées du compte ; pour celles terminées (livrées ou annulées), les coordonnées
+ * sont effacées. Une commande en cours garde les coordonnées nécessaires à la livraison.
+ */
+async function deleteMyAccount(req: Request, res: Response) {
+  const { password } = z.object({ password: z.string().min(1, 'Mot de passe requis').max(128) }).parse(req.body);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.id } });
+  if (!(await verifyPassword(password, user.passwordHash))) {
+    throw new AppError(400, 'Mot de passe incorrect', 'INVALID_PASSWORD', { password: 'Mot de passe incorrect' });
+  }
+  await prisma.$transaction(async (tx) => {
+    const likes = await tx.episodeLike.findMany({ where: { userId: user.id }, select: { episodeId: true } });
+    for (const { episodeId } of likes) {
+      await tx.episode.updateMany({ where: { id: episodeId, likesCount: { gt: 0 } }, data: { likesCount: { decrement: 1 } } });
+    }
+    await tx.order.updateMany({
+      where: { userId: user.id, status: { in: ['LIVREE', 'ANNULEE'] } },
+      data: { customerName: 'Compte supprimé', phone: '—', email: null, district: null, street: null, landmark: null, addressLabel: null, latitude: null, longitude: null },
+    });
+    // Abonnements, historique et « J'aime » partent avec le compte (suppression en cascade)
+    await tx.user.delete({ where: { id: user.id } });
+  });
+  clearSessionCookie(res, USER_COOKIE, USER_COOKIE_PATH);
+  res.json({ success: true, data: { deleted: true } });
+}
+
 const router = Router();
 router.use(optionalUser, requireClientHeader);
 router.post('/register', authLimiter, h(register));
@@ -285,6 +352,8 @@ router.get('/me', h(me));
 router.put('/me', requireUser, writeLimiter, h(updateMe));
 router.post('/me/password', requireUser, authLimiter, h(changePassword));
 router.get('/me/orders', requireUser, h(myOrders));
+router.get('/me/export', requireUser, writeLimiter, h(exportMyData));
+router.delete('/me', requireUser, authLimiter, h(deleteMyAccount));
 router.get('/me/library', requireUser, h(myLibrary));
 router.put('/me/history', requireUser, likeLimiter, h(saveHistory));
 router.post('/me/history/import', requireUser, writeLimiter, h(importHistory));

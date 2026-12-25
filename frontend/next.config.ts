@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 /** Adresse du backend Toon (API). Vide = le site utilise ses données locales. */
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
+// Sécurité : en production sur Vercel, le site DOIT être relié au backend.
+// Sans lui, les comptes, les « J'aime » et les commandes ne fonctionnent pas : on bloque le
+// déploiement avec un message clair plutôt que de mettre en ligne un site déconnecté.
+if (process.env.VERCEL_ENV === "production" && !API_URL) {
+  throw new Error(
+    "NEXT_PUBLIC_API_URL est vide : ajoutez-la dans Vercel (Settings › Environment Variables, " +
+      "environnement Production), par exemple https://talen-backend.onrender.com, puis redéployez.",
+  );
+}
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [

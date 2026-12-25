@@ -6,6 +6,7 @@ import { env } from './config/env';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 import adminRoutes from './modules/admin/admin.route';
 import publicRoutes from './modules/public/public.route';
+import { supportRouter } from './modules/support/support';
 import userRoutes from './modules/users/users';
 
 const app: Application = express();
@@ -29,6 +30,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 app.use('/api/public', publicRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/support', supportRouter);
 app.use('/api/admin', adminRoutes);
 
 app.use(notFound);

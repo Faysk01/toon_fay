@@ -1,7 +1,8 @@
-import { ArrowDownUp, ArrowLeft, ArrowRight, BookOpenCheck, ExternalLink, Eye, EyeOff, ImagePlus, Link2, Loader2, Save, Trash2, X } from 'lucide-react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, BookOpenCheck, ExternalLink, Eye, EyeOff, ImagePlus, Link2, Loader2, Save, Trash2, X, ZoomIn } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
+import { PageViewer } from '../components/PageViewer';
 import { checkImage, getSignature, ImagePicker, uploadToCloudinary, type PickedImage } from '../components/ImagePicker';
 import { ConfirmDialog, ErrorState, Loading, Modal, PageHead, PUBLISH_STATUS, StatusBadge } from '../components/ui';
 import { useApi } from '../hooks/use-api';
@@ -33,6 +34,8 @@ export function EpisodeEditorPage() {
   const [title, setTitle] = useState('');
   const [access, setAccess] = useState<EpisodeAccess>('LIBRE');
   const [pages, setPages] = useState<EpisodePage[]>([]);
+  /** Page ouverte en grand (visionneuse) */
+  const [viewing, setViewing] = useState<number | null>(null);
   /** Vignette de la liste des épisodes (facultative : sinon la 1re page) */
   const [thumbnail, setThumbnail] = useState<PickedImage | null>(null);
   const [changingThumb, setChangingThumb] = useState(false);
@@ -197,7 +200,7 @@ export function EpisodeEditorPage() {
           subtitle={
             <>
               {!isNew && <StatusBadge map={PUBLISH_STATUS} value={status} />}{' '}
-              Ajoutez les pages dans l’ordre de lecture (de haut en bas). Vous pouvez les glisser pour changer l’ordre.
+              Ajoutez les pages dans l’ordre de lecture (de haut en bas). Glissez-les pour changer l’ordre, cliquez sur une page pour la voir en grand.
             </>
           }
           actions={
@@ -285,6 +288,7 @@ export function EpisodeEditorPage() {
             <ImagePlus size={30} />
             <div style={{ marginTop: 8, fontWeight: 600 }}>Cliquez ou déposez toutes les pages de l’épisode ici</div>
             <div className="small">Plusieurs images à la fois · elles sont rangées par nom de fichier (1.jpg, 2.jpg, 3.jpg…)</div>
+            <div className="small" style={{ marginTop: 4 }}>Format conseillé (comme Webtoon) : 800 px de large, morceaux de 1 280 px de haut maximum, en JPG.</div>
           </div>
         ) : (
           <div
@@ -303,7 +307,10 @@ export function EpisodeEditorPage() {
                 onDragEnd={() => { setDragIndex(null); setOverIndex(null); }}
                 onDrop={(e) => { if (dragIndex !== null) { e.preventDefault(); e.stopPropagation(); move(dragIndex, i); setDragIndex(null); setOverIndex(null); } }}
               >
-                <div className="page-thumb"><img src={siteAsset(p.url, siteUrl)} alt={`Page ${i + 1}`} loading="lazy" /></div>
+                <div className="page-thumb" onClick={() => setViewing(i)} title="Voir en grand">
+                  <img src={siteAsset(p.url, siteUrl)} alt={`Page ${i + 1}`} loading="lazy" />
+                  <span className="page-zoom"><ZoomIn size={18} /></span>
+                </div>
                 <span className="page-num">{i + 1}</span>
                 <div className="page-actions">
                   <button className="icon-btn" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label="Avant"><ArrowLeft size={13} /></button>
@@ -315,6 +322,18 @@ export function EpisodeEditorPage() {
           </div>
         )}
       </div>
+
+      {viewing !== null && pages[viewing] && (
+        <PageViewer
+          pages={pages}
+          index={viewing}
+          src={(url) => siteAsset(url, siteUrl)}
+          onIndex={setViewing}
+          onClose={() => setViewing(null)}
+          onMove={move}
+          onRemove={(i) => updatePages(pages.filter((_, k) => k !== i))}
+        />
+      )}
 
       {message && <div className={message.tone === 'ok' ? 'success' : 'alert'} style={{ marginTop: 16 }}>{message.text}</div>}
 

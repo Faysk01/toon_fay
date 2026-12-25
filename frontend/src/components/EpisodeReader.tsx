@@ -148,7 +148,7 @@ export default function EpisodeReader({ seriesId, data }: { seriesId: string; da
               </div>
             )}
             {!locked && images.map((src: string, index: number) => (
-              <div key={`${src}-${index}`} className="relative w-full min-h-[300px]">
+              <div key={`${src}-${index}`} className="relative w-full">
                 {isCloudinary(src) ? (
                   <Image
                     src={cloudinaryPage(src)}

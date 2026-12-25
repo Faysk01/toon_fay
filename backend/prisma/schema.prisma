@@ -292,6 +292,7 @@ model User {
   likes          EpisodeLike[]
   subscriptions  SeriesSubscription[]
   history        ReadingHistory[]
+  supportTickets SupportTicket[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -341,4 +342,92 @@ model AdminAuditLog {
 
   @@index([createdAt])
   @@map("admin_audit_logs")
+}
+
+// ---------------------------------------------------------------
+// Support : assistant, questions fréquentes, conversations avec l'équipe
+// ---------------------------------------------------------------
+
+/// Réglages du support (une seule ligne, id = "default")
+model SupportConfig {
+  id              String   @id @default("default")
+  /// Nom de l'assistant affiché dans le chat
+  botName         String   @default("Assistant Talen")
+  welcomeMessage  String
+  /// Numéro WhatsApp au format international, chiffres seulement (ex. 22670000000). Vide = bouton masqué.
+  whatsappNumber  String   @default("")
+  /// Message déjà écrit quand le lecteur ouvre WhatsApp
+  whatsappMessage String   @default("Bonjour Talen, j'ai besoin d'aide.")
+  /// Email de contact (facultatif)
+  contactEmail    String   @default("")
+  /// Chat avec l'équipe ouvert (sinon : questions fréquentes et WhatsApp seulement)
+  chatEnabled     Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+
+  @@map("support_config")
+}
+
+/// Question fréquente : bouton dans le chat (réponse automatique) et FAQ de la page Aide
+model SupportQuestion {
+  id        String   @id @default(uuid())
+  question  String
+  answer    String
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive, position])
+  @@map("support_questions")
+}
+
+enum SupportTicketStatus {
+  OUVERT
+  EN_COURS
+  RESOLU
+}
+
+/// Conversation d'un lecteur avec l'équipe
+model SupportTicket {
+  id             String              @id @default(uuid())
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status         SupportTicketStatus @default(OUVERT)
+  /// Admin qui a pris la conversation en charge, et nom affiché au lecteur
+  assignedAdminId String?
+  agentName      String?
+  lastMessageAt  DateTime            @default(now())
+  /// Messages du lecteur pas encore lus par l'équipe, et inversement
+  unreadForAgent Int                 @default(0)
+  unreadForUser  Int                 @default(0)
+  resolvedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  messages       SupportMessage[]
+
+  @@index([userId, status])
+  @@index([status, lastMessageAt])
+  @@map("support_tickets")
+}
+
+enum SupportSender {
+  LECTEUR
+  EQUIPE
+  SYSTEME
+}
+
+model SupportMessage {
+  id              String        @id @default(uuid())
+  ticketId        String
+  ticket          SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender          SupportSender
+  /// Nom de l'agent (messages de l'équipe)
+  agentName       String?
+  adminId         String?
+  text            String
+  /// Identifiant choisi par l'appareil : un message renvoyé après une coupure n'est jamais doublé
+  clientMessageId String?       @unique
+  createdAt       DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
 }

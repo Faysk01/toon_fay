@@ -7,6 +7,7 @@ import { requireAdmin, requirePasswordChanged, requireSuperAdmin } from './admin
 import * as auth from './auth';
 import * as cat from './catalog';
 import * as shop from './shop';
+import * as support from '../support/support';
 
 const router = Router();
 const w: RequestHandler = writeLimiter;
@@ -69,6 +70,17 @@ router.get('/users', h(shop.listUsers));
 router.patch('/users/:id/status', w, h(shop.setUserStatus));
 
 // ---------- Super admin ----------
+// Support : conversations avec les lecteurs + réglages (assistant, WhatsApp, questions)
+router.get('/support/counts', h(support.supportCounts));
+router.get('/support/tickets', h(support.listTickets));
+router.get('/support/tickets/:id', h(support.getTicket));
+router.post('/support/tickets/:id/assign', w, h(support.assignTicket));
+router.post('/support/tickets/:id/messages', w, h(support.sendAgentMessage));
+router.post('/support/tickets/:id/resolve', w, h(support.resolveTicket));
+router.post('/support/tickets/:id/read', h(support.markReadByAgent));
+router.get('/support/config', h(support.adminGetConfig));
+router.put('/support/config', w, h(support.adminUpdateConfig));
+
 router.get('/admins', requireSuperAdmin, h(acc.listAdmins));
 router.post('/admins', requireSuperAdmin, w, h(acc.createAdmin));
 router.post('/admins/:id/reset-password', requireSuperAdmin, w, h(acc.resetAdminPassword));

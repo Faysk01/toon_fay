@@ -1,5 +1,5 @@
 import {
-  BookOpen, ExternalLink, LayoutDashboard, LayoutGrid, LogOut, Megaphone, Menu, Package, ScrollText, ShieldCheck, ShoppingBag, UserCog, UsersRound, X,
+  BookOpen, ExternalLink, Headphones, LayoutDashboard, LayoutGrid, LogOut, Megaphone, Menu, Package, ScrollText, ShieldCheck, ShoppingBag, UserCog, UsersRound, X,
 } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
@@ -9,8 +9,8 @@ import { api } from '../services/api';
 import type { Stats } from '../services/types';
 import { fmtLong, initials, SITE_URL } from '../utils/format';
 
-type Counts = { orders: number };
-const CountsContext = createContext<{ counts: Counts; refresh: () => void }>({ counts: { orders: 0 }, refresh: () => {} });
+type Counts = { orders: number; support: number };
+const CountsContext = createContext<{ counts: Counts; refresh: () => void }>({ counts: { orders: 0, support: 0 }, refresh: () => {} });
 /** Les pages appellent refresh() après une action pour mettre à jour les pastilles du menu */
 export const useCounts = () => useContext(CountsContext);
 
@@ -24,6 +24,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/univers/, 'Univers de la boutique'],
   [/^\/commandes/, 'Commandes'],
   [/^\/lecteurs/, 'Lecteurs'],
+  [/^\/support/, 'Support'],
   [/^\/administrateurs/, 'Administrateurs'],
   [/^\/journal/, 'Journal d’audit'],
   [/^\/mot-de-passe/, 'Mon mot de passe'],
@@ -70,6 +71,7 @@ function Sidebar({ open, onClose, counts }: { open: boolean; onClose: () => void
           <Item to="/annonces" icon={Megaphone} label="Annonces" onClick={onClose} />
           <span className="sidebar-section">Communauté</span>
           <Item to="/lecteurs" icon={UsersRound} label="Lecteurs" onClick={onClose} />
+          <Item to="/support" icon={Headphones} label="Support" count={counts.support} onClick={onClose} />
           <span className="sidebar-section">Sécurité</span>
           {isSuper && <Item to="/administrateurs" icon={UserCog} label="Administrateurs" onClick={onClose} />}
           {isSuper && <Item to="/journal" icon={ScrollText} label="Journal d’audit" onClick={onClose} />}
@@ -88,17 +90,19 @@ export function Layout() {
   const { admin, checking } = useAuth();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [counts, setCounts] = useState<Counts>({ orders: 0 });
+  const [counts, setCounts] = useState<Counts>({ orders: 0, support: 0 });
 
   const refresh = useCallback(() => {
-    api.get<Stats>('/stats').then((s) => setCounts({ orders: s.newOrders })).catch(() => undefined);
+    api.get<Stats>('/stats').then((s) => setCounts((c) => ({ ...c, orders: s.newOrders }))).catch(() => undefined);
+    // Support : conversations à traiter + messages non lus
+    api.get<{ aTraiter: number; unread: number }>('/support/counts').then((s) => setCounts((c) => ({ ...c, support: Math.max(s.aTraiter, s.unread) }))).catch(() => undefined);
   }, []);
 
   const ready = !!admin && !admin.mustChangePassword;
   useEffect(() => {
     if (!ready) return;
     refresh();
-    const t = setInterval(refresh, 60_000); // nouvelles commandes : vérification chaque minute
+    const t = setInterval(refresh, 30_000); // nouvelles commandes et messages : vérification toutes les 30 s
     return () => clearInterval(t);
   }, [ready, refresh]);
 

@@ -8,8 +8,9 @@ import { apiFetch, errorMessage, isNoBackend } from "@/lib/client-api";
 // Les comptes sont enregistrés dans le backend Talen (base de données) : mot de passe
 // chiffré, session dans un cookie sécurisé. Les épisodes « Membres » et l'historique
 // des commandes en dépendent.
-// Si le site tourne sans backend (NEXT_PUBLIC_API_URL vide), on garde un mode local
-// de démonstration (navigateur uniquement).
+// SÉCURITÉ : la connexion passe TOUJOURS par le backend, qui vérifie le mot de passe.
+// Il n'y a plus de « mode local » : si le backend est injoignable, la connexion est
+// refusée avec un message d'erreur (jamais de connexion sans mot de passe).
 // ==============================================================================
 
 export interface ToonUser {
@@ -63,37 +64,28 @@ interface AuthContextValue {
   signUp: (data: { name: string; email: string; phone?: string; password: string }) => Promise<Result>;
   signIn: (email: string, password: string) => Promise<Result>;
   signOut: () => Promise<void>;
+  /** Met à jour le lecteur affiché (après modification du profil) ou le retire (compte supprimé) */
+  setCurrentUser: (u: ToonUser | null) => void;
   /** Commandes du lecteur connecté */
   fetchOrders: () => Promise<ToonOrder[]>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// ---------------------------------------------------------------- Mode local (sans backend)
-const USER_KEY = "toon_user_v1";
-const ACCOUNTS_KEY = "toon_accounts_v1";
-const ORDERS_KEY = "toon_orders_v1";
-
-function readJSON<T>(key: string, fallback: T): T {
+// ---------------------------------------------------------------- Nettoyage de l'ancien mode local
+// Anciennes versions : faux comptes et sessions gardés dans le navigateur, sans mot de passe.
+// On les efface au chargement pour qu'aucune « session » locale ne subsiste.
+const LEGACY_KEYS = ["toon_user_v1", "toon_accounts_v1", "toon_orders_v1"];
+function purgeLegacyLocalAccounts() {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
   } catch {
-    return fallback;
-  }
-}
-function writeJSON(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* ignore */
+    /* stockage indisponible */
   }
 }
 
-/** Commande enregistrée dans le navigateur (mode local uniquement) */
-export function saveOrder(order: ToonOrder) {
-  writeJSON(ORDERS_KEY, [order, ...readJSON<ToonOrder[]>(ORDERS_KEY, [])]);
-}
+/** Message quand le service des comptes ne répond pas */
+const UNAVAILABLE = "Le service des comptes est momentanément indisponible. Réessayez dans un instant.";
 
 // ---------------------------------------------------------------- Conversion des commandes du backend
 export const STATUS_LABEL: Record<string, OrderStatusLabel> = {
@@ -147,22 +139,17 @@ export function fromApiOrder(o: ApiOrder, customer?: ToonOrder["customer"]): Too
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<ToonUser | null>(null);
   const [ready, setReady] = useState(false);
-  const [local, setLocal] = useState(false); // true = site sans backend
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
 
   // Session au chargement du site
   useEffect(() => {
     let cancelled = false;
+    purgeLegacyLocalAccounts();
+    // La session vient uniquement du cookie sécurisé vérifié par le backend
     apiFetch<ToonUser | null>("/users/me")
       .then((u) => !cancelled && setUser(u))
-      .catch((e) => {
-        if (cancelled) return;
-        if (isNoBackend(e)) {
-          setLocal(true);
-          setUser(readJSON<ToonUser | null>(USER_KEY, null));
-        }
-      })
+      .catch(() => !cancelled && setUser(null))
       .finally(() => !cancelled && setReady(true));
     return () => {
       cancelled = true;
@@ -175,63 +162,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signUp: AuthContextValue["signUp"] = async (data) => {
-    if (!local) {
-      try {
-        setUser(await apiFetch<ToonUser>("/users/register", { method: "POST", body: data }));
-        return { ok: true };
-      } catch (e) {
-        if (!isNoBackend(e)) return { ok: false, error: errorMessage(e) };
-        setLocal(true);
-      }
+    try {
+      setUser(await apiFetch<ToonUser>("/users/register", { method: "POST", body: data }));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: isNoBackend(e) ? UNAVAILABLE : errorMessage(e) };
     }
-    // Mode local (démonstration sans backend)
-    const email = data.email.trim().toLowerCase();
-    const accounts = readJSON<ToonUser[]>(ACCOUNTS_KEY, []);
-    if (accounts.some((a) => a.email === email)) return { ok: false, error: "Un compte existe déjà avec cet email. Connectez-vous." };
-    const newUser: ToonUser = { name: data.name.trim(), email, phone: data.phone?.trim() || null, createdAt: new Date().toISOString() };
-    writeJSON(ACCOUNTS_KEY, [...accounts, newUser]);
-    writeJSON(USER_KEY, newUser);
-    setUser(newUser);
-    return { ok: true };
   };
 
-  const signIn: AuthContextValue["signIn"] = async (emailInput, password) => {
-    if (!local) {
-      try {
-        setUser(await apiFetch<ToonUser>("/users/login", { method: "POST", body: { email: emailInput, password } }));
-        return { ok: true };
-      } catch (e) {
-        if (!isNoBackend(e)) return { ok: false, error: errorMessage(e) };
-        setLocal(true);
-      }
+  // Connexion : le backend vérifie l'email ET le mot de passe. Aucune autre voie.
+  const signIn: AuthContextValue["signIn"] = async (email, password) => {
+    try {
+      setUser(await apiFetch<ToonUser>("/users/login", { method: "POST", body: { email, password } }));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: isNoBackend(e) ? UNAVAILABLE : errorMessage(e) };
     }
-    const email = emailInput.trim().toLowerCase();
-    const found = readJSON<ToonUser[]>(ACCOUNTS_KEY, []).find((a) => a.email === email);
-    if (!found) return { ok: false, error: "Aucun compte trouvé avec cet email." };
-    writeJSON(USER_KEY, found);
-    setUser(found);
-    return { ok: true };
   };
 
   const signOut = async () => {
-    if (!local) await apiFetch("/users/logout", { method: "POST" }).catch(() => undefined);
-    try {
-      localStorage.removeItem(USER_KEY);
-    } catch {
-      /* ignore */
-    }
+    await apiFetch("/users/logout", { method: "POST" }).catch(() => undefined);
     setUser(null);
   };
 
   const fetchOrders = useCallback(async (): Promise<ToonOrder[]> => {
-    if (local) return readJSON<ToonOrder[]>(ORDERS_KEY, []);
     const orders = await apiFetch<ApiOrder[]>("/users/me/orders");
     return orders.map((o) => fromApiOrder(o));
-  }, [local]);
+  }, []);
 
   return (
     <AuthContext.Provider
-      value={{ user, ready, isAuthOpen, authMode, openAuth, closeAuth: () => setIsAuthOpen(false), signUp, signIn, signOut, fetchOrders }}
+      value={{ user, ready, isAuthOpen, authMode, openAuth, closeAuth: () => setIsAuthOpen(false), signUp, signIn, signOut, fetchOrders, setCurrentUser: setUser }}
     >
       {children}
     </AuthContext.Provider>

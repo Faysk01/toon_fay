@@ -12,5 +12,6 @@ export async function POST(request: Request) {
   // « max » : la page actuelle reste servie pendant que la nouvelle version se prépare
   revalidateTag("catalog", "max");
   revalidateTag("shop", "max");
+  revalidateTag("support", "max");
   return Response.json({ ok: true });
 }

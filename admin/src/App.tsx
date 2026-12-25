@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EpisodeEditorPage } from './pages/EpisodeEditorPage';
 import { ChangePasswordPage, LoginPage } from './pages/LoginPage';
 import { SeriesDetailPage, SeriesListPage } from './pages/SeriesPages';
+import { SupportPage } from './pages/SupportPage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { OrdersPage, PostsPage, ProductsPage, ReadersPage } from './pages/ShopPages';
 
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="annonces" element={<PostsPage />} />
             <Route path="univers" element={<CollectionsPage />} />
             <Route path="lecteurs" element={<ReadersPage />} />
+            <Route path="support" element={<SupportPage />} />
             <Route path="administrateurs" element={<SuperAdminOnly><AdminsPage /></SuperAdminOnly>} />
             <Route path="journal" element={<SuperAdminOnly><AuditPage /></SuperAdminOnly>} />
           </Route>

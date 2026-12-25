@@ -7,6 +7,7 @@ import { AppError } from '../../utils/app-error';
 import { asyncHandler as h } from '../../utils/async-handler';
 import { makeReference } from '../../utils/reference';
 import { deliveryFor, publicPostSelect, publicProductSelect, publicSeriesSelect, readPages } from '../content';
+import { getPublicSupportConfig } from '../support/support';
 import { optionalUser, requireClientHeader, requireUser } from '../users/users';
 
 /* =================================================================
@@ -60,6 +61,9 @@ async function likesBySeries(seriesIds?: string[]) {
  * Tout le catalogue en une fois : séries publiées + derniers épisodes.
  * Le site le met en cache et le reçoit à nouveau après chaque modification dans l'admin.
  */
+// Support : assistant, questions fréquentes, WhatsApp (réglés dans l'admin)
+router.get('/support', h(getPublicSupportConfig));
+
 router.get(
   '/catalog',
   h(async (_req: Request, res: Response) => {

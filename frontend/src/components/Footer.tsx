@@ -117,8 +117,8 @@ export default function Footer() {
         <div className="border-t border-slate-200 mt-12 md:mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
           <p className="text-center md:text-left">&copy; {new Date().getFullYear()} Talen Inc. par AfrikStudio. Tous droits réservés.</p>
           <div className="flex gap-4 md:gap-6 flex-wrap justify-center">
-            <span className="hover:text-emerald-600 cursor-pointer transition-colors">Politique de cookies</span>
-            <span className="hover:text-emerald-600 cursor-pointer transition-colors">Mentions légales</span>
+            <Link href="/support/privacy#cookies" className="hover:text-emerald-600 transition-colors">Politique de cookies</Link>
+            <Link href="/support/terms#mentions-legales" className="hover:text-emerald-600 transition-colors">Mentions légales</Link>
           </div>
         </div>
       </div>
