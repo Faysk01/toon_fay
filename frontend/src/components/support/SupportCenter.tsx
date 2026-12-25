@@ -58,13 +58,12 @@ export default function SupportCenter({ config }: { config: SupportConfig }) {
         </div>
       </div>
 
-      {/* En-tête */}
-      <section className="bg-black text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:pt-14 sm:pb-20">
-          <p className="text-webtoon-green text-xs font-extrabold tracking-[0.2em] uppercase mb-3">Centre d’aide</p>
-          <h1 className="text-[28px] sm:text-4xl font-black leading-tight">Comment pouvons-nous vous aider&nbsp;?</h1>
-          <p className="text-white/60 mt-2 text-[15px]">Une question sur la lecture, votre compte ou une commande Talen Shop.</p>
-          <div className="relative mt-7">
+      {/* En-tête (sobre : fond clair, texte foncé) */}
+      <section className="bg-white border-b border-black/5">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-8 sm:pt-12 sm:pb-10">
+          <h1 className="text-[26px] sm:text-4xl font-black text-slate-900 leading-tight">Centre d’aide</h1>
+          <p className="text-slate-500 mt-2 text-[15px]">Une question sur la lecture, votre compte ou une commande Talen Shop ?</p>
+          <div className="relative mt-6">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input
               type="search"
@@ -72,33 +71,33 @@ export default function SupportCenter({ config }: { config: SupportConfig }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher : livraison, compte…"
               aria-label="Rechercher dans les questions fréquentes"
-              className="w-full pl-12 pr-4 py-4 bg-white rounded-2xl text-slate-900 text-[15px] placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-webtoon-green/40"
+              className="w-full pl-12 pr-4 py-3.5 bg-slate-100 rounded-2xl text-slate-900 text-[15px] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-webtoon-green/50"
             />
           </div>
         </div>
       </section>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 -mt-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-6">
         {/* Nous contacter */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onClick={() => setChatOpen(true)} className="group text-left bg-webtoon-green rounded-2xl p-5 shadow-sm hover:brightness-[0.97] transition">
+          <button onClick={() => setChatOpen(true)} className="text-left bg-white rounded-2xl p-5 border border-black/5 hover:border-black/20 transition">
             <div className="flex items-center justify-between">
-              <span className="w-11 h-11 rounded-full bg-black text-webtoon-green flex items-center justify-center"><MessageCircle className="w-5 h-5" /></span>
-              {unread > 0 && <span className="text-xs font-extrabold bg-black text-white rounded-full px-2.5 py-1">{unread} nouveau{unread > 1 ? "x" : ""}</span>}
+              <span className="w-11 h-11 rounded-full bg-webtoon-green/15 text-webtoon-green-dark flex items-center justify-center"><MessageCircle className="w-5 h-5" /></span>
+              {unread > 0 && <span className="text-xs font-extrabold bg-red-500 text-white rounded-full px-2.5 py-1">{unread} nouveau{unread > 1 ? "x" : ""}</span>}
             </div>
-            <p className="mt-4 font-black text-lg text-black">Discuter avec nous</p>
-            <p className="text-sm text-black/70">Réponse immédiate de l’assistant, puis un membre de l’équipe si besoin.</p>
+            <p className="mt-4 font-black text-lg text-slate-900">Discuter avec nous</p>
+            <p className="text-sm text-slate-500">Réponse immédiate de l’assistant, puis un membre de l’équipe si besoin.</p>
           </button>
 
           {wa ? (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="text-left bg-white rounded-2xl p-5 shadow-sm border border-black/5 hover:border-[#25D366]/50 transition">
-              <span className="w-11 h-11 rounded-full bg-[#25D366] text-white flex items-center justify-center"><WhatsAppIcon className="w-6 h-6" /></span>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="text-left bg-white rounded-2xl p-5 border border-black/5 hover:border-black/20 transition">
+              <span className="w-11 h-11 rounded-full bg-[#25D366]/15 text-[#1da851] flex items-center justify-center"><WhatsAppIcon className="w-6 h-6" /></span>
               <p className="mt-4 font-black text-lg text-slate-900">Écrire sur WhatsApp</p>
               <p className="text-sm text-slate-500">{formatPhone(config.whatsappNumber)}</p>
             </a>
           ) : (
-            <Link href="/compte" className="text-left bg-white rounded-2xl p-5 shadow-sm border border-black/5 hover:border-black/20 transition">
-              <span className="w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center"><Package className="w-5 h-5" /></span>
+            <Link href="/compte" className="text-left bg-white rounded-2xl p-5 border border-black/5 hover:border-black/20 transition">
+              <span className="w-11 h-11 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center"><Package className="w-5 h-5" /></span>
               <p className="mt-4 font-black text-lg text-slate-900">Suivre ma commande</p>
               <p className="text-sm text-slate-500">Références et état de vos commandes dans Mon compte.</p>
             </Link>
