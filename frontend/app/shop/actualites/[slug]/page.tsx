@@ -91,8 +91,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-shop-border">
             <p className="text-sm text-shop-muted">
-              Publié le <span className="text-shop-text font-medium">{longDate(post.publishedAt)}</span>
-              {post.sourceName && <> · d&rsquo;après <span className="text-shop-text font-medium">{post.sourceName}</span></>}
+              {post.publishedAt && <>Publié le <span className="text-shop-text font-medium">{longDate(post.publishedAt)}</span></>}
+              {post.publishedAt && post.sourceName && " · "}
+              {post.sourceName && <>D&rsquo;après <span className="text-shop-text font-medium">{post.sourceName}</span></>}
             </p>
             <ArticleShare title={post.title} />
           </div>
@@ -157,7 +158,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   {mapsUrl && <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="block mt-1 text-shop-accent-hover hover:underline">Voir sur la carte</a>}
                 </Info>
               )}
-              {!isEvent && <Info icon={<CalendarDays className="w-4 h-4" />} label="Publié le">{shortDate(post.publishedAt)}</Info>}
+              {!isEvent && post.publishedAt && <Info icon={<CalendarDays className="w-4 h-4" />} label="Publié le">{shortDate(post.publishedAt)}</Info>}
               {post.sourceName && <Info icon={<Newspaper className="w-4 h-4" />} label="Source">{post.sourceName}</Info>}
             </dl>
             {status && (

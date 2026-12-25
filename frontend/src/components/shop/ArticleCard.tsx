@@ -22,7 +22,7 @@ export default function ArticleCard({ post }: { post: ShopPost }) {
         )}
       </div>
       <div className="flex flex-col flex-1 p-5">
-        <p className="text-xs text-shop-muted">{isEvent ? post.location ?? "Événement" : shortDate(post.publishedAt)}</p>
+        <p className="text-xs text-shop-muted">{isEvent ? post.location ?? "Événement" : shortDate(post.publishedAt) || post.sourceName || "À savoir"}</p>
         <h3 className="mt-1.5 text-[17px] font-bold text-shop-text leading-snug line-clamp-2 group-hover:text-white">{post.title}</h3>
         {post.description && <p className="mt-2 text-sm text-shop-muted line-clamp-2">{post.description}</p>}
         <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-shop-accent-hover">Lire l&rsquo;article <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" /></span>

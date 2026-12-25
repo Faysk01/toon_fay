@@ -10,7 +10,7 @@ export const postHref = (p: Pick<ShopPost, "slug" | "linkUrl">) =>
 
 // Les dates sont enregistrées « à minuit UTC » : on les lit en UTC pour ne jamais décaler d'un jour
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...opts });
-const d = (v: string) => new Date(v.length === 10 ? `${v}T00:00:00Z` : v);
+const d = (v: string) => new Date(String(v).length === 10 ? `${v}T00:00:00Z` : v);
 /** « 1 janvier » → « 1er janvier » */
 const first = (s: string) => s.replace(/(^|\s)1 (?=[a-zéû])/g, "$11er ");
 
@@ -19,10 +19,10 @@ export const fr = (text: string) =>
   text.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»").replace(/ ([:;?!])/g, "\u00a0$1");
 
 /** « 26 déc. 2026 » */
-export const shortDate = (v: string) => fmt({ day: "numeric", month: "short", year: "numeric" }).format(d(v));
+export const shortDate = (v: string | null | undefined) => (!v ? "" : fmt({ day: "numeric", month: "short", year: "numeric" }).format(d(v)));
 
 /** « samedi 26 décembre 2026 » */
-export const longDate = (v: string) => first(fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d(v)));
+export const longDate = (v: string | null | undefined) => (!v ? "" : first(fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d(v))));
 
 /** Pastille du calendrier : jour et mois courts (« 26 », « DÉC. ») */
 export function dateBadge(v: string) {

@@ -136,7 +136,8 @@ export interface ShopPost {
   location: string | null;
   sourceName: string | null;
   sourceUrl: string | null;
-  publishedAt: string;
+  /** Date de publication (absente sur un backend pas encore mis à jour) */
+  publishedAt: string | null;
 }
 
 /** Un article complet (page de lecture) */
@@ -451,14 +452,38 @@ export async function getCollection(slug: string): Promise<ShopCollectionPage | 
   return { ...c, products, productCount: products.length };
 }
 
+/**
+ * Complète une annonce reçue du backend : un backend pas encore mis à jour (ancienne version
+ * sans les champs « actualités ») ne doit jamais faire planter le site.
+ */
+function normalizePost<T extends Partial<ShopPostDetail>>(p: T): T & ShopPost {
+  return {
+    ...p,
+    description: p.description ?? null,
+    buttonText: p.buttonText ?? null,
+    linkUrl: p.linkUrl ?? null,
+    slug: p.slug ?? null,
+    category: p.category ?? null,
+    eventDate: p.eventDate ?? null,
+    eventEndDate: p.eventEndDate ?? null,
+    eventTime: p.eventTime ?? null,
+    location: p.location ?? null,
+    sourceName: p.sourceName ?? null,
+    sourceUrl: p.sourceUrl ?? null,
+    publishedAt: p.publishedAt ?? null,
+  } as T & ShopPost;
+}
+
 export async function getPosts(): Promise<ShopPost[]> {
-  const data = await apiGet<ShopPost[]>("/posts", ["shop"]);
-  return data ?? LOCAL_POSTS.map(({ body: _body, ...p }) => p);
+  const data = await apiGet<Partial<ShopPost>[]>("/posts", ["shop"]);
+  if (!Array.isArray(data)) return LOCAL_POSTS.map(({ body: _body, ...p }) => p);
+  return data.filter((p) => p && p.id && p.title && p.imageUrl).map(normalizePost);
 }
 
 /** Un article « À la une » / « À savoir » par son adresse (null s'il n'existe pas) */
 export async function getPost(slug: string): Promise<ShopPostDetail | null> {
-  const data = await apiGet<ShopPostDetail>(`/posts/${encodeURIComponent(slug)}`, ["shop"]);
+  const data = await apiGet<Partial<ShopPostDetail>>(`/posts/${encodeURIComponent(slug)}`, ["shop"]);
   if (data === null) return null;
-  return data ?? LOCAL_POSTS.find((p) => p.slug === slug) ?? null;
+  if (data) return { ...normalizePost(data), body: data.body ?? null };
+  return LOCAL_POSTS.find((p) => p.slug === slug) ?? null;
 }

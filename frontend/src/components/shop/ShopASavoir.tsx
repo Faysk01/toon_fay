@@ -43,8 +43,7 @@ export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
             </div>
             <div className="flex flex-col flex-1 p-5">
               <p className="text-xs text-shop-muted">
-                {shortDate(article.publishedAt)}
-                {article.sourceName && <> · {article.sourceName}</>}
+                {[shortDate(article.publishedAt), article.sourceName].filter(Boolean).join(" · ") || "À savoir"}
               </p>
               <h3 className="mt-1.5 text-[17px] md:text-lg font-bold text-shop-text leading-snug line-clamp-2 group-hover:text-white">
                 {article.title}
