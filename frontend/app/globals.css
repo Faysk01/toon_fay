@@ -57,7 +57,10 @@
    Image optimisée : public/assets/product-bg.webp (original : fontProduct.png)
 ========================================= */
 @layer components {
+  /* Fond derrière les produits : « gris perle » de la même famille que les gris bleutés de la
+     boutique (palette slate). Moins éblouissant qu'un blanc pur sur fond sombre, mais tout aussi
+     propre : le produit ressort, comme sur les grandes boutiques en ligne. */
   .bg-product-stage {
-    background: #d4a24c url("/assets/product-bg.webp") center / cover no-repeat;
+    background: radial-gradient(120% 95% at 50% 30%, #f8fafc 0%, #e8edf3 55%, #d5dde7 100%);
   }
 }

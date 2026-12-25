@@ -4,7 +4,7 @@ import { getProducts } from "@/lib/catalog";
 
 // ==============================================================================
 // CATALOGUE : tous les produits (gérés dans l'admin), filtrables + recherche
-// URL : /shop/catalogue?type=Son%20%26%20Musique&q=casque
+// URL : /shop/catalogue?type=%C3%89lectronique&q=casque
 // ==============================================================================
 export const revalidate = 300;
 

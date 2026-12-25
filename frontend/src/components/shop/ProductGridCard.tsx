@@ -42,14 +42,14 @@ export default function ProductGridCard({
 
       {/* IMAGE */}
       <div
-        className={`relative w-full overflow-hidden rounded-2xl border border-white/5 ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}
+        className={`relative w-full overflow-hidden rounded-2xl ${isBook ? "aspect-[3/4] bg-shop-card" : "aspect-square bg-product-stage"}`}
         style={stageImage && !isBook ? { backgroundImage: `url("${stageImage}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
       >
         <Image
           src={product.image}
           alt={product.name}
           fill
-          className={`transition-transform duration-500 ease-out ${isBook ? "object-cover group-hover:scale-105" : "object-contain p-[12%] drop-shadow-[0_18px_25px_rgba(0,0,0,0.45)] group-hover:scale-110"}`}
+          className={`transition-transform duration-500 ease-out ${isBook ? "object-cover group-hover:scale-105" : "object-contain p-[12%] drop-shadow-[0_10px_14px_rgba(15,23,42,0.18)] group-hover:scale-110"}`}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 260px"
         />
 
@@ -70,7 +70,7 @@ export default function ProductGridCard({
             onClick={add}
             aria-label={`Ajouter ${product.name} au panier`}
             className={`absolute z-40 bottom-2.5 right-2.5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-90 ${
-              added ? "bg-shop-accent text-white" : "bg-white text-slate-900 hover:bg-shop-accent hover:text-white md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:focus-visible:opacity-100"
+              added ? "bg-shop-accent text-white" : "bg-slate-900 text-white hover:bg-shop-accent md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 md:focus-visible:opacity-100"
             }`}
           >
             {added ? <Check className="w-5 h-5" strokeWidth={3} /> : <Plus className="w-5 h-5" strokeWidth={2.5} />}

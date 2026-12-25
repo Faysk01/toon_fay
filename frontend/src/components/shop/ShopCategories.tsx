@@ -10,9 +10,9 @@ import { SHOP_CATEGORIES, categoryHref, normalizeCategory } from "@/lib/shop-cat
 import ShopRow from "@/components/shop/ShopRow";
 
 // ==============================================================================
-// « EXPLORER LE CATALOGUE » : une tuile colorée par catégorie (Électronique, Son & Musique,
-// Jeux & Fun, Manga & BD…). La tuile montre un produit de la catégorie quand il y en a.
-// Téléphone : rangée qui défile. Ordinateur : grille de 5 colonnes.
+// « EXPLORER LE CATALOGUE » : une tuile colorée par catégorie (Électronique, Jeux & Fun,
+// Manga & BD, Goodies Talen…). La tuile montre un produit de la catégorie quand il y en a.
+// Téléphone : rangée qui défile. Ordinateur : grille de 4 colonnes.
 // ==============================================================================
 
 export default function ShopCategories({ products }: { products: Product[] }) {
@@ -76,7 +76,7 @@ export default function ShopCategories({ products }: { products: Product[] }) {
         </ShopRow>
       </div>
       {/* Ordinateur : grille */}
-      <div className="hidden md:grid grid-cols-5 gap-4">{tiles.map((t) => tile(t, "h-48"))}</div>
+      <div className="hidden md:grid grid-cols-4 gap-4">{tiles.map((t) => tile(t, "h-48"))}</div>
     </section>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { formatPrice, DELIVERY_FEE, FREE_DELIVERY_FROM, type Product } from "@/data/productsData";
 import { useCart } from "@/context/CartContext";
 import ProductGridCard from "@/components/shop/ProductGridCard";
+import { categoryHref, normalizeCategory } from "@/lib/shop-categories";
 
 // ==============================================================================
 // FICHE PRODUIT (fond sombre) : électronique, audio, gaming, accessoires...
@@ -28,7 +29,8 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
 
   // Suggestions : même catégorie d'abord, puis le reste des produits
   const others = allProducts.filter((p) => p.id !== product.id && p.type !== "book");
-  const related = [...others.filter((p) => p.category === product.category), ...others.filter((p) => p.category !== product.category)].slice(0, 4);
+  const same = (p: Product) => normalizeCategory(p.category) === normalizeCategory(product.category);
+  const related = [...others.filter(same), ...others.filter((p) => !same(p))].slice(0, 4);
   const delivery = product.price * qty >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
 
   const handleAdd = () => {
@@ -50,33 +52,31 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
           <nav className="flex items-center gap-1.5 text-xs text-shop-muted mb-5 md:mb-8 overflow-hidden">
             <Link href="/shop" className="hover:text-shop-text whitespace-nowrap shrink-0">Talen Shop</Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-            <Link href={`/shop/catalogue?type=${encodeURIComponent(product.category)}`} className="hover:text-shop-text whitespace-nowrap shrink-0">
-              {product.category}
+            <Link href={categoryHref(product.category)} className="hover:text-shop-text whitespace-nowrap shrink-0">
+              {normalizeCategory(product.category)}
             </Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <span className="text-shop-text font-semibold truncate">{product.name}</span>
           </nav>
 
-          <div className="grid md:grid-cols-2 gap-8 lg:gap-14 items-start">
+          <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-6 md:gap-10 lg:gap-14 items-start">
             {/* ---------- IMAGE ---------- */}
-            <div className="md:sticky md:top-24">
+            <div className="md:sticky md:top-28 w-full max-w-[340px] sm:max-w-[400px] md:max-w-[460px] mx-auto md:mx-0">
               <div
-                className="relative aspect-square rounded-[2rem] overflow-hidden border border-slate-800 bg-product-stage cursor-zoom-in"
+                className="relative aspect-square rounded-3xl overflow-hidden bg-product-stage cursor-zoom-in"
                 onMouseMove={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
                   setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
                 }}
                 onMouseLeave={() => setZoom(null)}
               >
-                {/* Ombre au sol sous le produit */}
-                <div className="absolute bottom-[12%] left-1/2 -translate-x-1/2 w-1/2 h-6 rounded-[50%] bg-black/50 blur-xl" />
                 <Image
                   src={product.image}
                   alt={product.name}
                   fill
                   priority
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-contain p-10 md:p-16 drop-shadow-[0_30px_40px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-out"
+                  sizes="(max-width: 768px) 90vw, 460px"
+                  className="object-contain p-[13%] drop-shadow-[0_14px_20px_rgba(15,23,42,0.2)] transition-transform duration-300 ease-out"
                   style={zoom ? { transform: "scale(1.6)", transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
                 />
                 {product.tag && (
@@ -107,15 +107,15 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
                 {product.brand && (
                   <span className="px-3 py-1 rounded-full bg-white text-slate-900 text-[10px] font-black uppercase tracking-widest">{product.brand}</span>
                 )}
-                <span className="px-3 py-1 rounded-full border border-slate-700 text-shop-muted text-[10px] font-bold uppercase tracking-widest">{product.category}</span>
+                <Link href={categoryHref(product.category)} className="px-3 py-1 rounded-full border border-slate-700 text-shop-muted text-[10px] font-bold uppercase tracking-widest hover:text-shop-text">{normalizeCategory(product.category)}</Link>
               </div>
 
-              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-shop-text leading-[1.05]">{product.name}</h1>
-              <p className="mt-4 text-sm md:text-base text-shop-muted leading-relaxed max-w-xl">{product.description}</p>
+              <h1 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight text-shop-text leading-tight">{product.name}</h1>
+              <p className="mt-3 text-sm text-shop-muted leading-relaxed max-w-xl">{product.description}</p>
 
               {/* Points forts */}
               {product.highlights && (
-                <ul className="mt-6 grid gap-2.5">
+                <ul className="mt-5 grid gap-2">
                   {product.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-3 text-sm text-slate-200">
                       <span className="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
@@ -128,11 +128,11 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
               )}
 
               {/* BLOC ACHAT */}
-              <div className="mt-7 rounded-3xl border border-slate-800 bg-slate-900/70 backdrop-blur p-5 md:p-6 shadow-2xl shadow-black/40">
+              <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur p-4 md:p-5">
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold text-shop-muted">Prix</p>
-                    <p className="text-3xl md:text-4xl font-black tracking-tight text-shop-text">{formatPrice(product.price)}</p>
+                    <p className="text-xl md:text-2xl font-extrabold tracking-tight text-shop-text">{formatPrice(product.price)}</p>
                   </div>
                   <p className={`text-xs font-bold flex items-center gap-1.5 ${product.inStock ? "text-emerald-400" : "text-red-400"}`}>
                     <span className={`w-2 h-2 rounded-full ${product.inStock ? "bg-emerald-400 animate-pulse" : "bg-red-400"}`} />
@@ -142,21 +142,21 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
 
                 {product.inStock ? (
                   <>
-                    <div className="mt-5 flex items-center gap-3">
+                    <div className="mt-4 flex items-center gap-3">
                       <span className="text-sm font-semibold text-shop-muted">Quantité</span>
                       <Qty qty={qty} setQty={setQty} />
                     </div>
-                    <div className="mt-5 hidden md:grid grid-cols-2 gap-3">
+                    <div className="mt-4 hidden md:grid grid-cols-2 gap-3">
                       <button
                         onClick={handleAdd}
-                        className="py-3.5 rounded-2xl border border-slate-600 text-shop-text font-bold text-sm flex items-center justify-center gap-2 hover:border-white hover:bg-white/5 active:scale-[0.98] transition-all"
+                        className="py-3 rounded-xl border border-slate-600 text-shop-text font-bold text-sm flex items-center justify-center gap-2 hover:border-white hover:bg-white/5 active:scale-[0.98] transition-all"
                       >
                         {added ? <Check className="w-4 h-4 text-emerald-400" /> : <ShoppingBag className="w-4 h-4" />}
                         {added ? "Ajouté au panier" : "Ajouter au panier"}
                       </button>
                       <button
                         onClick={handleBuyNow}
-                        className="py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-lg shadow-emerald-500/25"
+                        className="py-3 rounded-xl bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-emerald-400 active:scale-[0.98] transition-all shadow-lg shadow-emerald-500/25"
                       >
                         <Zap className="w-4 h-4" /> Acheter maintenant
                       </button>
@@ -171,16 +171,16 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
                   <p className="mt-4 text-sm text-shop-muted">Ce produit sera bientôt de retour. Découvrez nos suggestions ci-dessous.</p>
                 )}
 
-                <div className="mt-5 pt-5 border-t border-dashed border-slate-700 grid gap-3 text-sm text-shop-muted">
+                <div className="mt-4 pt-4 border-t border-dashed border-slate-700 grid gap-2.5 text-[13px] text-shop-muted">
                   <p className="flex items-start gap-3">
-                    <Truck className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <Truck className="w-4 h-4 mt-0.5 text-emerald-400 shrink-0" />
                     <span>
                       <span className="font-bold text-shop-text">Livraison à domicile</span> en 24 à 72h —{" "}
                       {delivery === 0 ? <span className="font-bold text-emerald-400">offerte</span> : <>{formatPrice(DELIVERY_FEE)} (offerte dès {formatPrice(FREE_DELIVERY_FROM)})</>}
                     </span>
                   </p>
                   <p className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <MapPin className="w-4 h-4 mt-0.5 text-emerald-400 shrink-0" />
                     <span>Adresse et <span className="font-bold text-shop-text">position GPS sur la carte</span> au moment de commander.</span>
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">

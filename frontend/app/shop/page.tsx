@@ -28,7 +28,7 @@ export default async function ShopPage() {
           PRODUITS DE LA BOUTIQUE
           (Les Éditions physiques sont archivées dans _archive/editions-physiques)
       ========================================= */}
-      {/* Catégories (Électronique, Son & Musique, Jeux & Fun…) → catalogue */}
+      {/* Catégories (Électronique, Jeux & Fun, Manga & BD…) → catalogue */}
       <ShopCategories products={products} />
       {/* Produits cochés dans l'admin ; « Voir tout » ouvre /shop/nouveautes et /shop/selection */}
       <ShopTrendingProducts products={products} />
