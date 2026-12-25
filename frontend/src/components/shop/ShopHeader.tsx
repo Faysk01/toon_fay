@@ -8,6 +8,19 @@ import { Search, ShoppingBag, X, ArrowRight, ArrowLeft, CheckCircle2 } from "luc
 import { useCart } from "@/context/CartContext";
 import { normalizeText, formatPrice, Product, productHref } from "@/data/productsData";
 import { previousPath } from "@/lib/nav-trail";
+import { isLightShopPath } from "@/components/shop/ShopShell";
+
+/** Rubriques de la boutique : liens dans la barre (ordinateur) et onglets sous la barre (téléphone) */
+export const SHOP_TABS = [
+  { href: "/shop", label: "Accueil" },
+  { href: "/shop/catalogue", label: "Catalogue" },
+  { href: "/shop/nouveautes", label: "Nouveautés" },
+  { href: "/shop/selection", label: "Sélection" },
+  { href: "/shop/univers", label: "Univers" },
+];
+
+const tabActive = (pathname: string | null, href: string) =>
+  href === "/shop" ? pathname === "/shop" : !!pathname?.startsWith(href);
 
 /** Recherche dans les produits (nom, marque, catégorie, description) */
 function searchProducts(products: Product[], query: string): Product[] {
@@ -40,6 +53,8 @@ export default function ShopHeader({ products }: { products: Product[] }) {
   const pathname = usePathname() ?? "/shop";
   // Accueil de la boutique : le bouton fait sortir vers Talen. Ailleurs : retour à la page précédente.
   const isShopHome = pathname === "/shop";
+  // Onglets des rubriques partout sauf sur la page de commande (fond clair, sans distraction)
+  const showTabs = !isLightShopPath(pathname);
   const backHref = isShopHome ? "/" : parentOf(pathname);
 
   const goBack = (e: React.MouseEvent) => {
@@ -135,7 +150,24 @@ export default function ShopHeader({ products }: { products: Product[] }) {
             </Link>
           </div>
 
-          <div className="flex items-center gap-5 md:gap-6">
+          {/* RUBRIQUES (ordinateur) */}
+          {showTabs && (
+            <nav className="hidden lg:flex items-center gap-1 mr-auto ml-4" aria-label="Rubriques de la boutique">
+              {SHOP_TABS.map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className={`px-3 py-2 rounded-full text-sm font-bold transition-colors ${
+                    tabActive(pathname, t.href) ? "text-shop-text bg-shop-card" : "text-shop-muted hover:text-shop-text"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+
+          <div className="flex items-center gap-4 md:gap-6">
             {/* RECHERCHE DESKTOP */}
             <form onSubmit={goToResults} className="hidden lg:flex relative group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-shop-muted group-focus-within:text-shop-accent transition-colors" />
@@ -146,7 +178,7 @@ export default function ShopHeader({ products }: { products: Product[] }) {
                 onFocus={() => setFocused(true)}
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
                 placeholder="Rechercher un produit, une marque..."
-                className="w-72 pl-10 pr-4 py-2 bg-shop-bg border border-shop-border rounded-full text-sm text-shop-text placeholder-shop-muted focus:outline-none focus:border-emerald-500/50 focus:bg-shop-surface focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
+                className="w-52 xl:w-72 pl-10 pr-4 py-2 bg-shop-bg border border-shop-border rounded-full text-sm text-shop-text placeholder-shop-muted focus:outline-none focus:border-emerald-500/50 focus:bg-shop-surface focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm"
               />
               {showDropdown && (
                 <div className="absolute top-full mt-2 right-0 w-96">
@@ -178,6 +210,28 @@ export default function ShopHeader({ products }: { products: Product[] }) {
 
           </div>
         </div>
+
+        {/* RUBRIQUES (téléphone et tablette) : onglets qui défilent sous la barre */}
+        {showTabs && (
+          <nav
+            className="lg:hidden h-11 border-t border-shop-border flex items-stretch gap-1 overflow-x-auto px-3 [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+            aria-label="Rubriques de la boutique"
+          >
+            {SHOP_TABS.map((t) => {
+              const active = tabActive(pathname, t.href);
+              return (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className={`relative shrink-0 flex items-center px-3 text-[14px] font-bold transition-colors ${active ? "text-shop-text" : "text-shop-muted"}`}
+                >
+                  {t.label}
+                  {active && <span className="absolute left-3 right-3 bottom-0 h-[3px] rounded-full bg-shop-accent" />}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {/* PANNEAU DE RECHERCHE MOBILE */}
         {mobileSearchOpen && (

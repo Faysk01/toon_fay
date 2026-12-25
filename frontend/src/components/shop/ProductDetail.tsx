@@ -260,7 +260,7 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
             <h2 className="text-xl md:text-2xl font-black text-shop-text tracking-tight">Vous aimerez aussi</h2>
             <Link href="/shop/catalogue" className="text-sm font-bold text-emerald-400 hover:text-emerald-300 shrink-0">Tout voir →</Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-5">
             {related.map((p) => (
               <ProductGridCard key={p.id} product={p} />
             ))}

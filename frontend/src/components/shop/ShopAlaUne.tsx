@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ShopRow from "@/components/shop/ShopRow";
 import { ArrowRight, CalendarDays, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
@@ -38,7 +39,7 @@ export default function ShopAlaUne({ posts }: { posts: ShopPost[] }) {
       </div>
 
       {/* --- CARTES CAROUSEL SCROLLABLES --- */}
-      <div className="flex gap-5 md:gap-6 overflow-x-auto snap-x snap-mandatory pb-8 pt-2 -mx-6 px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+      <ShopRow label="Événements à la une" gap="gap-5 md:gap-6">
         
         {EVENTS.map((event) => (
           <Link 
@@ -108,9 +109,8 @@ export default function ShopAlaUne({ posts }: { posts: ShopPost[] }) {
         </Link>
 
         {/* Espace pour le scroll en fin de liste */}
-        <div className="w-4 md:w-2 shrink-0"></div>
 
-      </div>
+      </ShopRow>
 
     </section>
   );

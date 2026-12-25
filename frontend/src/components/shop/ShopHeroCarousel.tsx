@@ -3,19 +3,20 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Gamepad2, ShoppingBag, Sparkles, BookOpenText, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Gamepad2, Headphones, Lamp, BookOpenText, ChevronLeft, ChevronRight } from "lucide-react";
+import { categoryHref } from "@/lib/shop-categories";
 
-// 1. DÉFINITION DES DONNÉES DES SLIDES
+// 1. LES SLIDES : chacune mène à une catégorie du catalogue
 const SLIDE_DATA = [
   {
     id: 1,
     type: "split", 
     imagePosition: "left",
-    badgeIcon: Sparkles,
-    badgeText: "Tendance Fashion",
-    title: "Soyez à la mode avec nos produits",
-    buttonText: "Shop Now",
-    href: "/shop/catalogue?type=Audio", // Où mène le bouton
+    badgeIcon: Headphones,
+    badgeText: "Son & Musique",
+    title: "Monte le son, vis ta musique",
+    buttonText: "Découvrir",
+    href: categoryHref("Son & Musique"),
     imageSrc: "/assets/shopCarousel/girlHeadphone.png",
     bgColor: "bg-[#f57c00]", 
     textColor: "text-white",
@@ -24,11 +25,11 @@ const SLIDE_DATA = [
   {
     id: 2, 
     type: "cover", 
-    badgeIcon: ShoppingBag,
-    badgeText: "Lifestyle & Déco",
-    title: "Une belle sélection pour votre chambre",
+    badgeIcon: Lamp,
+    badgeText: "Déco & Chambre",
+    title: "Une chambre qui te ressemble",
     buttonText: "Découvrir",
-    href: "/shop/catalogue", // Où mène le bouton
+    href: categoryHref("Déco & Chambre"),
     imageSrc: "/assets/shopCarousel/chambre.png", 
     textColor: "text-white",
     btnColor: "bg-pink-600 text-white hover:bg-pink-500",
@@ -42,10 +43,10 @@ const SLIDE_DATA = [
     type: "split",
     imagePosition: "left", // <-- MODIFICATION ICI : L'image passe à gauche
     badgeIcon: Gamepad2,
-    badgeText: "Gaming Zone",
-    title: "Ne ratez pas nos produits pour gaming",
-    buttonText: "Shop Now",
-    href: "/shop/catalogue?type=Gaming", // Où mène le bouton
+    badgeText: "Jeux & Fun",
+    title: "Game on ! Consoles, jeux et gadgets",
+    buttonText: "Je joue",
+    href: categoryHref("Jeux & Fun"),
     imageSrc: "/assets/shopCarousel/game.png",
     bgColor: "bg-slate-100", // Fond gris-blanc clair
     textColor: "text-slate-800", // Texte noir clair / gris très foncé
@@ -56,10 +57,10 @@ const SLIDE_DATA = [
     id: 4,
     type: "cover", 
     badgeIcon: BookOpenText,
-    badgeText: "Culture & Lecture",
-    title: "Achetez nos BD pour une bonne lecture",
-    buttonText: "Lire maintenant",
-    href: "/", // Où mène le bouton (lire les toons sur Talen)
+    badgeText: "Manga & BD",
+    title: "Tes séries Talen en vrai papier",
+    buttonText: "Voir les BD",
+    href: categoryHref("Manga & BD"),
     imageSrc: "/assets/shopCarousel/filleLecture.png", 
     textColor: "text-white",
     btnColor: "bg-shop-accent text-white hover:bg-shop-accent-hover",

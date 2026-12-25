@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ShopRow from "@/components/shop/ShopRow";
 import { ArrowRight, Newspaper, Plus } from "lucide-react";
 
 import type { ShopPost } from "@/lib/catalog";
@@ -40,7 +41,7 @@ export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
       </div>
 
       {/* --- CARTES RECTANGULAIRES SCROLLABLES --- */}
-      <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-8 pt-2 -mx-6 px-6 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+      <ShopRow label="À savoir" gap="gap-5">
         
         {ASAVOIR_DATA.map((article) => (
           <Link 
@@ -102,9 +103,8 @@ export default function ShopASavoir({ posts }: { posts: ShopPost[] }) {
         </Link>
 
         {/* Espace final pour que la dernière carte ne colle pas au bord de l'écran sur mobile */}
-        <div className="w-4 shrink-0"></div>
 
-      </div>
+      </ShopRow>
 
     </section>
   );

@@ -66,7 +66,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-5">
             {collection.products.map((p) => (
               <ProductGridCard key={p.id} product={p} stageImage={collection.productBgUrl} />
             ))}

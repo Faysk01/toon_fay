@@ -3,6 +3,7 @@ import React from "react";
 // Imports des sections de la boutique
 import ShopHeroCarousel from "@/components/shop/ShopHeroCarousel";
 import ShopServices from "@/components/shop/ShopServices";
+import ShopCategories from "@/components/shop/ShopCategories";
 import ShopTrendingProducts from "@/components/shop/ShopTrendingProducts";
 import ShopOurSelection from "@/components/shop/ShopOurSelection";
 import ShopAlaUne from "@/components/shop/ShopAlaUne";
@@ -27,10 +28,13 @@ export default async function ShopPage() {
           PRODUITS DE LA BOUTIQUE
           (Les Éditions physiques sont archivées dans _archive/editions-physiques)
       ========================================= */}
-      {/* Univers de la boutique, gérés dans l'admin */}
-      <ShopServices collections={collections} />
+      {/* Catégories (Électronique, Son & Musique, Jeux & Fun…) → catalogue */}
+      <ShopCategories products={products} />
+      {/* Produits cochés dans l'admin ; « Voir tout » ouvre /shop/nouveautes et /shop/selection */}
       <ShopTrendingProducts products={products} />
       <ShopOurSelection products={products} />
+      {/* Univers de la boutique, gérés dans l'admin */}
+      <ShopServices collections={collections} />
 
       {/* =========================================
           ACTUALITÉS & ÉVÉNEMENTS
