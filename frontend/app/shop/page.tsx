@@ -5,6 +5,7 @@ import ShopHeroCarousel from "@/components/shop/ShopHeroCarousel";
 import ShopServices from "@/components/shop/ShopServices";
 import ShopCategories from "@/components/shop/ShopCategories";
 import ShopSnacks from "@/components/shop/ShopSnacks";
+import ShopSaveurs from "@/components/shop/ShopSaveurs";
 import ShopTrendingProducts from "@/components/shop/ShopTrendingProducts";
 import ShopOurSelection from "@/components/shop/ShopOurSelection";
 import ShopAlaUne from "@/components/shop/ShopAlaUne";
@@ -31,6 +32,8 @@ export default async function ShopPage() {
       ========================================= */}
       {/* Catégories (Électronique, Jeux & Fun, Manga & BD…) → catalogue */}
       <ShopCategories products={products} />
+      {/* « Découvre nos saveurs » : vraies photos de crêpes, viennoiseries et boissons maison */}
+      <ShopSaveurs products={products} />
       {/* Produits cochés dans l'admin ; « Voir tout » ouvre /shop/nouveautes et /shop/selection */}
       <ShopTrendingProducts products={products} />
       {/* Snacks & boissons fait maison, commandés directement aux vendeuses sur WhatsApp */}
