@@ -1,4 +1,4 @@
-# Mettre Talen en ligne — pas à pas
+# Mettre Toon en ligne — pas à pas
 
 Durée : environ 45 minutes, une seule fois. Tout est gratuit. C'est la même méthode que pour Hostella.
 
@@ -6,7 +6,7 @@ Durée : environ 45 minutes, une seule fois. Tout est gratuit. C'est la même m�
 |---|---|---|
 | Base de données | **Neon** | `postgresql://…neon.tech/…` |
 | Backend (API) | **Render** | `https://talen-backend.onrender.com` |
-| Site public + Talen Shop | **Vercel** (votre projet actuel) | `https://toon-fay.vercel.app` |
+| Site public + Toon Shop | **Vercel** (votre projet actuel) | `https://toon-fay.vercel.app` |
 | Espace admin | **Vercel** (nouveau projet) | `https://toon-admin.vercel.app` |
 
 Les clés à coller (`JWT_SECRET`, `REVALIDATE_SECRET`) sont dans **SECRETS-A-COPIER.txt**. Ce fichier n'est jamais envoyé sur GitHub.
@@ -18,9 +18,9 @@ Les clés à coller (`JWT_SECRET`, `REVALIDATE_SECRET`) sont dans **SECRETS-A-CO
 Le dépôt reste `toon_fay`, mais il contient maintenant 3 dossiers : `frontend`, `backend` et `admin`.
 
 ```powershell
-cd C:\Users\Fayssal\Desktop\Talen\toon_dev
+cd C:\Users\Fayssal\Desktop\Toon\toon_dev
 git add -A
-git commit -m "Talen : backend, espace admin et site branché sur l'API"
+git commit -m "Toon : backend, espace admin et site branché sur l'API"
 git push origin main
 ```
 
@@ -47,7 +47,7 @@ git push origin main
 3. Cliquez **Apply**. Au bout de 3 à 5 minutes, ouvrez `https://talen-backend.onrender.com/api/health` : vous devez voir `"status":"ok"`.
 4. **Ajoutez le contenu actuel et votre compte admin** depuis votre PC. Le Shell de Render n'existe pas avec l'offre gratuite. Faites-le une fois que Render a terminé, car c'est lui qui crée les tables. Dans PowerShell :
    ```powershell
-   cd C:\Users\Fayssal\Desktop\Talen\toon_dev\backend
+   cd C:\Users\Fayssal\Desktop\Toon\toon_dev\backend
    npm install
    $env:DATABASE_URL="VOTRE_ADRESSE_NEON"
    npm run db:seed
@@ -59,7 +59,7 @@ git push origin main
 
 Le site n'est plus à la racine du dépôt mais dans `frontend` :
 
-1. Sur vercel.com, ouvrez votre projet Talen, puis **Settings → Build and Deployment → Root Directory** : choisissez **`frontend`**, puis **Save**.
+1. Sur vercel.com, ouvrez votre projet Toon, puis **Settings → Build and Deployment → Root Directory** : choisissez **`frontend`**, puis **Save**.
 2. **Settings → Environment Variables** :
    - `NEXT_PUBLIC_API_URL` = `https://talen-backend.onrender.com`
    - `REVALIDATE_SECRET` = voir SECRETS-A-COPIER.txt
@@ -90,7 +90,7 @@ Le fichier `.github/workflows/reveil-backend.yml` appellera alors le backend tou
 
 - [ ] Dans l'admin, publiez un épisode de test, puis rechargez le site : il apparaît dans « Dernières mises à jour » (patientez jusqu'à 1 minute).
 - [ ] Sur le site, créez un compte lecteur, puis ouvrez un épisode « Membres » : il s'affiche.
-- [ ] Passez une commande de test dans Talen Shop, puis vérifiez qu'elle apparaît dans **Commandes** avec la position GPS.
+- [ ] Passez une commande de test dans Toon Shop, puis vérifiez qu'elle apparaît dans **Commandes** avec la position GPS.
 
 ## Ensuite
 

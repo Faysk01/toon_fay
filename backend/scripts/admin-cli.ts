@@ -1,5 +1,5 @@
 /**
- * Comptes de l'espace admin Talen.
+ * Comptes de l'espace admin Toon.
  *
  *   npm run admin:create -- email@exemple.com Prénom Nom    → crée un admin (le 1er est SUPER ADMIN)
  *   npm run admin:reset  -- email@exemple.com               → nouveau mot de passe provisoire

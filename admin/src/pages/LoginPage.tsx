@@ -11,7 +11,7 @@ function Brand() {
     <div className="login-brand">
       <BrandLogo />
       <div>
-        <div className="brand-name">TALEN</div>
+        <div className="brand-name">TOON</div>
         <div className="brand-sub">Administration</div>
       </div>
     </div>
@@ -50,7 +50,7 @@ export function LoginPage() {
       <form className="login-card" onSubmit={submit}>
         <Brand />
         <h2>Accès réservé</h2>
-        <p className="muted">Espace de gestion de Talen : séries, épisodes, boutique, commandes et lecteurs.</p>
+        <p className="muted">Espace de gestion de Toon : séries, épisodes, boutique, commandes et lecteurs.</p>
         <label className="field">
           <span>Email</span>
           <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="prenom@exemple.com" />

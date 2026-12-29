@@ -59,7 +59,7 @@ export default function AuthModal() {
     const res = isSignup ? await signUp({ name, email, phone, password }) : await signIn(email, password);
     setBusy(false);
     if (!res.ok) return setError(res.error ?? "Erreur");
-    setSuccess(isSignup ? `Bienvenue sur Talen, ${name.trim().split(" ")[0]} !` : "Connexion réussie !");
+    setSuccess(isSignup ? `Bienvenue sur Toon, ${name.trim().split(" ")[0]} !` : "Connexion réussie !");
     setTimeout(() => closeAuth(), 1200);
   };
 
@@ -79,7 +79,7 @@ export default function AuthModal() {
         {/* EN-TÊTE */}
         <div className="flex items-center justify-between px-6 pt-6">
           <span className="font-logo text-xl font-black tracking-tight text-slate-900">
-            TALEN<span className="text-emerald-500">.</span>
+            TOON<span className="text-emerald-500">.</span>
           </span>
           <button
             onClick={closeAuth}
@@ -97,7 +97,7 @@ export default function AuthModal() {
                 <CheckCircle2 className="w-8 h-8 text-emerald-500" />
               </div>
               <h3 className="text-xl font-bold text-slate-900">{success}</h3>
-              <p className="text-sm text-slate-500 mt-2">Bonne lecture sur Talen.</p>
+              <p className="text-sm text-slate-500 mt-2">Bonne lecture sur Toon.</p>
             </div>
           ) : (
             <>

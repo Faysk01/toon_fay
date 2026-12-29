@@ -201,7 +201,7 @@ function MyData({ user, onUser }: { user: ToonUser; onUser: (u: ToonUser | null)
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `talen-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `toon-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       setExportMsg({ ok: "Fichier téléchargé." });
@@ -281,7 +281,7 @@ function MyData({ user, onUser }: { user: ToonUser; onUser: (u: ToonUser | null)
         {/* Copie des données */}
         <div className="border border-slate-200 rounded-2xl p-5 space-y-3">
           <h3 className="font-bold text-slate-900 flex items-center gap-2"><Download className="w-4 h-4 text-slate-400" /> Télécharger mes données</h3>
-          <p className="text-sm text-slate-600">Une copie de tout ce que Talen garde sur vous : compte, commandes, « J’aime », abonnements et historique de lecture (fichier JSON).</p>
+          <p className="text-sm text-slate-600">Une copie de tout ce que Toon garde sur vous : compte, commandes, « J’aime », abonnements et historique de lecture (fichier JSON).</p>
           <button className={btnLight} onClick={() => void downloadData()} disabled={exporting}>
             {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Télécharger
           </button>

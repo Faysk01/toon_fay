@@ -43,15 +43,15 @@ export interface SupportTicket {
 
 /** Utilisé quand le site tourne sans backend (aperçu local) */
 export const FALLBACK_SUPPORT: SupportConfig = {
-  botName: "Assistant Talen",
-  welcomeMessage: "Bonjour ! Je suis l'assistant Talen. Choisissez une question ci-dessous, ou écrivez-nous : un membre de l'équipe vous répondra.",
+  botName: "Assistant Toon",
+  welcomeMessage: "Bonjour ! Je suis l'assistant Toon. Choisissez une question ci-dessous, ou écrivez-nous : un membre de l'équipe vous répondra.",
   whatsappNumber: "",
-  whatsappMessage: "Bonjour Talen, j'ai besoin d'aide.",
+  whatsappMessage: "Bonjour Toon, j'ai besoin d'aide.",
   contactEmail: "",
   chatEnabled: true,
   questions: [
-    { id: "q1", question: "Comment lire un épisode réservé aux membres ?", answer: "Les épisodes marqués « Membres » sont gratuits : il suffit de créer un compte Talen (ou de vous connecter). Ils s'ouvrent alors automatiquement." },
-    { id: "q2", question: "La lecture est-elle payante ?", answer: "Non : la lecture sur Talen est gratuite. Seuls les produits de Talen Shop sont payants." },
+    { id: "q1", question: "Comment lire un épisode réservé aux membres ?", answer: "Les épisodes marqués « Membres » sont gratuits : il suffit de créer un compte Toon (ou de vous connecter). Ils s'ouvrent alors automatiquement." },
+    { id: "q2", question: "La lecture est-elle payante ?", answer: "Non : la lecture sur Toon est gratuite. Seuls les produits de Toon Shop sont payants." },
     { id: "q3", question: "Comment suivre ma commande ?", answer: "Ouvrez Mon compte : chaque commande y apparaît avec sa référence et son état." },
   ],
 };

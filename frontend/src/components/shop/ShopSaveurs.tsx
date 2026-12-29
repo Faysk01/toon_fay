@@ -65,7 +65,7 @@ export default function ShopSaveurs({ products }: { products: Product[] }) {
         <h3 className={`font-logo font-black text-white leading-tight drop-shadow ${big ? "text-[26px] md:text-[34px]" : "text-[19px] md:text-[22px]"}`}>{c.title}</h3>
         <p className="text-[13px] text-white/85 mt-0.5 line-clamp-1">{c.text}</p>
         <p className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-white">
-          {c.from != null ? <>dès {formatPrice(c.from)}</> : "Bientôt sur Talen"}
+          {c.from != null ? <>dès {formatPrice(c.from)}</> : "Bientôt sur Toon"}
           <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
         </p>
       </div>

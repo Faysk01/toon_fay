@@ -37,7 +37,7 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
 
   const isHome = pathname === "/";
 
-  // Onglets du téléphone (sous le logo) : les pages principales de Talen, toujours visibles
+  // Onglets du téléphone (sous le logo) : les pages principales de Toon, toujours visibles
   const TABS = [
     { href: "/", label: "Accueil", active: isHome },
     { href: "/originals", label: "Originals", active: !!pathname?.startsWith("/originals") },
@@ -67,7 +67,7 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
           ========================================== */}
           <div className="flex items-center gap-3">
             <Link href="/" className="font-logo text-2xl font-black tracking-tight text-slate-900 shrink-0">
-              TALEN<span className="text-emerald-500">.</span>
+              TOON<span className="text-emerald-500">.</span>
             </Link>
 
             {/* --- ICÔNE DE RECHERCHE (Téléphone uniquement) --- */}
@@ -183,7 +183,7 @@ export default function Navbar({ series = [] }: { series?: IndexedSeries[] }) {
               <Search className="w-5 h-5" />
             </button>
 
-            {/* --- BOUTIQUE : entre dans Talen Shop (compact sur mobile, complet sur PC) --- */}
+            {/* --- BOUTIQUE : entre dans Toon Shop (compact sur mobile, complet sur PC) --- */}
             <Link
               href="/shop"
               aria-label="Boutique"

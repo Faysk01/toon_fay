@@ -11,7 +11,7 @@ import { getCollection, getCollections } from "@/lib/catalog";
 // =======================================================================
 // PAGE D'UN UNIVERS DE LA BOUTIQUE (ex. Beauté & Soins, Cadeaux…)
 // Son image en haut, puis ses produits, affichés sur le fond propre à l'univers.
-// Tout se règle dans l'admin : Talen Shop › Univers.
+// Tout se règle dans l'admin : Toon Shop › Univers.
 // =======================================================================
 
 export const revalidate = 300;
@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCollection(slug).catch(() => null);
-  return c ? { title: `${c.title} · Talen Shop`, description: c.description ?? undefined } : { title: "Univers introuvable" };
+  return c ? { title: `${c.title} · Toon Shop`, description: c.description ?? undefined } : { title: "Univers introuvable" };
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -42,7 +42,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         <div className={`absolute inset-0 ${theme.overlay}`} />
         <div className="relative z-10 max-w-7xl mx-auto h-full px-4 sm:px-6 flex flex-col justify-end pb-8 md:pb-10">
           <nav className={`flex items-center gap-1.5 text-xs font-semibold mb-3 ${theme.desc}`} aria-label="Fil d'Ariane">
-            <Link href="/shop" className="hover:underline">Talen Shop</Link>
+            <Link href="/shop" className="hover:underline">Toon Shop</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link href="/shop/univers" className="hover:underline">Univers</Link>
           </nav>

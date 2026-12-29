@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-// Outfit : réservée au logo « TALEN. » ; les textes utilisent la police du système, comme Webtoon
+// Outfit : réservée au logo « TOON. » ; les textes utilisent la police du système, comme Webtoon
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -21,8 +21,8 @@ const outfit = Outfit({
 // 2. Métadonnées optimisées pour le SEO et le partage
 export const metadata: Metadata = {
   title: {
-    default: "Talen - Votre Plateforme de Webtoons",
-    template: "%s | Talen", // Permet d'avoir "Solo Leveling | Talen" automatiquement
+    default: "Toon - Votre Plateforme de Webtoons",
+    template: "%s | Toon", // Permet d'avoir "Solo Leveling | Toon" automatiquement
   },
   description: "Lisez vos mangas et webtoons préférés en version animée et immersive.",
   icons: {

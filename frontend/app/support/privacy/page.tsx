@@ -55,8 +55,8 @@ export default function PrivacyPage() {
         <div className="space-y-10 text-slate-600 leading-relaxed text-sm md:text-base">
           <Section n={1} title="Qui sommes-nous ?">
             <p>
-              Talen, développée par AfrikStudio, est une plateforme de lecture de webtoons et une boutique en ligne (Talen Shop), pensée d&rsquo;abord
-              pour les lecteurs du Burkina Faso et de la diaspora africaine. Talen est responsable des données décrites ici.
+              Toon, développée par AfrikStudio, est une plateforme de lecture de webtoons et une boutique en ligne (Toon Shop), pensée d&rsquo;abord
+              pour les lecteurs du Burkina Faso et de la diaspora africaine. Toon est responsable des données décrites ici.
               Pour toute question sur vos données, écrivez-nous depuis la page{" "}
               <Link href="/support/help" className="font-semibold text-emerald-700 hover:underline">Aide</Link>.
             </p>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
                 (« J&rsquo;aime »), les séries auxquelles vous êtes abonné, et la date de votre dernière connexion.
               </li>
               <li>
-                <strong>Vos commandes (Talen Shop) :</strong> nom, téléphone, email, ville, quartier, rue, point de repère et,
+                <strong>Vos commandes (Toon Shop) :</strong> nom, téléphone, email, ville, quartier, rue, point de repère et,
                 si vous la placez sur la carte, la position de livraison ; les produits commandés et le mode de paiement choisi.
                 Nous ne demandons jamais votre code secret Mobile Money ni vos codes bancaires.
               </li>
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
 
           <Section n={4} title="Cookies" id="cookies">
             <p>
-              Talen utilise un seul cookie, indispensable : il garde votre connexion pendant 30 jours. Il est sécurisé
+              Toon utilise un seul cookie, indispensable : il garde votre connexion pendant 30 jours. Il est sécurisé
               (inaccessible aux scripts, limité à notre site) et disparaît quand vous vous déconnectez. Aucun cookie
               publicitaire ou de suivi n&rsquo;est utilisé, c&rsquo;est pourquoi nous ne vous demandons pas de bandeau
               d&rsquo;accord.
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
 
           <Section n={5} title="Qui peut voir vos données">
             <p>
-              Seule l&rsquo;équipe Talen y a accès, depuis un espace d&rsquo;administration protégé par mot de passe, où chaque
+              Seule l&rsquo;équipe Toon y a accès, depuis un espace d&rsquo;administration protégé par mot de passe, où chaque
               action est enregistrée. Pour faire fonctionner le site, nous utilisons des prestataires techniques qui
               hébergent les données pour nous, sans pouvoir les utiliser pour eux-mêmes :
             </p>

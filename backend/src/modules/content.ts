@@ -10,13 +10,13 @@ import { isAllowedImageUrl } from '../lib/cloudinary';
 export const GENRES = ['Romance', 'Action', 'Fantaisie', 'Drame', 'Comédie', 'Historique', 'Aventure', 'Mystère'];
 
 /** Catégories de produits proposées dans l'admin */
-/** Catégories de Talen Shop, pensées pour un public jeune (l'ordre est celui du catalogue) */
+/** Catégories de Toon Shop, pensées pour un public jeune (l'ordre est celui du catalogue) */
 export const PRODUCT_CATEGORIES = [
   'Électronique',
   'Snacks & Boissons',
   'Jeux & Fun',
   'Manga & BD',
-  'Goodies Talen',
+  'Goodies Toon',
   'Mode & Streetwear',
   'Beauté & Soins',
   'Déco & Chambre',

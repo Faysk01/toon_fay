@@ -53,7 +53,7 @@ export default function ShopFooter() {
       <footer className="bg-shop-bg border-t border-shop-border py-12 px-6">
         <div className="max-w-3xl mx-auto flex flex-col items-center text-center">
           <h3 className="font-logo text-xl font-black tracking-tight text-shop-text flex items-center gap-1 mb-4">
-            TALEN<span className="text-shop-accent">.</span> Shop
+            TOON<span className="text-shop-accent">.</span> Shop
           </h3>
           <p className="text-sm text-shop-muted leading-relaxed max-w-md mb-8">
             Achetez vos bandes dessinées préférées, et profitez d&rsquo;une expérience premium. Une sélection d&rsquo;articles de mode et d&rsquo;objets de collection disponibles exclusivement sur notre boutique.
@@ -63,10 +63,10 @@ export default function ShopFooter() {
             href="/"
             className="mb-8 inline-flex items-center gap-2 h-10 px-5 rounded-full border border-shop-border text-sm font-semibold text-shop-text hover:border-emerald-500 hover:text-emerald-500 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Retour sur Talen
+            <ArrowLeft className="w-4 h-4" /> Retour sur Toon
           </Link>
           <div className="w-full border-t border-shop-border pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-shop-muted">
-            <p>&copy; {new Date().getFullYear()} Talen Shop par AfrikStudio. Tous droits réservés.</p>
+            <p>&copy; {new Date().getFullYear()} Toon Shop par AfrikStudio. Tous droits réservés.</p>
             <div className="flex items-center gap-6 font-medium">
               <span className="hover:text-shop-accent-hover cursor-pointer transition-colors">CGV</span>
               <span className="hover:text-shop-accent-hover cursor-pointer transition-colors">Confidentialité</span>

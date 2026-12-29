@@ -5,7 +5,7 @@ import { apiFetch, errorMessage, isNoBackend } from "@/lib/client-api";
 
 // ==============================================================================
 // COMPTES DES LECTEURS
-// Les comptes sont enregistrés dans le backend Talen (base de données) : mot de passe
+// Les comptes sont enregistrés dans le backend Toon (base de données) : mot de passe
 // chiffré, session dans un cookie sécurisé. Les épisodes « Membres » et l'historique
 // des commandes en dépendent.
 // SÉCURITÉ : la connexion passe TOUJOURS par le backend, qui vérifie le mot de passe.

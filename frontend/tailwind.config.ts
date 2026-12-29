@@ -18,10 +18,10 @@ const config: Config = {
     extend: {
       // 1. TES COULEURS (Conservées + Ajout du thème Shop)
       fontFamily: {
-        // Écriture « Webtoon » de la partie Talen : la police du système
+        // Écriture « Webtoon » de la partie Toon : la police du système
         // (Segoe UI sur Windows, San Francisco sur iPhone/Mac, Roboto sur Android)
         webtoon: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', '"Noto Sans"', 'sans-serif'],
-        // Logo « TALEN. » (Outfit, chargée par next/font)
+        // Logo « TOON. » (Outfit, chargée par next/font)
         logo: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
       },
       colors: {

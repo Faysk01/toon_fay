@@ -1,4 +1,4 @@
-# Talen — Espace admin
+# Toon — Espace admin
 
 React + Vite. En local, `npm run dev` (http://localhost:5173) : Vite relaie `/api` vers le backend (`VITE_API_PROXY_TARGET`).
 

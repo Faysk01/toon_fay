@@ -7,7 +7,7 @@ import ProductGridCard from "@/components/shop/ProductGridCard";
 
 // ==============================================================================
 // PAGE « LISTE DE PRODUITS » (Notre sélection, Nouveautés & tendances)
-// Les produits viennent des cases cochées dans l'admin (Talen Shop › Produits).
+// Les produits viennent des cases cochées dans l'admin (Toon Shop › Produits).
 // ==============================================================================
 
 export default function ShopProductList({

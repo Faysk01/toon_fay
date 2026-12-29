@@ -55,7 +55,7 @@ function Sidebar({ open, onClose, counts }: { open: boolean; onClose: () => void
         <div className="brand">
           <BrandLogo />
           <div>
-            <div className="brand-name">TALEN</div>
+            <div className="brand-name">TOON</div>
             <div className="brand-sub">Administration</div>
           </div>
           <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Fermer le menu"><X size={16} /></button>
@@ -64,7 +64,7 @@ function Sidebar({ open, onClose, counts }: { open: boolean; onClose: () => void
           <Item to="/" end icon={LayoutDashboard} label="Tableau de bord" onClick={onClose} />
           <span className="sidebar-section">Toons</span>
           <Item to="/series" icon={BookOpen} label="Séries et épisodes" onClick={onClose} />
-          <span className="sidebar-section">Talen Shop</span>
+          <span className="sidebar-section">Toon Shop</span>
           <Item to="/commandes" icon={ShoppingBag} label="Commandes" count={counts.orders} onClick={onClose} />
           <Item to="/produits" icon={Package} label="Produits" onClick={onClose} />
           <Item to="/univers" icon={LayoutGrid} label="Univers de la boutique" onClick={onClose} />
@@ -110,7 +110,7 @@ export function Layout() {
   if (!admin) return <Navigate to="/connexion" replace state={{ from: pathname }} />;
   if (admin.mustChangePassword) return <Navigate to="/mot-de-passe" replace />;
 
-  const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Talen';
+  const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Toon';
 
   return (
     <CountsContext.Provider value={{ counts, refresh }}>

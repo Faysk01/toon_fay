@@ -4,8 +4,8 @@ import SupportCenter from "@/components/support/SupportCenter";
 import { getSupportConfig } from "@/lib/support";
 
 export const metadata: Metadata = {
-  title: "Centre d’aide · Talen",
-  description: "Questions fréquentes, chat avec l’équipe Talen et contact WhatsApp.",
+  title: "Centre d’aide · Toon",
+  description: "Questions fréquentes, chat avec l’équipe Toon et contact WhatsApp.",
 };
 
 // Réglages (questions, WhatsApp, email) gérés dans l'admin › Support

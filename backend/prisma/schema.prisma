@@ -374,12 +374,12 @@ model AdminAuditLog {
 model SupportConfig {
   id              String   @id @default("default")
   /// Nom de l'assistant affiché dans le chat
-  botName         String   @default("Assistant Talen")
+  botName         String   @default("Assistant Toon")
   welcomeMessage  String
   /// Numéro WhatsApp au format international, chiffres seulement (ex. 22670000000). Vide = bouton masqué.
   whatsappNumber  String   @default("")
   /// Message déjà écrit quand le lecteur ouvre WhatsApp
-  whatsappMessage String   @default("Bonjour Talen, j'ai besoin d'aide.")
+  whatsappMessage String   @default("Bonjour Toon, j'ai besoin d'aide.")
   /// Email de contact (facultatif)
   contactEmail    String   @default("")
   /// Chat avec l'équipe ouvert (sinon : questions fréquentes et WhatsApp seulement)

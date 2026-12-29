@@ -12,7 +12,7 @@ import ShopSectionHeader from "@/components/shop/ShopSectionHeader";
 
 // ==============================================================================
 // « EXPLORER LE CATALOGUE » : une tuile colorée par catégorie (Électronique, Jeux & Fun,
-// Manga & BD, Goodies Talen…). La tuile montre un produit de la catégorie quand il y en a.
+// Manga & BD, Goodies Toon…). La tuile montre un produit de la catégorie quand il y en a.
 // Téléphone : rangée qui défile. Ordinateur : grille de 4 colonnes.
 // ==============================================================================
 

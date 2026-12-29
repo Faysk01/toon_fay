@@ -8,7 +8,7 @@ import ProductGridCard from "@/components/shop/ProductGridCard";
 import { SHOP_CATEGORIES, categoryMeta, normalizeCategory } from "@/lib/shop-categories";
 
 // ==============================================================================
-// CATALOGUE DE TALEN SHOP
+// CATALOGUE DE TOON SHOP
 // - Ordinateur : colonne de filtres à gauche (catégories, prix, disponibilité) + grille
 // - Téléphone : catégories en puces qui défilent, prix / tri / stock juste en dessous
 // URL : /shop/catalogue?type=%C3%89lectronique&q=casque (catégorie et recherche partageables)
@@ -103,7 +103,7 @@ export default function CatalogueContent({ products: ALL }: { products: Product[
         </span>
         <div className="min-w-0">
           <h1 className="text-2xl md:text-3xl font-black tracking-tight text-shop-text">{meta ? type : "Catalogue"}</h1>
-          <p className="text-sm text-shop-muted mt-0.5 truncate">{meta?.tagline || "Tous les articles de Talen Shop"}</p>
+          <p className="text-sm text-shop-muted mt-0.5 truncate">{meta?.tagline || "Tous les articles de Toon Shop"}</p>
         </div>
       </div>
 

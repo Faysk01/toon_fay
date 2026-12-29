@@ -1,4 +1,4 @@
-# Render « Blueprint » : crée le backend Talen en un clic (New → Blueprint).
+# Render « Blueprint » : crée le backend Toon en un clic (New → Blueprint).
 # La base de données est sur Neon (gratuite, sans date d'expiration) : collez son adresse dans DATABASE_URL.
 services:
   - type: web

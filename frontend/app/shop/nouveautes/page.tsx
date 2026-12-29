@@ -3,7 +3,7 @@ import { Flame } from "lucide-react";
 import ShopProductList from "@/components/shop/ShopProductList";
 import { getProducts } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Nouveautés & tendances · Talen Shop" };
+export const metadata: Metadata = { title: "Nouveautés & tendances · Toon Shop" };
 
 // Produits cochés « Tendances » dans l'admin ; rafraîchi après chaque modification
 export const revalidate = 300;

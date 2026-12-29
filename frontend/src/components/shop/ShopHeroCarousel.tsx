@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { categoryHref } from "@/lib/shop-categories";
 
 // ==============================================================================
-// CARROUSEL DE TALEN SHOP (style boutique Webtoon)
+// CARROUSEL DE TOON SHOP (style boutique Webtoon)
 // - « Illustrées » : fond pastel à pois, grand titre « autocollant » sur deux couleurs,
 //   petit texte, bouton contour, image détourée à droite
 // - « Photo » : photo plein cadre avec un voile pour lire le texte
@@ -84,7 +84,7 @@ const SLIDES: Slide[] = [
     image: "/assets/shopCarousel/filleLecture.png",
     line1: "TES SÉRIES",
     line2: "EN VRAI PAPIER",
-    text: "Les BD de vos webtoons Talen préférés, à garder et à collectionner.",
+    text: "Les BD de vos webtoons Toon préférés, à garder et à collectionner.",
     button: "Voir les BD",
     href: categoryHref("Manga & BD"),
     overlay: "bg-gradient-to-r from-black/80 via-black/45 to-transparent",
@@ -119,7 +119,7 @@ export default function ShopHeroCarousel() {
       onMouseLeave={() => setPaused(false)}
       role="region"
       aria-roledescription="carrousel"
-      aria-label="À la une sur Talen Shop"
+      aria-label="À la une sur Toon Shop"
     >
       {SLIDES.map((s, i) => {
         const active = i === current;

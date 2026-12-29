@@ -22,7 +22,7 @@ app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '300kb' }));
 
 app.get('/', (_req: Request, res: Response) => {
-  res.json({ success: true, message: 'API Talen', timestamp: new Date().toISOString() });
+  res.json({ success: true, message: 'API Toon', timestamp: new Date().toISOString() });
 });
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ success: true, status: 'ok', environment: env.NODE_ENV });

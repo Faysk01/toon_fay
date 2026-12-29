@@ -10,7 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { categoryMeta } from "@/lib/shop-categories";
 
 // ==============================================================================
-// CARTE PRODUIT DE TALEN SHOP (la même partout : accueil, sélection, catalogue, univers)
+// CARTE PRODUIT DE TOON SHOP (la même partout : accueil, sélection, catalogue, univers)
 // Inspirée des boutiques des grandes plateformes : grande image sur le fond des produits,
 // badge, bouton « + » posé sur l'image, puis catégorie · nom · prix bien lisibles.
 // stageImage : fond propre à un univers de la boutique (sinon le fond habituel des produits)

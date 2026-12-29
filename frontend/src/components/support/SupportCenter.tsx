@@ -53,7 +53,7 @@ export default function SupportCenter({ config }: { config: SupportConfig }) {
       <div className="bg-white border-b border-black/5">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 text-slate-600 hover:text-black font-semibold text-sm">
-            <ArrowLeft className="w-4 h-4" /> Retour sur Talen
+            <ArrowLeft className="w-4 h-4" /> Retour sur Toon
           </Link>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function SupportCenter({ config }: { config: SupportConfig }) {
       <section className="bg-white border-b border-black/5">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-8 sm:pt-12 sm:pb-10">
           <h1 className="text-[26px] sm:text-4xl font-black text-slate-900 leading-tight">Centre d’aide</h1>
-          <p className="text-slate-500 mt-2 text-[15px]">Une question sur la lecture, votre compte ou une commande Talen Shop ?</p>
+          <p className="text-slate-500 mt-2 text-[15px]">Une question sur la lecture, votre compte ou une commande Toon Shop ?</p>
           <div className="relative mt-6">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
             <input

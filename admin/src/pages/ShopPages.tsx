@@ -51,7 +51,7 @@ export function PostsPage() {
   return (
     <div>
       <PageHead
-        docRef="Talen Shop · Communication"
+        docRef="Toon Shop · Communication"
         title="Annonces"
         subtitle="Les événements « À la une » et les informations « À savoir » de la boutique. Chaque annonce a sa propre page de lecture : écrivez le texte complet, choisissez la photo, ajoutez la date, le lieu et la source."
         actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Plus size={16} /> Nouvelle annonce</button>}
@@ -263,7 +263,7 @@ export function ProductsPage() {
   return (
     <div>
       <PageHead
-        docRef="Talen Shop"
+        docRef="Toon Shop"
         title="Produits"
         subtitle="Les articles vendus dans la boutique. « Tendances » et « Sélection » décident dans quelle section de l’accueil boutique ils apparaissent."
         actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Plus size={16} /> Nouveau produit</button>}
@@ -472,7 +472,7 @@ export function OrdersPage() {
 
   return (
     <div>
-      <PageHead docRef="Talen Shop" title="Commandes" subtitle="Les commandes passées sur la boutique. Cliquez sur une commande pour voir l’adresse, la position GPS et changer son statut." />
+      <PageHead docRef="Toon Shop" title="Commandes" subtitle="Les commandes passées sur la boutique. Cliquez sur une commande pour voir l’adresse, la position GPS et changer son statut." />
       <div className="toolbar" style={{ marginTop: 18 }}>
         <Tabs<OrderFilter>
           value={filter}
@@ -543,7 +543,7 @@ function OrderDrawer({ id, onClose, onChanged }: { id: string; onClose: () => vo
 
   const o = data;
   const gps = o && o.latitude != null && o.longitude != null ? { lat: o.latitude, lng: o.longitude } : null;
-  const waText = o ? `Bonjour ${o.customerName}, ici Talen Shop à propos de votre commande ${o.reference}.` : '';
+  const waText = o ? `Bonjour ${o.customerName}, ici Toon Shop à propos de votre commande ${o.reference}.` : '';
 
   return (
     <Drawer

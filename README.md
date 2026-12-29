@@ -1,8 +1,8 @@
-# Talen — Site, boutique, API et espace admin
+# Toon — Site, boutique, API et espace admin
 
 ```
 toon_dev/
-├── frontend/   Site public Talen + Talen Shop (Next.js)   → Vercel   http://localhost:3000
+├── frontend/   Site public Toon + Toon Shop (Next.js)   → Vercel   http://localhost:3000
 ├── backend/    API + base de données (Express)          → Render   http://localhost:5000
 └── admin/      Espace d'administration (React)          → Vercel   http://localhost:5173
 ```

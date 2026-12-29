@@ -363,7 +363,7 @@ function SettingsForm() {
           </label>
           <label className="field">
             <span>Email de contact (facultatif)</span>
-            <input type="email" value={f.contactEmail} onChange={(e) => setF({ ...f, contactEmail: e.target.value })} placeholder="Ex. support@talen.bf" />
+            <input type="email" value={f.contactEmail} onChange={(e) => setF({ ...f, contactEmail: e.target.value })} placeholder="Ex. support@toon.bf" />
           </label>
           <label className="field full" style={{ gridColumn: '1 / -1' }}>
             <span>Message déjà écrit quand le lecteur ouvre WhatsApp</span>

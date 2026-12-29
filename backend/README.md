@@ -1,4 +1,4 @@
-# Talen — Backend (API)
+# Toon — Backend (API)
 
 Express + Prisma 7 + PostgreSQL, sur le modèle de Hostella.
 

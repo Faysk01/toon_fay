@@ -13,7 +13,7 @@ const start = async () => {
   console.log(`[cloudinary]: ${env.CLOUDINARY.enabled ? 'configuré' : 'non configuré (les images peuvent être ajoutées par URL)'}`);
 
   const server = app.listen(env.PORT, () => {
-    console.log(`[server]: API Talen sur http://localhost:${env.PORT} (${env.NODE_ENV})`);
+    console.log(`[server]: API Toon sur http://localhost:${env.PORT} (${env.NODE_ENV})`);
   });
   server.on('error', (err: NodeJS.ErrnoException) => {
     console.error(err.code === 'EADDRINUSE' ? `[server]: Le port ${env.PORT} est déjà utilisé.` : `[server]: ${err.message}`);

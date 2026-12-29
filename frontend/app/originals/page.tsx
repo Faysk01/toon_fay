@@ -6,11 +6,11 @@ import WebtoonCard from "@/components/WebtoonCard";
 import { getCatalog, type SeriesCard } from "@/lib/catalog";
 
 // =======================================================================
-// TALEN ORIGINALS : toutes les séries, triables (style Webtoon)
+// TOON ORIGINALS : toutes les séries, triables (style Webtoon)
 // ?tri=populaires (défaut) · nouveautes · mises-a-jour · a-z
 // =======================================================================
 
-export const metadata: Metadata = { title: "Talen Originals" };
+export const metadata: Metadata = { title: "Toon Originals" };
 // La page lit ?tri= : rendue à chaque visite (les données restent en cache 5 min)
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,7 @@ export default async function OriginalsPage({ searchParams }: { searchParams: Pr
     <main className="min-h-screen bg-white pb-20">
       {/* --- EN-TÊTE --- */}
       <header className="max-w-7xl mx-auto px-4 md:px-6 pt-7 md:pt-10">
-        <h1 className="text-[26px] md:text-[34px] font-semibold text-black leading-tight">Talen Originals</h1>
+        <h1 className="text-[26px] md:text-[34px] font-semibold text-black leading-tight">Toon Originals</h1>
         <p className="mt-1.5 text-[14px] md:text-[15px] text-slate-500">
           {series.length} série{series.length > 1 ? "s" : ""} exclusive{series.length > 1 ? "s" : ""} · {SORT_HELP[sort]}
         </p>

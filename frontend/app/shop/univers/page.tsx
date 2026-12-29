@@ -7,7 +7,7 @@ import { getCollections } from "@/lib/catalog";
 
 // Tous les univers de la boutique (bouton « Tout voir »)
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Nos univers · Talen Shop" };
+export const metadata: Metadata = { title: "Nos univers · Toon Shop" };
 
 export default async function CollectionsPage() {
   const collections = await getCollections();
@@ -15,7 +15,7 @@ export default async function CollectionsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12 w-full">
       <nav className="flex items-center gap-1.5 text-xs font-semibold text-shop-muted mb-3" aria-label="Fil d'Ariane">
-        <Link href="/shop" className="hover:text-shop-text">Talen Shop</Link>
+        <Link href="/shop" className="hover:text-shop-text">Toon Shop</Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-shop-text">Univers</span>
       </nav>

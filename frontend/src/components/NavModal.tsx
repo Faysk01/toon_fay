@@ -42,7 +42,7 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
         {/* EN-TÊTE : Logo + Bouton Fermer */}
         <div className="flex items-center justify-between px-6 h-20 border-b border-slate-100">
           <span className="font-logo text-xl font-black tracking-tight text-slate-900">
-            TALEN<span className="text-emerald-500">.</span>
+            TOON<span className="text-emerald-500">.</span>
           </span>
           <button 
             onClick={onClose}
@@ -82,7 +82,7 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
                   <User className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">Bienvenue sur Talen</h4>
+                  <h4 className="font-bold text-slate-900 text-sm">Bienvenue sur Toon</h4>
                   <p className="text-xs text-slate-500 font-medium">Créez un compte pour tout débloquer</p>
                 </div>
               </div>
@@ -109,7 +109,7 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
               Plateforme
             </h5>
             
-            <MenuLink href="/originals" icon={Crown} text="Talen Originals" onClose={onClose} />
+            <MenuLink href="/originals" icon={Crown} text="Toon Originals" onClose={onClose} />
             <MenuLink href="/categories" icon={LayoutGrid} text="Catégories" onClose={onClose} />
             <MenuLink href="/rankings" icon={TrendingUp} text="Classement" onClose={onClose} />
             <MenuLink href="/bibliotheque" icon={BookOpen} text="Ma Bibliothèque" onClose={onClose} />
@@ -128,7 +128,7 @@ export default function NavModal({ isOpen, onClose }: NavModalProps) {
             >
               <div className="flex items-center gap-3 text-slate-700 group-hover:text-emerald-700">
                 <ShoppingBag className="w-5 h-5" />
-                <span className="font-semibold text-sm">Talen Shop</span>
+                <span className="font-semibold text-sm">Toon Shop</span>
               </div>
               <span className="bg-emerald-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm">
                 NOUVEAU

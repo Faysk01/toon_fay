@@ -24,7 +24,7 @@ export default function Footer() {
           {/* --- Colonne Brand (Prend toute la largeur sur mobile pour bien présenter la marque) --- */}
           <div className="col-span-2 md:col-span-1 space-y-4">
             <h3 className="font-logo text-2xl font-black text-slate-900 tracking-tight">
-              TALEN<span className="text-emerald-500">.</span>
+              TOON<span className="text-emerald-500">.</span>
             </h3>
             <p className="text-sm text-slate-500 leading-relaxed pr-4">
               La plateforme de bandes dessinées développée par AfrikStudio. Faite par des fans, pour des fans.
@@ -115,7 +115,7 @@ export default function Footer() {
 
         {/* --- Copyright --- */}
         <div className="border-t border-slate-200 mt-12 md:mt-16 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
-          <p className="text-center md:text-left">&copy; {new Date().getFullYear()} Talen Inc. par AfrikStudio. Tous droits réservés.</p>
+          <p className="text-center md:text-left">&copy; {new Date().getFullYear()} Toon Inc. par AfrikStudio. Tous droits réservés.</p>
           <div className="flex gap-4 md:gap-6 flex-wrap justify-center">
             <Link href="/support/privacy#cookies" className="hover:text-emerald-600 transition-colors">Politique de cookies</Link>
             <Link href="/support/terms#mentions-legales" className="hover:text-emerald-600 transition-colors">Mentions légales</Link>

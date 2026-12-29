@@ -7,7 +7,7 @@ import { toBadge, type SeriesBadge } from "@/lib/badges";
 
 // ==============================================================================
 // DONNÉES DU SITE (côté serveur)
-// Tout vient du backend Talen (géré depuis l'admin). Les réponses sont mises en cache
+// Tout vient du backend Toon (géré depuis l'admin). Les réponses sont mises en cache
 // et rafraîchies dès qu'on modifie quelque chose dans l'admin (/api/revalidate).
 //
 // Sans backend (NEXT_PUBLIC_API_URL vide) ou pendant la construction du site si l'API

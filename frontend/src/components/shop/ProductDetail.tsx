@@ -54,7 +54,7 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-5 md:pt-10 pb-10 md:pb-16">
           {/* Fil d'Ariane */}
           <nav className="flex items-center gap-1.5 text-xs text-shop-muted mb-5 md:mb-8 overflow-hidden">
-            <Link href="/shop" className="hover:text-shop-text whitespace-nowrap shrink-0">Talen Shop</Link>
+            <Link href="/shop" className="hover:text-shop-text whitespace-nowrap shrink-0">Toon Shop</Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <Link href={categoryHref(product.category)} className="hover:text-shop-text whitespace-nowrap shrink-0">
               {normalizeCategory(product.category)}
@@ -158,7 +158,7 @@ export default function ProductDetail({ product, allProducts }: { product: Produ
                         {seller.charAt(0).toUpperCase()}
                       </span>
                       <p className="text-[13px] text-shop-muted leading-snug">
-                        Préparé et vendu par <span className="font-bold text-shop-text">{product.sellerName || "une vendeuse Talen"}</span>.
+                        Préparé et vendu par <span className="font-bold text-shop-text">{product.sellerName || "une vendeuse Toon"}</span>.
                         <br />Vous lui écrivez directement sur WhatsApp.
                       </p>
                     </div>

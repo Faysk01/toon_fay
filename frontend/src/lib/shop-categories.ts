@@ -1,5 +1,5 @@
 // ==============================================================================
-// CATÉGORIES DE TALEN SHOP (public jeune)
+// CATÉGORIES DE TOON SHOP (public jeune)
 // Les mêmes noms que dans l'admin (backend/src/modules/content.ts → PRODUCT_CATEGORIES).
 // Ici : l'ordre d'affichage, une phrase d'accroche, une icône et des couleurs.
 // ==============================================================================
@@ -32,7 +32,7 @@ export const SHOP_CATEGORIES: ShopCategory[] = [
   { name: "Snacks & Boissons", tagline: "Croissants, crêpes, jus maison", icon: Croissant, gradient: "from-amber-300 to-orange-500", accent: "text-amber-400" },
   { name: "Jeux & Fun", tagline: "Consoles, jeux et gadgets", icon: Gamepad2, gradient: "from-lime-400 to-emerald-600", accent: "text-lime-400" },
   { name: "Manga & BD", tagline: "Tes séries en vrai papier", icon: BookOpen, gradient: "from-amber-400 to-orange-600", accent: "text-amber-400" },
-  { name: "Goodies Talen", tagline: "Figurines, posters, stickers", icon: Sparkles, gradient: "from-emerald-400 to-teal-600", accent: "text-emerald-400" },
+  { name: "Goodies Toon", tagline: "Figurines, posters, stickers", icon: Sparkles, gradient: "from-emerald-400 to-teal-600", accent: "text-emerald-400" },
   { name: "Mode & Streetwear", tagline: "T-shirts, hoodies, casquettes", icon: Shirt, gradient: "from-rose-500 to-red-600", accent: "text-rose-400" },
   { name: "Beauté & Soins", tagline: "Prends soin de toi", icon: Flower2, gradient: "from-pink-400 to-rose-500", accent: "text-pink-400" },
   { name: "Déco & Chambre", tagline: "LED, posters, ambiance", icon: Lamp, gradient: "from-violet-500 to-blue-600", accent: "text-violet-400" },
@@ -50,6 +50,7 @@ const LEGACY: Record<string, string> = {
   Wearables: "Accessoires",
   Mode: "Mode & Streetwear",
   Maison: "Déco & Chambre",
+  "Goodies Talen": "Goodies Toon",
 };
 
 export const normalizeCategory = (name: string) => LEGACY[name] ?? name;

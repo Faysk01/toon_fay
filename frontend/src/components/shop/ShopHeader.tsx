@@ -52,7 +52,7 @@ function parentOf(pathname: string): string {
 export default function ShopHeader({ products }: { products: Product[] }) {
   const router = useRouter();
   const pathname = usePathname() ?? "/shop";
-  // Accueil de la boutique : le bouton fait sortir vers Talen. Ailleurs : retour à la page précédente.
+  // Accueil de la boutique : le bouton fait sortir vers Toon. Ailleurs : retour à la page précédente.
   const isShopHome = pathname === "/shop";
   // Onglets des rubriques partout sauf sur la page de commande (fond clair, sans distraction)
   const showTabs = !isLightShopPath(pathname);
@@ -62,7 +62,7 @@ export default function ShopHeader({ products }: { products: Product[] }) {
     e.preventDefault();
     const prev = previousPath();
     if (isShopHome) {
-      // On revient sur la page Talen d'où l'on vient, sinon sur l'accueil de Talen
+      // On revient sur la page Toon d'où l'on vient, sinon sur l'accueil de Toon
       if (prev && !prev.startsWith("/shop")) router.back();
       else router.push("/");
       return;
@@ -123,29 +123,29 @@ export default function ShopHeader({ products }: { products: Product[] }) {
       >
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            {/* BOUTON RETOUR : page précédente dans la boutique, ou sortie vers Talen depuis l'accueil */}
+            {/* BOUTON RETOUR : page précédente dans la boutique, ou sortie vers Toon depuis l'accueil */}
             <a
               href={backHref}
               onClick={goBack}
-              aria-label={isShopHome ? "Quitter la boutique et revenir sur Talen" : "Revenir à la page précédente"}
+              aria-label={isShopHome ? "Quitter la boutique et revenir sur Toon" : "Revenir à la page précédente"}
               className="group flex items-center gap-1.5 h-9 pl-2 pr-3 rounded-full border border-shop-border bg-shop-card text-shop-text text-xs font-bold hover:border-emerald-500 hover:text-emerald-500 transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
               {isShopHome ? (
                 <>
-                  <span className="sm:hidden">Talen</span>
-                  <span className="hidden sm:inline">Retour à Talen</span>
+                  <span className="sm:hidden">Toon</span>
+                  <span className="hidden sm:inline">Retour à Toon</span>
                 </>
               ) : (
                 <span>Retour</span>
               )}
             </a>
-                        {/* Logo centré (comme la boutique Webtoon). Ramène à l'accueil de Talen Shop */}
+                        {/* Logo centré (comme la boutique Webtoon). Ramène à l'accueil de Toon Shop */}
             <Link
               href="/shop"
-              aria-label="Accueil de Talen Shop"
+              aria-label="Accueil de Toon Shop"
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-logo text-2xl max-[380px]:text-xl font-black tracking-tight text-shop-text flex items-center gap-1.5">
-              TALEN<span className="text-shop-accent">.</span>
+              <span>TOON<span className="text-shop-accent">.</span></span>
               <span className="text-xs font-bold uppercase tracking-widest text-shop-muted mt-1">Shop</span>
             </Link>
           </div>

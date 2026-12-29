@@ -20,9 +20,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug).catch(() => null);
-  if (!post) return { title: "Article introuvable · Talen Shop" };
+  if (!post) return { title: "Article introuvable · Toon Shop" };
   return {
-    title: `${post.title} · Talen Shop`,
+    title: `${post.title} · Toon Shop`,
     description: post.description ?? undefined,
     openGraph: { title: post.title, description: post.description ?? undefined, images: [post.imageUrl] },
   };

@@ -13,7 +13,7 @@ import { audit } from '../admin/admin.middleware';
 import { optionalUser, requireClientHeader, requireUser } from '../users/users';
 
 /* =================================================================
-   SUPPORT (inspiré du chat de SaheloPay, adapté à Talen)
+   SUPPORT (inspiré du chat de SaheloPay, adapté à Toon)
    - Un assistant accueille le lecteur et répond tout seul aux questions fréquentes
    - « Parler à l'équipe » : une conversation (ticket) que l'équipe prend en charge
      dans l'admin, avec le nom affiché au lecteur, puis clôture
@@ -126,7 +126,7 @@ async function sendUserMessage(req: Request, res: Response) {
     if (!ticket) {
       ticket = await tx.supportTicket.create({ data: { userId, status: 'OUVERT', lastMessageAt: now } });
       await tx.supportMessage.create({
-        data: { ticketId: ticket.id, sender: 'SYSTEME', text: 'Votre message a bien été transmis à l’équipe Talen. Un conseiller va vous répondre ici.' },
+        data: { ticketId: ticket.id, sender: 'SYSTEME', text: 'Votre message a bien été transmis à l’équipe Toon. Un conseiller va vous répondre ici.' },
       });
     }
     const created = await tx.supportMessage.create({ data: { ticketId: ticket.id, sender: 'LECTEUR', text, clientMessageId }, select: messageSelect });
@@ -291,7 +291,7 @@ export async function resolveTicket(req: Request, res: Response) {
   await prisma.$transaction([
     prisma.supportTicket.update({ where: { id: ticket.id }, data: { status: 'RESOLU', resolvedAt: new Date(), unreadForAgent: 0, unreadForUser: { increment: 1 } } }),
     prisma.supportMessage.create({
-      data: { ticketId: ticket.id, sender: 'SYSTEME', text: 'La conversation a été clôturée. Merci d’avoir contacté Talen ! Écrivez-nous à nouveau si besoin.' },
+      data: { ticketId: ticket.id, sender: 'SYSTEME', text: 'La conversation a été clôturée. Merci d’avoir contacté Toon ! Écrivez-nous à nouveau si besoin.' },
     }),
   ]);
   await audit(req, 'SUPPORT_RESOLVED', { type: 'SUPPORT', id: ticket.id });

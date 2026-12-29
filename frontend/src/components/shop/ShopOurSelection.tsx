@@ -10,7 +10,7 @@ export default function ShopOurSelection({ products }: { products: Product[] }) 
   return (
     <ShopProductRow
       title="Notre sélection"
-      subtitle="Les coups de cœur de l’équipe Talen"
+      subtitle="Les coups de cœur de l’équipe Toon"
       href="/shop/selection"
       products={products.filter((p) => p.inSelection)}
       large

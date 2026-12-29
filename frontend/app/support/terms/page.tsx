@@ -55,7 +55,7 @@ export default function TermsPage() {
         <div className="space-y-10 text-slate-600 leading-relaxed text-sm md:text-base">
           <Section n={1} title="Acceptation des conditions">
             <p>
-              En utilisant Talen (le site de lecture et la boutique Talen Shop), vous acceptez les présentes conditions.
+              En utilisant Toon (le site de lecture et la boutique Toon Shop), vous acceptez les présentes conditions.
               Si vous ne les acceptez pas, merci de ne pas utiliser le service. Le traitement de vos données personnelles est
               expliqué dans notre{" "}
               <Link href="/support/privacy" className="font-semibold text-emerald-700 hover:underline">politique de confidentialité</Link>.
@@ -64,8 +64,8 @@ export default function TermsPage() {
 
           <Section n={2} title="Le service">
             <p>
-              Talen vous permet de lire des séries de bandes dessinées numériques (webtoons). La plupart des épisodes sont
-              gratuits et accessibles à tous ; certains sont réservés aux membres, avec un compte gratuit. Talen Shop vous
+              Toon vous permet de lire des séries de bandes dessinées numériques (webtoons). La plupart des épisodes sont
+              gratuits et accessibles à tous ; certains sont réservés aux membres, avec un compte gratuit. Toon Shop vous
               permet d&rsquo;acheter des produits livrés à domicile.
             </p>
             <p>
@@ -85,7 +85,7 @@ export default function TermsPage() {
           </Section>
 
           <Section n={4} title="Ce qui est interdit">
-            <p>En utilisant Talen, vous vous engagez à ne pas :</p>
+            <p>En utilisant Toon, vous vous engagez à ne pas :</p>
             <ul className="list-disc pl-5 space-y-2">
               <li>copier, télécharger, republier, revendre ou modifier les œuvres sans autorisation (captures d&rsquo;écran partagées en ligne comprises) ;</li>
               <li>utiliser des robots ou des programmes pour aspirer les épisodes ou les données du site ;</li>
@@ -96,19 +96,19 @@ export default function TermsPage() {
 
           <Section n={5} title="Propriété intellectuelle">
             <p>
-              Les séries, dessins, textes, personnages, logos et la marque Talen appartiennent à leurs auteurs ou à Talen, et
-              sont protégés par le droit d&rsquo;auteur. Lire une œuvre sur Talen ne vous en donne aucun droit de réutilisation.
+              Les séries, dessins, textes, personnages, logos et la marque Toon appartiennent à leurs auteurs ou à Toon, et
+              sont protégés par le droit d&rsquo;auteur. Lire une œuvre sur Toon ne vous en donne aucun droit de réutilisation.
               Toute reproduction ou diffusion non autorisée peut entraîner des poursuites.
             </p>
             <p>
               Vous pouvez partager le lien d&rsquo;une série ou d&rsquo;un épisode : c&rsquo;est la meilleure façon de soutenir
-              les auteurs. Si vous pensez qu&rsquo;un contenu publié sur Talen porte atteinte à vos droits, écrivez-nous depuis
+              les auteurs. Si vous pensez qu&rsquo;un contenu publié sur Toon porte atteinte à vos droits, écrivez-nous depuis
               la page <Link href="/support/help" className="font-semibold text-emerald-700 hover:underline">Aide</Link> : nous le
               retirerons rapidement si la demande est fondée.
             </p>
           </Section>
 
-          <Section n={6} title="Talen Shop : commandes" id="boutique">
+          <Section n={6} title="Toon Shop : commandes" id="boutique">
             <ul className="list-disc pl-5 space-y-2">
               <li><strong>Prix :</strong> affichés en francs CFA (FCFA), toutes taxes comprises. Le prix retenu est celui affiché au moment de la commande.</li>
               <li><strong>Livraison :</strong> 1 500 FCFA, offerte dès 50 000 FCFA d&rsquo;achat. Le montant exact est indiqué avant de valider la commande.</li>
@@ -117,7 +117,7 @@ export default function TermsPage() {
             </ul>
           </Section>
 
-          <Section n={7} title="Talen Shop : paiement">
+          <Section n={7} title="Toon Shop : paiement">
             <ul className="list-disc pl-5 space-y-2">
               <li><strong>Mobile Money</strong> (Orange Money, Moov Money, Wave, Telecel Money) : vous confirmez le paiement sur votre téléphone. Nous ne vous demanderons jamais votre code secret.</li>
               <li><strong>Virement bancaire</strong> : la commande est préparée à réception du virement.</li>
@@ -125,7 +125,7 @@ export default function TermsPage() {
             </ul>
           </Section>
 
-          <Section n={8} title="Talen Shop : livraison, retours et garantie">
+          <Section n={8} title="Toon Shop : livraison, retours et garantie">
             <ul className="list-disc pl-5 space-y-2">
               <li>Livraison à domicile en 24 à 72 h à Ouagadougou, plus selon la ville. Le livreur vous appelle avant de passer.</li>
               <li>Vérifiez votre colis à la réception et signalez-nous tout problème (produit abîmé ou erroné) au plus vite.</li>
@@ -136,7 +136,7 @@ export default function TermsPage() {
 
           <Section n={9} title="Responsabilité">
             <p>
-              Talen n&rsquo;est pas responsable d&rsquo;une mauvaise utilisation du site, ni des interruptions dues à votre
+              Toon n&rsquo;est pas responsable d&rsquo;une mauvaise utilisation du site, ni des interruptions dues à votre
               connexion internet ou à des événements hors de notre contrôle. Rien dans ces conditions ne limite les droits que
               la loi vous accorde en tant que consommateur.
             </p>
@@ -158,7 +158,7 @@ export default function TermsPage() {
 
           <Section n={12} title="Mentions légales" id="mentions-legales">
             <p>
-              Talen est une plateforme développée par AfrikStudio. Contact : page{" "}
+              Toon est une plateforme développée par AfrikStudio. Contact : page{" "}
               <Link href="/support/help" className="font-semibold text-emerald-700 hover:underline">Aide</Link>.
               Hébergement : Vercel (site), Render (serveur) et Neon (base de données).
             </p>

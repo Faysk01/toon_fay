@@ -17,7 +17,7 @@ import { fcfa, siteAsset } from '../utils/format';
 const THEMES: { value: CollectionTheme; label: string; swatch: string }[] = [
   { value: 'SOMBRE', label: 'Sombre (bleu nuit)', swatch: '#0f172a' },
   { value: 'ORANGE', label: 'Orange', swatch: '#f97316' },
-  { value: 'VERT', label: 'Vert Talen', swatch: '#10b981' },
+  { value: 'VERT', label: 'Vert Toon', swatch: '#10b981' },
   { value: 'CLAIR', label: 'Clair (texte foncé)', swatch: '#f1f5f9' },
 ];
 
@@ -54,7 +54,7 @@ export function CollectionsPage() {
   return (
     <div>
       <PageHead
-        docRef="Talen Shop"
+        docRef="Toon Shop"
         title="Univers de la boutique"
         subtitle="Les grandes cartes affichées sous le carrousel. Chaque univers a son image, son texte, le fond de ses produits, et la liste des produits qu’on voit en cliquant sur « Découvrir »."
         actions={<button className="btn btn-primary" onClick={() => setEditing('new')}><Plus size={16} /> Nouvel univers</button>}

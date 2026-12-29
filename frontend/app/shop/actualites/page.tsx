@@ -8,8 +8,8 @@ import { getPosts } from "@/lib/catalog";
 import { eventPeriod, eventStatus, postHref } from "@/lib/actualites";
 
 export const metadata: Metadata = {
-  title: "Actualités · Talen Shop",
-  description: "Les événements à ne pas manquer et l'actualité du Burkina Faso, choisis par l'équipe Talen.",
+  title: "Actualités · Toon Shop",
+  description: "Les événements à ne pas manquer et l'actualité du Burkina Faso, choisis par l'équipe Toon.",
 };
 
 // Annonces gérées dans l'admin ; rafraîchi après chaque modification
@@ -26,7 +26,7 @@ export default async function ActualitesPage() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
       <div className="max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-shop-accent-hover">Talen Shop</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-shop-accent-hover">Toon Shop</p>
         <h1 className="mt-2 text-3xl md:text-5xl font-black tracking-tight text-shop-text">Actualités</h1>
         <p className="mt-3 text-sm md:text-base text-shop-muted">Les événements à ne pas manquer et ce qu&rsquo;il faut savoir en ce moment au Burkina Faso.</p>
         <div className="mt-5 flex flex-wrap gap-2">

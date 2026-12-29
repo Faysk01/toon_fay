@@ -41,7 +41,7 @@ const OPERATORS = [
 // ⚠️ COORDONNÉES BANCAIRES À REMPLACER PAR LES VRAIES
 const BANK_DETAILS = {
   bank: "Nom de votre banque",
-  holder: "AfrikStudio - Talen Shop",
+  holder: "AfrikStudio - Toon Shop",
   iban: "BF00 0000 0000 0000 0000 0000 000",
   swift: "XXXXXXXX",
 };
@@ -56,7 +56,7 @@ interface Line {
 function generateOrderId() {
   const d = new Date();
   const datePart = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  return `TALEN-${datePart}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  return `TOON-${datePart}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
 export default function CheckoutContent({ buyNowProduct, buyNowQty }: { buyNowProduct: Product | null; buyNowQty: number }) {
@@ -709,7 +709,7 @@ function Receipt({ order, loggedIn, onSignup }: { order: ToonOrder; loggedIn: bo
           <div className="p-6 md:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-logo text-xl font-black tracking-tight text-slate-900">TALEN<span className="text-emerald-500">.</span> <span className="text-sm font-bold text-slate-400">Shop</span></p>
+                <p className="font-logo text-xl font-black tracking-tight text-slate-900">TOON<span className="text-emerald-500">.</span> <span className="text-sm font-bold text-slate-400">Shop</span></p>
                 <p className="text-xs text-slate-500 mt-0.5">Reçu de commande</p>
               </div>
               <div className="text-right">
@@ -783,7 +783,7 @@ function Receipt({ order, loggedIn, onSignup }: { order: ToonOrder; loggedIn: bo
               <div className="flex justify-between text-slate-900 font-black text-lg pt-1 border-t border-slate-200"><span>Total</span><span>{formatPrice(order.total)}</span></div>
             </div>
 
-            <p className="mt-8 text-[11px] text-slate-400 text-center">Merci pour votre confiance — Talen Shop par AfrikStudio</p>
+            <p className="mt-8 text-[11px] text-slate-400 text-center">Merci pour votre confiance — Toon Shop par AfrikStudio</p>
           </div>
         </div>
 

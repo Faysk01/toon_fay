@@ -237,6 +237,6 @@ export const isWhatsappProduct = (p: Pick<Product, "sellerWhatsapp">) => !!p.sel
 export function whatsappOrderLink(p: Product, qty = 1): string {
   const hello = p.sellerName ? `Bonjour ${p.sellerName}` : "Bonjour";
   const what = `${qty > 1 ? `${qty} × ` : ""}${p.name}${p.unit ? ` (${p.unit})` : ""}`;
-  const text = `${hello}, je voudrais commander : ${what} à ${formatPrice(p.price * qty)}. Je vous ai trouvée sur Talen Shop.`;
+  const text = `${hello}, je voudrais commander : ${what} à ${formatPrice(p.price * qty)}. Je vous ai trouvée sur Toon Shop.`;
   return `https://wa.me/${p.sellerWhatsapp}?text=${encodeURIComponent(text)}`;
 }

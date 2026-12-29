@@ -9,7 +9,7 @@ import type { CollectionTheme, ShopCollection } from "@/lib/catalog";
 
 // ==============================================================================
 // UNIVERS DE LA BOUTIQUE (grandes cartes sous le carrousel)
-// Gérés dans l'admin (Talen Shop › Univers) : image, texte, couleurs et produits.
+// Gérés dans l'admin (Toon Shop › Univers) : image, texte, couleurs et produits.
 // « Découvrir » ouvre la page de l'univers avec ses produits.
 // ==============================================================================
 

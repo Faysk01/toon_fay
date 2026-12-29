@@ -1,7 +1,7 @@
 "use client";
 
 // ==============================================================================
-// CHAT DU SUPPORT (inspiré de la messagerie SaheloPay, aux couleurs de Talen)
+// CHAT DU SUPPORT (inspiré de la messagerie SaheloPay, aux couleurs de Toon)
 // - L'assistant accueille le lecteur et répond tout seul aux questions fréquentes
 // - « Parler à l'équipe » : le message part au support, un conseiller répond ici
 // - Pas de socket : on interroge le serveur toutes les 4 s tant que le chat est ouvert
@@ -180,7 +180,7 @@ export default function SupportChat({ config, open, onClose, onUnread }: { confi
     if (!config.chatEnabled) {
       botSay({ text: wa ? "Le chat avec l’équipe est fermé pour le moment. Écrivez-nous sur WhatsApp : nous vous répondrons là-bas." : "Le chat avec l’équipe est fermé pour le moment. Revenez un peu plus tard.", actions: "none" });
     } else if (!user) {
-      botSay({ text: "Pour écrire à l’équipe ici, connectez-vous à votre compte Talen. Vous pouvez aussi nous écrire sur WhatsApp.", actions: "login" });
+      botSay({ text: "Pour écrire à l’équipe ici, connectez-vous à votre compte Toon. Vous pouvez aussi nous écrire sur WhatsApp.", actions: "login" });
     } else {
       botSay({ text: "Très bien ! Écrivez votre message ci-dessous (commande, compte, série…). Un conseiller vous répondra ici même.", actions: "none" });
       setTimeout(() => inputRef.current?.focus(), 700);
@@ -231,7 +231,7 @@ export default function SupportChat({ config, open, onClose, onUnread }: { confi
   // ---------- En-tête ----------
   const agent = isActive && visibleTicket?.agentName ? visibleTicket.agentName : null;
   const subtitle = agent
-    ? "Équipe Talen · en ligne"
+    ? "Équipe Toon · en ligne"
     : isActive
       ? "Un conseiller va vous répondre"
       : "Assistant · répond tout de suite";
@@ -239,7 +239,7 @@ export default function SupportChat({ config, open, onClose, onUnread }: { confi
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[120] sm:inset-auto sm:bottom-6 sm:right-6 flex sm:block" role="dialog" aria-modal="true" aria-label="Chat avec le support Talen">
+    <div className="fixed inset-0 z-[120] sm:inset-auto sm:bottom-6 sm:right-6 flex sm:block" role="dialog" aria-modal="true" aria-label="Chat avec le support Toon">
       <div className="hidden sm:block fixed inset-0 -z-10" onClick={onClose} aria-hidden />
       <div className="relative flex flex-col w-full h-[100dvh] sm:w-[400px] sm:h-[min(680px,calc(100dvh-48px))] bg-[#f4f6f5] sm:rounded-3xl sm:shadow-[0_24px_70px_-12px_rgba(0,0,0,0.35)] sm:border sm:border-black/5 overflow-hidden font-webtoon animate-fade-in-up">
         {/* En-tête */}
@@ -275,9 +275,9 @@ export default function SupportChat({ config, open, onClose, onUnread }: { confi
           {/* Présentation */}
           <div className="mx-auto max-w-[300px] text-center mb-5">
             <div className="mx-auto w-14 h-14 rounded-2xl bg-black flex items-center justify-center mb-2">
-              <span className="font-logo text-white font-black text-lg">TALEN<span className="text-webtoon-green">.</span></span>
+              <span className="font-logo text-white font-black text-lg">TOON<span className="text-webtoon-green">.</span></span>
             </div>
-            <p className="font-extrabold text-slate-900">Support Talen</p>
+            <p className="font-extrabold text-slate-900">Support Toon</p>
             <div className="mt-2 flex flex-col gap-1 text-[12px] text-slate-500">
               <span className="inline-flex items-center justify-center gap-1.5"><MessageCircle className="w-3.5 h-3.5 text-webtoon-green-dark" /> Réponses immédiates aux questions fréquentes</span>
               <span className="inline-flex items-center justify-center gap-1.5"><Headphones className="w-3.5 h-3.5 text-webtoon-green-dark" /> Un membre de l’équipe prend le relais si besoin</span>
@@ -404,7 +404,7 @@ export default function SupportChat({ config, open, onClose, onUnread }: { confi
                   }
                 }}
                 rows={1}
-                placeholder={isActive ? "Votre message…" : "Écrivez à l’équipe Talen…"}
+                placeholder={isActive ? "Votre message…" : "Écrivez à l’équipe Toon…"}
                 aria-label="Votre message"
                 className="flex-1 resize-none max-h-32 min-h-[44px] rounded-3xl bg-slate-100 px-4 py-[11px] text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-webtoon-green/40"
                 style={{ height: Math.min(128, 44 + (text.split("\n").length - 1) * 22) }}
@@ -464,14 +464,14 @@ function Bubble({ item, first, last, botName }: { item: Item; first: boolean; la
     );
   }
   const mine = item.sender === "LECTEUR";
-  const name = item.sender === "EQUIPE" ? item.agentName || "Équipe Talen" : item.sender === "BOT" ? botName : "";
+  const name = item.sender === "EQUIPE" ? item.agentName || "Équipe Toon" : item.sender === "BOT" ? botName : "";
   return (
     <div className={`flex items-end gap-2 ${mine ? "justify-end" : ""} ${last ? "mb-2.5" : "mb-0.5"}`}>
       {!mine && (last ? item.sender === "BOT" ? <BotAvatar /> : (
         <div className="w-8 h-8 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm font-bold">{name.charAt(0).toUpperCase()}</div>
       ) : <div className="w-8 shrink-0" />)}
       <div className={`max-w-[78%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
-        {!mine && first && <span className="text-[11px] font-bold text-slate-500 mb-0.5 ml-1">{name}{item.sender === "EQUIPE" && <span className="font-medium"> · Talen</span>}</span>}
+        {!mine && first && <span className="text-[11px] font-bold text-slate-500 mb-0.5 ml-1">{name}{item.sender === "EQUIPE" && <span className="font-medium"> · Toon</span>}</span>}
         <div
           className={`px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap break-words shadow-sm ${
             mine

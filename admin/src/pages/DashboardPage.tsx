@@ -19,7 +19,7 @@ export function DashboardPage() {
       <PageHead
         docRef="Vue d’ensemble"
         title="Bonjour 👋"
-        subtitle="Ce qui se passe sur Talen et dans la boutique."
+        subtitle="Ce qui se passe sur Toon et dans la boutique."
         actions={
           <>
             <Link className="btn btn-secondary" to="/series"><BookOpen size={16} /> Mes séries</Link>
